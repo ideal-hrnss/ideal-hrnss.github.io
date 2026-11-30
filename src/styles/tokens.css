@@ -1,0 +1,337 @@
+/* IDEal-site CSS Layer: tokens (local variable fonts, pure achromatic bases, 5 accents x Acid/Soft, -45deg light) */
+
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/fonts/inter-cyrillic-wght-normal.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/fonts/inter-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url('/fonts/jetbrains-mono-cyrillic-wght-normal.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url('/fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root,
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  /* Чистая ахроматическая тёмная база */
+  --bg-canvas: #000000;
+  --bg-well: #000000;
+
+  /* Стеклянные поверхности (Liquid Glass Dark) */
+  --glass-header: rgba(0, 0, 0, 0.62);
+  --glass-card: rgba(0, 0, 0, 0.68);
+  --glass-card-inner: rgba(255, 255, 255, 0.048);
+  --glass-pill: rgba(10, 10, 10, 0.56);
+  --glass-pill-hover: rgba(255, 255, 255, 0.13);
+  --glass-popover: rgba(6, 6, 6, 0.78);
+
+  /* Фаски и блики под -45° (135deg) */
+  --rim-glass: rgba(255, 255, 255, 0.24);
+  --rim-strong: rgba(255, 255, 255, 0.42);
+  --rim-subtle: rgba(255, 255, 255, 0.14);
+  --glass-bevel:
+    0 20px 48px -14px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    inset 1px 0 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+  --glass-pill-bevel:
+    0 8px 24px -8px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.46),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+  --glass-sheen: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.11) 0%,
+    rgba(255, 255, 255, 0.03) 42%,
+    rgba(255, 255, 255, 0) 100%
+  );
+
+  /* Типографика */
+  --text: #ffffff;
+  --text-dim: rgba(255, 255, 255, 0.78);
+  --text-faint: rgba(255, 255, 255, 0.56);
+
+  /* Акцент по умолчанию (Standard / Mono Dark Acid) */
+  --accent: #ffffff;
+  --accent-ink: #ffffff;
+  --accent-on: #000000;
+  --accent-soft: rgba(255, 255, 255, 0.13);
+  --accent-border: rgba(255, 255, 255, 0.54);
+  --accent-glow: rgba(255, 255, 255, 0.24);
+
+  /* Логотип Refractive Aperture */
+  --logo-wing-tl: #ffffff;
+  --logo-wing-br: #ffffff;
+  --logo-core: var(--accent);
+
+  --status-ok: #4ade80;
+  --radius-window: 22px;
+  --radius-card: 18px;
+  --radius-pill: 999px;
+}
+
+html[data-theme='light'] {
+  color-scheme: light;
+
+  /* Чистая ахроматическая светлая база */
+  --bg-canvas: #ffffff;
+  --bg-well: #ffffff;
+
+  /* Стеклянные поверхности (Liquid Glass Light) */
+  --glass-header: rgba(255, 255, 255, 0.8);
+  --glass-card: rgba(255, 255, 255, 0.82);
+  --glass-card-inner: rgba(0, 0, 0, 0.036);
+  --glass-pill: rgba(255, 255, 255, 0.84);
+  --glass-pill-hover: rgba(0, 0, 0, 0.065);
+  --glass-popover: rgba(255, 255, 255, 0.84);
+
+  --rim-glass: rgba(0, 0, 0, 0.14);
+  --rim-strong: rgba(0, 0, 0, 0.28);
+  --rim-subtle: rgba(0, 0, 0, 0.09);
+  --glass-bevel:
+    0 20px 44px -14px rgba(0, 0, 0, 0.14),
+    0 0 0 0.5px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 1px 0 0 rgba(255, 255, 255, 0.72),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.06);
+  --glass-pill-bevel:
+    0 6px 18px -6px rgba(0, 0, 0, 0.1),
+    0 0 0 0.5px rgba(0, 0, 0, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  --glass-sheen: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(255, 255, 255, 0.14) 45%,
+    rgba(255, 255, 255, 0) 100%
+  );
+
+  --text: #000000;
+  --text-dim: rgba(0, 0, 0, 0.74);
+  --text-faint: rgba(0, 0, 0, 0.56);
+
+  --accent: #000000;
+  --accent-ink: #000000;
+  --accent-on: #ffffff;
+  --accent-soft: rgba(0, 0, 0, 0.08);
+  --accent-border: rgba(0, 0, 0, 0.42);
+  --accent-glow: rgba(0, 0, 0, 0.12);
+
+  --logo-wing-tl: #000000;
+  --logo-wing-br: #000000;
+  --logo-core: var(--accent);
+
+  --status-ok: #0b7a2b;
+}
+
+/* ── 5 акцентов × Dark/Light × Acid/Soft (строго по rules-design.json) ── */
+
+/* Standard (Mono) Soft */
+html[data-theme='dark'][data-accent='standard'][data-tone='soft'] {
+  --accent: #d6dae2;
+  --accent-ink: #e4e7ee;
+  --accent-on: #000000;
+  --accent-soft: rgba(214, 218, 226, 0.14);
+  --accent-border: rgba(214, 218, 226, 0.44);
+  --accent-glow: rgba(214, 218, 226, 0.2);
+}
+
+html[data-theme='light'][data-accent='standard'][data-tone='soft'] {
+  --accent: #525866;
+  --accent-ink: #000000;
+  --accent-on: #ffffff;
+  --accent-soft: rgba(82, 88, 102, 0.12);
+  --accent-border: rgba(82, 88, 102, 0.44);
+  --accent-glow: rgba(82, 88, 102, 0.14);
+}
+
+/* Lime (Green) */
+html[data-theme='dark'][data-accent='lime'] {
+  --accent: #39ff6c;
+  --accent-ink: #5cff88;
+  --accent-on: #000000;
+  --accent-soft: rgba(57, 255, 108, 0.16);
+  --accent-border: rgba(57, 255, 108, 0.56);
+  --accent-glow: rgba(57, 255, 108, 0.3);
+}
+
+html[data-theme='dark'][data-accent='lime'][data-tone='soft'] {
+  --accent: #7be0a0;
+  --accent-ink: #96eab5;
+  --accent-on: #000000;
+  --accent-soft: rgba(123, 224, 160, 0.16);
+  --accent-border: rgba(123, 224, 160, 0.5);
+  --accent-glow: rgba(123, 224, 160, 0.24);
+}
+
+html[data-theme='light'][data-accent='lime'] {
+  --accent: #16e04d;
+  --accent-ink: #0b7a2b;
+  --accent-on: #000000;
+  --accent-soft: rgba(22, 224, 77, 0.14);
+  --accent-border: rgba(11, 122, 43, 0.45);
+  --accent-glow: rgba(22, 224, 77, 0.2);
+}
+
+html[data-theme='light'][data-accent='lime'][data-tone='soft'] {
+  --accent: #3a8f5b;
+  --accent-ink: #0b7a2b;
+  --accent-on: #000000;
+  --accent-soft: rgba(58, 143, 91, 0.14);
+  --accent-border: rgba(58, 143, 91, 0.46);
+  --accent-glow: rgba(58, 143, 91, 0.18);
+}
+
+/* Teal */
+html[data-theme='dark'][data-accent='teal'] {
+  --accent: #00f5e9;
+  --accent-ink: #3cfaf0;
+  --accent-on: #000000;
+  --accent-soft: rgba(0, 245, 233, 0.16);
+  --accent-border: rgba(0, 245, 233, 0.56);
+  --accent-glow: rgba(0, 245, 233, 0.28);
+}
+
+html[data-theme='dark'][data-accent='teal'][data-tone='soft'] {
+  --accent: #6cd8d4;
+  --accent-ink: #8be5e2;
+  --accent-on: #000000;
+  --accent-soft: rgba(108, 216, 212, 0.16);
+  --accent-border: rgba(108, 216, 212, 0.5);
+  --accent-glow: rgba(108, 216, 212, 0.24);
+}
+
+html[data-theme='light'][data-accent='teal'] {
+  --accent: #00c9bf;
+  --accent-ink: #006e68;
+  --accent-on: #000000;
+  --accent-soft: rgba(0, 201, 191, 0.14);
+  --accent-border: rgba(0, 110, 104, 0.45);
+  --accent-glow: rgba(0, 201, 191, 0.2);
+}
+
+html[data-theme='light'][data-accent='teal'][data-tone='soft'] {
+  --accent: #2e828c;
+  --accent-ink: #006e68;
+  --accent-on: #000000;
+  --accent-soft: rgba(46, 130, 140, 0.14);
+  --accent-border: rgba(46, 130, 140, 0.46);
+  --accent-glow: rgba(46, 130, 140, 0.18);
+}
+
+/* Purple */
+html[data-theme='dark'][data-accent='purple'] {
+  --accent: #bf6bff;
+  --accent-ink: #d49bff;
+  --accent-on: #000000;
+  --accent-soft: rgba(191, 107, 255, 0.18);
+  --accent-border: rgba(191, 107, 255, 0.58);
+  --accent-glow: rgba(191, 107, 255, 0.3);
+}
+
+html[data-theme='dark'][data-accent='purple'][data-tone='soft'] {
+  --accent: #b794f6;
+  --accent-ink: #ccb1fb;
+  --accent-on: #000000;
+  --accent-soft: rgba(183, 148, 246, 0.17);
+  --accent-border: rgba(183, 148, 246, 0.5);
+  --accent-glow: rgba(183, 148, 246, 0.24);
+}
+
+html[data-theme='light'][data-accent='purple'] {
+  --accent: #9138ff;
+  --accent-ink: #6b1ee0;
+  --accent-on: #ffffff;
+  --accent-soft: rgba(145, 56, 255, 0.12);
+  --accent-border: rgba(107, 30, 224, 0.45);
+  --accent-glow: rgba(145, 56, 255, 0.2);
+}
+
+html[data-theme='light'][data-accent='purple'][data-tone='soft'] {
+  --accent: #6e4ab8;
+  --accent-ink: #6b1ee0;
+  --accent-on: #ffffff;
+  --accent-soft: rgba(110, 74, 184, 0.13);
+  --accent-border: rgba(110, 74, 184, 0.46);
+  --accent-glow: rgba(110, 74, 184, 0.18);
+}
+
+/* Red */
+html[data-theme='dark'][data-accent='red'] {
+  --accent: #ff2e5f;
+  --accent-ink: #ff698c;
+  --accent-on: #000000;
+  --accent-soft: rgba(255, 46, 95, 0.18);
+  --accent-border: rgba(255, 46, 95, 0.58);
+  --accent-glow: rgba(255, 46, 95, 0.3);
+}
+
+html[data-theme='dark'][data-accent='red'][data-tone='soft'] {
+  --accent: #eb7a95;
+  --accent-ink: #f39cb1;
+  --accent-on: #000000;
+  --accent-soft: rgba(235, 122, 149, 0.17);
+  --accent-border: rgba(235, 122, 149, 0.5);
+  --accent-glow: rgba(235, 122, 149, 0.24);
+}
+
+html[data-theme='light'][data-accent='red'] {
+  --accent: #f01e4d;
+  --accent-ink: #c41038;
+  --accent-on: #000000;
+  --accent-soft: rgba(240, 30, 77, 0.12);
+  --accent-border: rgba(196, 16, 56, 0.45);
+  --accent-glow: rgba(240, 30, 77, 0.2);
+}
+
+html[data-theme='light'][data-accent='red'][data-tone='soft'] {
+  --accent: #b8435e;
+  --accent-ink: #c41038;
+  --accent-on: #ffffff;
+  --accent-soft: rgba(184, 67, 94, 0.13);
+  --accent-border: rgba(184, 67, 94, 0.46);
+  --accent-glow: rgba(184, 67, 94, 0.18);
+}

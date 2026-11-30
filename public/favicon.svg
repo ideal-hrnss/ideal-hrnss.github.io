@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="24 24 464 464" fill="none">
+  <defs>
+    <radialGradient id="ideal_fav_halo" cx="256" cy="256" r="176" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.42" />
+      <stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0.16" />
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0" />
+    </radialGradient>
+    <filter id="ideal_fav_glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="10" />
+    </filter>
+  </defs>
+  <rect
+    x="33"
+    y="33"
+    width="446"
+    height="446"
+    rx="104"
+    fill="#000000"
+    stroke="rgba(255, 255, 255, 0.16)"
+    stroke-width="2"
+  />
+  <circle cx="256" cy="256" r="176" fill="url(#ideal_fav_halo)" />
+  <g filter="url(#ideal_fav_glow)" opacity="0.58">
+    <path d="M 303 167 Q 313 177 303 187 L 284.5 205.5 A 58 58 0 0 0 205.5 284.5 L 187 303 Q 177 313 167 303 L 137 273 Q 120 256 137 239 L 239 137 Q 256 120 273 137 Z" fill="#FFFFFF" />
+    <path d="M 209 345 Q 199 335 209 325 L 227.5 306.5 A 58 58 0 0 0 306.5 227.5 L 325 209 Q 335 199 345 209 L 375 239 Q 392 256 375 273 L 273 375 Q 256 392 239 375 Z" fill="#FFFFFF" />
+    <path d="M 256 218 C 263 239 273 249 294 256 C 273 263 263 273 256 294 C 249 273 239 263 218 256 C 239 249 249 239 256 218 Z" fill="#FFFFFF" />
+  </g>
+  <g>
+    <path d="M 303 167 Q 313 177 303 187 L 284.5 205.5 A 58 58 0 0 0 205.5 284.5 L 187 303 Q 177 313 167 303 L 137 273 Q 120 256 137 239 L 239 137 Q 256 120 273 137 Z" fill="#FFFFFF" />
+    <path d="M 209 345 Q 199 335 209 325 L 227.5 306.5 A 58 58 0 0 0 306.5 227.5 L 325 209 Q 335 199 345 209 L 375 239 Q 392 256 375 273 L 273 375 Q 256 392 239 375 Z" fill="#FFFFFF" />
+    <path d="M 256 218 C 263 239 273 249 294 256 C 273 263 263 273 256 294 C 249 273 239 263 218 256 C 239 249 249 239 256 218 Z" fill="#FFFFFF" />
+  </g>
+</svg>
