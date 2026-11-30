@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ideal-hrnss.github.io/IDEal-site/sitemap.xml

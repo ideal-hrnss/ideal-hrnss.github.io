@@ -2,6 +2,29 @@ export const LEGAL_SLUGS = ['terms', 'privacy', 'refund', 'eula', 'cookies'] as 
 
 export type LegalSlug = (typeof LEGAL_SLUGS)[number]
 
+export const LEGAL_PAGE_TITLES: Readonly<Record<LegalSlug, Readonly<{ ru: string; en: string }>>> = {
+  terms: {
+    ru: 'Пользовательское соглашение и публичная оферта IDEal',
+    en: 'IDEal Terms of Service'
+  },
+  privacy: {
+    ru: 'Политика конфиденциальности IDEal',
+    en: 'IDEal Privacy Policy'
+  },
+  refund: {
+    ru: 'Политика возвратов IDEal',
+    en: 'IDEal Refund Policy'
+  },
+  eula: {
+    ru: 'Лицензионное соглашение конечного пользователя IDEal (EULA)',
+    en: 'IDEal End User License Agreement (EULA)'
+  },
+  cookies: {
+    ru: 'Политика Cookie и локального хранилища IDEal',
+    en: 'IDEal Cookie and Local Storage Policy'
+  }
+} as const
+
 export function isLegalSlug(value: string | null | undefined): value is LegalSlug {
   if (!value) return false
   for (const slug of LEGAL_SLUGS) {

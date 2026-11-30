@@ -260,6 +260,7 @@ export const SiteHeader = memo(function SiteHeader({
                 className="popover-close-btn"
                 onClick={closePopover}
                 aria-label={dict.a11y.closeStylePanel}
+                data-testid="style-popover-close"
               >
                 <X size={15} aria-hidden="true" />
               </button>
@@ -272,6 +273,7 @@ export const SiteHeader = memo(function SiteHeader({
                   type="button"
                   className={`seg-btn ${prefs.surface === 'glass' ? 'is-active' : ''}`}
                   onClick={() => prefs.setSurface('glass')}
+                  data-testid="style-surface-glass"
                 >
                   {dict.stylePopover.glass}
                 </button>
@@ -279,6 +281,7 @@ export const SiteHeader = memo(function SiteHeader({
                   type="button"
                   className={`seg-btn ${prefs.surface === 'hole' ? 'is-active' : ''}`}
                   onClick={() => prefs.setSurface('hole')}
+                  data-testid="style-surface-hole"
                 >
                   {dict.stylePopover.hole}
                 </button>
@@ -292,6 +295,7 @@ export const SiteHeader = memo(function SiteHeader({
                   type="button"
                   className={`seg-btn ${prefs.theme === 'dark' ? 'is-active' : ''}`}
                   onClick={() => prefs.setTheme('dark')}
+                  data-testid="style-theme-dark"
                 >
                   {dict.stylePopover.dark}
                 </button>
@@ -299,6 +303,7 @@ export const SiteHeader = memo(function SiteHeader({
                   type="button"
                   className={`seg-btn ${prefs.theme === 'light' ? 'is-active' : ''}`}
                   onClick={() => prefs.setTheme('light')}
+                  data-testid="style-theme-light"
                 >
                   {dict.stylePopover.light}
                 </button>
@@ -313,6 +318,7 @@ export const SiteHeader = memo(function SiteHeader({
                     type="button"
                     className={`tone-btn ${prefs.tone === 'acid' ? 'is-active' : ''}`}
                     onClick={() => prefs.setTone('acid')}
+                    data-testid="style-tone-acid"
                   >
                     {dict.stylePopover.acid}
                   </button>
@@ -320,6 +326,7 @@ export const SiteHeader = memo(function SiteHeader({
                     type="button"
                     className={`tone-btn ${prefs.tone === 'soft' ? 'is-active' : ''}`}
                     onClick={() => prefs.setTone('soft')}
+                    data-testid="style-tone-soft"
                   >
                     {dict.stylePopover.soft}
                   </button>
@@ -339,6 +346,7 @@ export const SiteHeader = memo(function SiteHeader({
                       aria-label={label}
                       aria-pressed={selected}
                       title={label}
+                      data-testid={`style-accent-${spec.id}`}
                     >
                       <span
                         className="accent-swatch-dot"
@@ -359,6 +367,7 @@ export const SiteHeader = memo(function SiteHeader({
                   type="button"
                   className={`seg-btn ${prefs.wallpaper === 'orbital-astrolabe' ? 'is-active' : ''}`}
                   onClick={() => prefs.setWallpaper('orbital-astrolabe')}
+                  data-testid="style-wallpaper-orbital-astrolabe"
                 >
                   {dict.stylePopover.astrolabe}
                 </button>
@@ -366,6 +375,7 @@ export const SiteHeader = memo(function SiteHeader({
                   type="button"
                   className={`seg-btn ${prefs.wallpaper === 'kinetic-silk' ? 'is-active' : ''}`}
                   onClick={() => prefs.setWallpaper('kinetic-silk')}
+                  data-testid="style-wallpaper-kinetic-silk"
                 >
                   {dict.stylePopover.silk}
                 </button>

@@ -54,6 +54,7 @@
   letter-spacing: -0.032em;
   color: var(--text);
   max-width: 22ch;
+  text-wrap: balance;
 }
 
 .section-subtitle {
@@ -63,6 +64,7 @@
   color: var(--text-dim);
   max-width: 58ch;
   text-shadow: 0 1px 12px var(--bg-canvas);
+  text-wrap: pretty;
 }
 
 /* ── Portal InfoClue (16x16 visual circle, 44x44 touch zone on mobile, 0px clipping) ── */
@@ -303,6 +305,7 @@
   line-height: 1.24;
   letter-spacing: -0.022em;
   color: var(--text);
+  text-wrap: balance;
 }
 
 .bento-tagline {
@@ -310,6 +313,7 @@
   font-size: 13.5px;
   line-height: 1.48;
   color: var(--text-dim);
+  text-wrap: pretty;
 }
 
 /* Bento Live Vector Mini-Illustrations (flex: 1 — 0px bottom chin & 0px inner gap) */
@@ -843,6 +847,7 @@
   font-weight: 730;
   letter-spacing: -0.025em;
   color: var(--text);
+  text-wrap: balance;
 }
 
 .pricing-price-row {
@@ -1011,7 +1016,7 @@
 .donate-banner {
   margin-top: 20px;
   border-radius: var(--radius-window);
-  padding: 20px 24px;
+  padding: 22px 24px;
   overflow: hidden;
 }
 
@@ -1030,7 +1035,7 @@
   align-items: center;
   gap: 16px;
   flex: 1;
-  min-width: 240px;
+  min-width: 0;
 }
 
 .donate-heart-shell {
@@ -1069,6 +1074,7 @@
   font-weight: 710;
   letter-spacing: -0.02em;
   color: var(--text);
+  text-wrap: balance;
 }
 
 .donate-desc {
@@ -1076,6 +1082,7 @@
   font-size: 14px;
   line-height: 1.48;
   color: var(--text-dim);
+  text-wrap: pretty;
 }
 
 .donate-cta-btn {
@@ -1121,7 +1128,7 @@
 
 .site-footer {
   border-radius: var(--radius-window);
-  padding: 28px 26px 20px;
+  padding: 26px;
   overflow: hidden;
 }
 
@@ -1166,6 +1173,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
   padding: 13px 14px;
   border-radius: 14px;
   background: var(--glass-card-inner);
@@ -1199,6 +1207,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  max-width: 100%;
   padding: 4px 10px;
   border-radius: 8px;
   background: var(--accent-soft);
@@ -1208,6 +1217,7 @@
   font-size: 11.5px;
   font-weight: 620;
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
 .footer-col-title {
@@ -1505,6 +1515,7 @@ html[data-theme='light'] .legal-modal-backdrop {
   line-height: 1.18;
   letter-spacing: -0.028em;
   color: var(--text);
+  text-wrap: balance;
 }
 
 .legal-meta-grid {
@@ -1593,8 +1604,15 @@ html[data-theme='light'] .legal-modal-backdrop {
   .currency-btn,
   .bv-profile-btn,
   .legal-tab-btn,
-  .footer-link {
+  .footer-link,
+  .footer-email-chip {
     min-height: 44px;
+  }
+
+  .legal-toc-btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
   }
 }
 
@@ -1684,11 +1702,11 @@ html[data-theme='light'] .legal-modal-backdrop {
 
   .bento-card,
   .pricing-card {
-    padding: 18px 16px;
+    padding: 16px;
   }
 
   .donate-banner {
-    padding: 18px 16px;
+    padding: 16px;
   }
 
   .donate-cta-btn {
@@ -1705,7 +1723,11 @@ html[data-theme='light'] .legal-modal-backdrop {
   }
 
   .site-footer {
-    padding: 22px 16px 18px;
+    padding: 20px 16px 16px;
+  }
+
+  .footer-link {
+    min-height: 44px;
   }
 
   .legal-modal-backdrop {

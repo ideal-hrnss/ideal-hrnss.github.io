@@ -99,7 +99,7 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
       if (!start || !touch) return
       const dx = touch.clientX - start.x
       const dy = touch.clientY - start.y
-      if (Math.abs(dx) < 44 || Math.abs(dx) <= Math.abs(dy) * 1.35) return
+      if (Math.abs(dx) < 36 || Math.abs(dx) <= Math.abs(dy) * 1.2) return
       const nextIdx = dx < 0 ? activeIndex + 1 : activeIndex - 1
       const targetTab = TAB_ORDER[nextIdx]
       if (targetTab) {
@@ -108,6 +108,10 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
     },
     [activeIndex, handleSelectTab]
   )
+
+  const handleStageTouchCancel = useCallback(() => {
+    touchSwipeRef.current = null
+  }, [])
 
   // Specular Rim Spotlight строго под @media (hover: hover) and (pointer: fine) через MasterFrameScheduler
   useEffect(() => {
@@ -245,8 +249,10 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
 
       <div
         className="preview-stage"
+        data-testid="preview-stage"
         onTouchStart={handleStageTouchStart}
         onTouchEnd={handleStageTouchEnd}
+        onTouchCancel={handleStageTouchCancel}
       >
         {TAB_ORDER.map((tabId) => {
           const isActive = activeTab === tabId

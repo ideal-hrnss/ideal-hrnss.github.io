@@ -14,12 +14,14 @@ export interface SiteFooterProps {
   readonly dict: SiteDictionary
   readonly basePath: string
   readonly onOpenLegal: (slug: LegalSlug) => void
+  readonly onPrefetchLegal?: () => void
 }
 
 export const SiteFooter = memo(function SiteFooter({
   dict,
   basePath,
-  onOpenLegal
+  onOpenLegal,
+  onPrefetchLegal
 }: SiteFooterProps): React.JSX.Element {
   const f = dict.footer
   const l = dict.legal
@@ -113,6 +115,8 @@ export const SiteFooter = memo(function SiteFooter({
                     href={buildLegalPath(basePath, slug)}
                     className="footer-link"
                     onClick={(e) => handleLegalClick(e, slug)}
+                    onPointerEnter={onPrefetchLegal}
+                    onFocus={onPrefetchLegal}
                     data-testid={`footer-legal-${slug}`}
                   >
                     <FileText size={14} aria-hidden="true" />

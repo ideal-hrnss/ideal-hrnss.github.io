@@ -290,3 +290,5 @@ export const LegalDocumentModal = memo(function LegalDocumentModal({
     document.body
   )
 })
+
+export default LegalDocumentModal

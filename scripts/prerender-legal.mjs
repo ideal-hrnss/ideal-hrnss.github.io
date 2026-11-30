@@ -188,8 +188,58 @@ ${sectionsHtml}
 
 function rewriteRelativePathsOneLevelUp(html) {
   return html
-    .replace(/(href|src)="\.\/([^"]+)"/g, '$1="../$2"')
-    .replace(/(href|src)='\.\/([^']+)'/g, "$1='../$2'")
+    .replace(/(href|src|content)="\.\/([^"]+)"/g, '$1="../$2"')
+    .replace(/(href|src|content)='\.\/([^']+)'/g, "$1='../$2'")
+}
+
+function normalizeSiteUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return null
+  const trimmed = rawUrl.trim()
+  if (!/^https?:\/\//i.test(trimmed)) return null
+  return trimmed.replace(/([^:]\/)\/+/g, '$1').replace(/\/+$/, '') + '/'
+}
+
+function applyAbsoluteSeoUrls(html, siteUrl, pageRelativePath) {
+  const ogImageUrl = `${siteUrl}og-cover.png`
+  const pageUrl = `${siteUrl}${pageRelativePath}`
+  let out = html
+    .replace(
+      /<meta\s+property="og:image"\s+content="[^"]*"\s*\/>/,
+      `<meta property="og:image" content="${escapeHtml(ogImageUrl)}" />`
+    )
+    .replace(
+      /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/>/,
+      `<meta name="twitter:image" content="${escapeHtml(ogImageUrl)}" />`
+    )
+
+  const extraTags = `<link rel="canonical" href="${escapeHtml(pageUrl)}" />\n    <meta property="og:url" content="${escapeHtml(pageUrl)}" />`
+  out = out.replace(/<\/head>/, `    ${extraTags}\n  </head>`)
+  return out
+}
+
+function syncSeoFilesForSiteUrl(siteUrl) {
+  const robotsTxt = `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}sitemap.xml\n`
+  fs.writeFileSync(path.join(DIST_DIR, 'robots.txt'), robotsTxt, 'utf8')
+
+  const today = new Date().toISOString().slice(0, 10)
+  const urls = [
+    { loc: siteUrl, changefreq: 'weekly', priority: '1.0' },
+    ...LEGAL_SLUGS.map((slug) => ({
+      loc: `${siteUrl}${slug}/`,
+      changefreq: 'monthly',
+      priority: slug === 'terms' || slug === 'privacy' ? '0.6' : '0.5'
+    }))
+  ]
+
+  const xmlEntries = urls
+    .map(
+      (u) =>
+        `  <url>\n    <loc>${escapeHtml(u.loc)}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`
+    )
+    .join('\n')
+
+  const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${xmlEntries}\n</urlset>\n`
+  fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), sitemapXml, 'utf8')
 }
 
 function buildStaticLegalFallback(slug, ruDoc, enDoc) {
@@ -220,17 +270,30 @@ ${renderArticleHtml(slug, 'en', enDoc)}
 </main>`
 }
 
-function build404Html() {
+function resolveBaseHref(rawBase) {
+  if (!rawBase || typeof rawBase !== 'string') return './'
+  const trimmed = rawBase.trim()
+  if (trimmed === '' || trimmed === '.' || trimmed === './') return './'
+  const collapsed = trimmed.replace(/\/+$/, '')
+  if (collapsed === '' || collapsed === '/') return '/'
+  return `${collapsed.startsWith('/') ? collapsed : `/${collapsed}`}/`
+}
+
+function build404Html(baseHref) {
   const legalListHtml = LEGAL_SLUGS.map(
     (slug) =>
-      `<a class="pill" href="./${slug}/">${escapeHtml(DOC_META[slug].ruLabel)} · ${escapeHtml(DOC_META[slug].enLabel)}</a>`
+      `<a class="pill" href="${escapeHtml(baseHref)}${slug}/">${escapeHtml(DOC_META[slug].ruLabel)} · ${escapeHtml(DOC_META[slug].enLabel)}</a>`
   ).join('\n          ')
 
   return `<!doctype html>
-<html lang="ru" data-theme="dark">
+<html lang="ru">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
+    />
     <meta name="color-scheme" content="dark light" />
     <title>404 — IDEal</title>
     <style>
@@ -238,8 +301,6 @@ function build404Html() {
       @media (prefers-color-scheme: light) {
         :root { --bg: #ffffff; --fg: #000000; --dim: rgba(0,0,0,0.72); --rim: rgba(0,0,0,0.18); --card: rgba(0,0,0,0.03); }
       }
-      html[data-theme='light'] { --bg: #ffffff; --fg: #000000; --dim: rgba(0,0,0,0.72); --rim: rgba(0,0,0,0.18); --card: rgba(0,0,0,0.03); }
-      html[data-theme='dark'] { --bg: #000000; --fg: #ffffff; --dim: rgba(255,255,255,0.72); --rim: rgba(255,255,255,0.22); --card: rgba(255,255,255,0.04); }
       * { box-sizing: border-box; }
       body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--bg); color: var(--fg); font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
       .card { width: min(560px, 100%); padding: 32px 28px; border-radius: 22px; border: 1px solid var(--rim); background: var(--card); display: flex; flex-direction: column; gap: 16px; }
@@ -249,18 +310,8 @@ function build404Html() {
       .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
       .btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: var(--fg); color: var(--bg); font-weight: 650; text-decoration: none; font-size: 14px; }
       .legal-row { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; border-top: 1px solid var(--rim); }
-      .pill { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--rim); color: var(--fg); text-decoration: none; font-size: 12.5px; }
+      .pill { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--rim); color: var(--fg); text-decoration: none; font-size: 12.5px; }
     </style>
-    <script>
-      ;(() => {
-        try {
-          const saved = localStorage.getItem('ideal-site:theme')
-          if (saved === 'light' || saved === 'dark') {
-            document.documentElement.dataset.theme = saved
-          }
-        } catch {}
-      })()
-    </script>
   </head>
   <body>
     <main class="card">
@@ -276,7 +327,7 @@ function build404Html() {
       <p>Запрошенный адрес не существует. Вернитесь на главную страницу IDEal или откройте официальные правовые документы.</p>
       <p>The requested page was not found. Return to the IDEal homepage or open official legal documents.</p>
       <div class="actions">
-        <a class="btn-primary" href="./">На главную · Back to Home</a>
+        <a class="btn-primary" href="${escapeHtml(baseHref)}">На главную · Back to Home</a>
       </div>
       <nav class="legal-row" aria-label="Legal documents">
         ${legalListHtml}
@@ -293,8 +344,15 @@ function main() {
     throw new Error(`dist/index.html not found at ${indexHtmlPath}. Run vite build first.`)
   }
 
-  const baseTemplate = fs.readFileSync(indexHtmlPath, 'utf8')
-  const nestedTemplate = rewriteRelativePathsOneLevelUp(baseTemplate)
+  const siteUrl = normalizeSiteUrl(process.env.VITE_SITE_URL)
+  const rawBaseTemplate = fs.readFileSync(indexHtmlPath, 'utf8')
+  if (siteUrl) {
+    const homeWithSeo = applyAbsoluteSeoUrls(rawBaseTemplate, siteUrl, '')
+    fs.writeFileSync(indexHtmlPath, homeWithSeo, 'utf8')
+    syncSeoFilesForSiteUrl(siteUrl)
+  }
+
+  const nestedTemplate = rewriteRelativePathsOneLevelUp(rawBaseTemplate)
 
   for (const slug of LEGAL_SLUGS) {
     const ruPath = path.join(LEGAL_SRC_DIR, `${slug}-ru.md`)
@@ -309,27 +367,41 @@ function main() {
     const pageDesc = DOC_META[slug].desc
     const staticFallback = buildStaticLegalFallback(slug, ruDoc, enDoc)
 
-    let pageHtml = nestedTemplate.replace(
-      /<title>[^<]*<\/title>/,
-      `<title>${escapeHtml(pageTitle)}</title>`
-    )
+    let pageHtml = nestedTemplate
+      .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(pageTitle)}</title>`)
+      .replace(
+        /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
+        `<meta name="description" content="${escapeHtml(pageDesc)}" />`
+      )
+      .replace(
+        /<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/,
+        `<meta property="og:title" content="${escapeHtml(pageTitle)}" />`
+      )
+      .replace(
+        /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/,
+        `<meta property="og:description" content="${escapeHtml(pageDesc)}" />`
+      )
+      .replace(
+        /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/,
+        `<meta name="twitter:title" content="${escapeHtml(pageTitle)}" />`
+      )
+      .replace(
+        /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/,
+        `<meta name="twitter:description" content="${escapeHtml(pageDesc)}" />`
+      )
+      .replace(/<div id="root"><\/div>/, `<div id="root">${staticFallback}</div>`)
 
-    pageHtml = pageHtml.replace(
-      /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
-      `<meta name="description" content="${escapeHtml(pageDesc)}" />`
-    )
-
-    pageHtml = pageHtml.replace(
-      /<div id="root"><\/div>/,
-      `<div id="root">${staticFallback}</div>`
-    )
+    if (siteUrl) {
+      pageHtml = applyAbsoluteSeoUrls(pageHtml, siteUrl, `${slug}/`)
+    }
 
     const outDir = path.join(DIST_DIR, slug)
     fs.mkdirSync(outDir, { recursive: true })
     fs.writeFileSync(path.join(outDir, 'index.html'), pageHtml, 'utf8')
   }
 
-  fs.writeFileSync(path.join(DIST_DIR, '404.html'), build404Html(), 'utf8')
+  const baseHref = resolveBaseHref(process.env.VITE_BASE_PATH)
+  fs.writeFileSync(path.join(DIST_DIR, '404.html'), build404Html(baseHref), 'utf8')
   process.stdout.write(
     `PRERENDER_LEGAL_OK: generated ${LEGAL_SLUGS.join(', ')} + 404.html in dist/\n`
   )

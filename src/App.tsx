@@ -1,16 +1,32 @@
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { FeaturesShowcase } from './components/FeaturesShowcase'
 import { HeroSection } from './components/HeroSection'
-import { LegalDocumentModal } from './components/LegalDocumentModal'
 import { PricingSection } from './components/PricingSection'
 import { SiteFooter } from './components/SiteFooter'
 import { SiteHeader } from './components/SiteHeader'
 import { SiteWallpaperCanvas } from './components/SiteWallpaperCanvas'
-import { getLegalDocument } from './content/legalDocuments'
 import { useLatestRelease } from './hooks/useLatestRelease'
 import { useSitePreferences } from './hooks/useSitePreferences'
 import { TRANSLATIONS } from './i18n/translations'
-import { buildLegalPath, parseLegalRoute, type LegalSlug } from './utils/legalRouting'
+import {
+  buildLegalPath,
+  LEGAL_PAGE_TITLES,
+  parseLegalRoute,
+  type LegalSlug
+} from './utils/legalRouting'
+
+const LazyLegalDocumentModal = lazy(() => import('./components/LegalDocumentModal'))
+
+function prefetchLegalModal(): void {
+  void import('./components/LegalDocumentModal')
+}
+
+function setMetaContent(selector: string, content: string): void {
+  const el = document.querySelector(selector)
+  if (el) {
+    el.setAttribute('content', content)
+  }
+}
 
 function readInitialRoute(): { basePath: string; slug: LegalSlug | null } {
   if (typeof window === 'undefined') {
@@ -27,11 +43,15 @@ export function App(): React.JSX.Element {
   const [initialRoute] = useState(readInitialRoute)
   const [basePath] = useState<string>(initialRoute.basePath)
   const [activeLegalSlug, setActiveLegalSlug] = useState<LegalSlug | null>(initialRoute.slug)
+  const [legalMounted, setLegalMounted] = useState<boolean>(initialRoute.slug !== null)
 
   useEffect(() => {
     if (typeof window === 'undefined') return
     const onPopState = (): void => {
       const parsed = parseLegalRoute(window.location.pathname)
+      if (parsed.slug !== null) {
+        setLegalMounted(true)
+      }
       setActiveLegalSlug(parsed.slug)
     }
     window.addEventListener('popstate', onPopState)
@@ -40,19 +60,30 @@ export function App(): React.JSX.Element {
 
   useEffect(() => {
     if (typeof document === 'undefined') return
-    if (activeLegalSlug !== null) {
-      const doc = getLegalDocument(activeLegalSlug, prefs.lang)
-      document.title = `${doc.title} — IDEal`
-    } else {
-      document.title =
-        prefs.lang === 'ru'
+    const isRu = prefs.lang === 'ru'
+    const pageTitle =
+      activeLegalSlug !== null
+        ? `${LEGAL_PAGE_TITLES[activeLegalSlug][prefs.lang]} — IDEal`
+        : isRu
           ? 'IDEal — Локальная IDE для Windows'
           : 'IDEal — Local IDE for Windows'
-    }
+
+    const pageDescription = isRu
+      ? 'IDEal — сверхлёгкая локальная IDE на Rust и Tauri для Windows: Spider Web, встроенный IDEal Browser, Desktop Control и Game Lounge.'
+      : 'IDEal — ultra-lightweight local IDE built on Rust and Tauri for Windows: Spider Web, built-in IDEal Browser, Desktop Control, and Game Lounge.'
+
+    document.title = pageTitle
+    setMetaContent('meta[name="description"]', pageDescription)
+    setMetaContent('meta[property="og:title"]', pageTitle)
+    setMetaContent('meta[property="og:description"]', pageDescription)
+    setMetaContent('meta[property="og:locale"]', isRu ? 'ru_RU' : 'en_US')
+    setMetaContent('meta[name="twitter:title"]', pageTitle)
+    setMetaContent('meta[name="twitter:description"]', pageDescription)
   }, [activeLegalSlug, prefs.lang])
 
   const handleOpenLegal = useCallback(
     (slug: LegalSlug) => {
+      setLegalMounted(true)
       setActiveLegalSlug(slug)
       if (typeof window !== 'undefined' && typeof window.history.pushState === 'function') {
         const targetPath = buildLegalPath(basePath, slug)
@@ -95,17 +126,26 @@ export function App(): React.JSX.Element {
         <HeroSection prefs={prefs} dict={dict} release={release} />
         <FeaturesShowcase dict={dict} />
         <PricingSection lang={prefs.lang} dict={dict} downloadUrl={release.downloadUrl} />
-        <SiteFooter dict={dict} basePath={basePath} onOpenLegal={handleOpenLegal} />
+        <SiteFooter
+          dict={dict}
+          basePath={basePath}
+          onOpenLegal={handleOpenLegal}
+          onPrefetchLegal={prefetchLegalModal}
+        />
       </main>
 
-      <LegalDocumentModal
-        activeSlug={activeLegalSlug}
-        lang={prefs.lang}
-        dict={dict}
-        onSelectSlug={handleOpenLegal}
-        onToggleLang={prefs.toggleLang}
-        onClose={handleCloseLegal}
-      />
+      {legalMounted ? (
+        <Suspense fallback={null}>
+          <LazyLegalDocumentModal
+            activeSlug={activeLegalSlug}
+            lang={prefs.lang}
+            dict={dict}
+            onSelectSlug={handleOpenLegal}
+            onToggleLang={prefs.toggleLang}
+            onClose={handleCloseLegal}
+          />
+        </Suspense>
+      ) : null}
     </div>
   )
 }

@@ -3,6 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://github.com/ideal-hrnss/IDEal-releases/ https://api.github.com/repos/ideal-hrnss/IDEal-releases/releases/latest https://release-assets.githubusercontent.com https://objects.githubusercontent.com; object-src 'none'; base-uri 'self'; form-action 'none'"
+    />
     <meta name="theme-color" content="#000000" />
     <meta name="color-scheme" content="dark light" />
     <title>IDEal — Локальная IDE для Windows</title>
@@ -10,47 +14,43 @@
       name="description"
       content="IDEal — сверхлёгкая локальная IDE на Rust и Tauri для Windows: Spider Web, встроенный IDEal Browser, Desktop Control и Game Lounge."
     />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <script>
-      ;(() => {
-        try {
-          const root = document.documentElement
-          const savedTheme = localStorage.getItem('ideal-site:theme')
-          const theme =
-            savedTheme === 'light' || savedTheme === 'dark'
-              ? savedTheme
-              : window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
-                ? 'light'
-                : 'dark'
-          const savedHole = localStorage.getItem('ideal-site:hole')
-          const hole = savedHole === '1' ? '1' : '0'
-          const savedAccent = localStorage.getItem('ideal-site:accent')
-          const accents = ['standard', 'lime', 'teal', 'purple', 'red']
-          const accent = savedAccent && accents.includes(savedAccent) ? savedAccent : 'standard'
-          const savedTone = localStorage.getItem('ideal-site:tone')
-          const tone = savedTone === 'soft' ? 'soft' : 'acid'
-          const savedLang = localStorage.getItem('ideal-site:lang')
-          const navLang = (navigator.language || 'ru').toLowerCase()
-          const lang =
-            savedLang === 'ru' || savedLang === 'en'
-              ? savedLang
-              : navLang.startsWith('ru')
-                ? 'ru'
-                : 'en'
-          root.dataset.theme = theme
-          root.dataset.holeMode = hole
-          root.dataset.accent = accent
-          root.dataset.tone = tone
-          root.lang = lang
-          const metaTheme = document.querySelector('meta[name="theme-color"]')
-          if (metaTheme) {
-            metaTheme.setAttribute('content', theme === 'light' ? '#FFFFFF' : '#000000')
-          }
-        } catch {
-          // ignore storage errors
-        }
-      })()
-    </script>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="IDEal" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:title" content="IDEal — Локальная IDE для Windows" />
+    <meta
+      property="og:description"
+      content="Сверхлёгкая локальная IDE на Rust и Tauri для Windows: Spider Web, встроенный IDEal Browser, Desktop Control и Game Lounge."
+    />
+    <meta property="og:image" content="%BASE_URL%og-cover.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="IDEal — Local IDE for Windows" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="IDEal — Локальная IDE для Windows" />
+    <meta
+      name="twitter:description"
+      content="Сверхлёгкая локальная IDE на Rust и Tauri для Windows: Spider Web, встроенный IDEal Browser, Desktop Control и Game Lounge."
+    />
+    <meta name="twitter:image" content="%BASE_URL%og-cover.png" />
+    <link
+      rel="preload"
+      href="%BASE_URL%fonts/inter-cyrillic-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="%BASE_URL%fonts/inter-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%apple-touch-icon.png" />
   </head>
   <body>
     <div id="root"></div>
