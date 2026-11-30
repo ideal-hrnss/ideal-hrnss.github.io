@@ -244,165 +244,175 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
       </div>
 
       <div
-        id={`preview-panel-${activeTab}`}
-        role="tabpanel"
-        aria-labelledby={`preview-tab-${activeTab}`}
         className="preview-stage"
         onTouchStart={handleStageTouchStart}
         onTouchEnd={handleStageTouchEnd}
       >
-        <div key={sceneKey} className={`preview-scene dir-${direction}`}>
-          {activeTab === 'chat' ? (
-            <div className="scene-chat">
-              <div className="scene-meta-row">
-                <span className="scene-chip scene-chip--accent">
-                  <Sparkles size={13} aria-hidden="true" />
-                  {t.tabs.chat.pillMeta}
-                </span>
-                <span className="scene-chip">
-                  <CheckCircle2 size={13} aria-hidden="true" />
-                  {t.tabs.chat.statusChip}
-                </span>
-              </div>
-
-              <div className="chat-msg chat-msg--user">
-                <span className="chat-msg-role">You</span>
-                <p>{t.tabs.chat.userPrompt}</p>
-              </div>
-
-              <div className="chat-msg chat-msg--assistant">
-                <div className="chat-assistant-head">
-                  <span className="chat-msg-role chat-msg-role--accent">{t.tabs.chat.modelChip}</span>
-                  <span className="mono-badge">{t.tabs.chat.diffAdded}</span>
-                </div>
-                <strong className="chat-assistant-title">{t.tabs.chat.assistantTitle}</strong>
-                <p className="chat-assistant-body">{t.tabs.chat.assistantBody}</p>
-                <div className="chat-diff-bar">
-                  <Terminal size={14} aria-hidden="true" />
-                  <code>{t.tabs.chat.diffFile}</code>
-                  <span className="diff-pill-ok">✓</span>
-                </div>
-              </div>
-            </div>
-          ) : null}
-
-          {activeTab === 'browser' ? (
-            <div className="scene-browser">
-              <div className="browser-url-bar">
-                <ShieldCheck size={14} aria-hidden="true" />
-                <code className="browser-address">{t.tabs.browser.address}</code>
-                <span className="scene-chip scene-chip--accent">{t.tabs.browser.badge}</span>
-              </div>
-
-              <div className="browser-split">
-                <div className="browser-viewport-mock">
-                  <div className="browser-mock-top">
-                    <span className="browser-mock-pill" />
-                    <span className="browser-mock-pill browser-mock-pill--short" />
+        {TAB_ORDER.map((tabId) => {
+          const isActive = activeTab === tabId
+          const panelKey = isActive ? `${tabId}-${String(sceneKey)}` : tabId
+          return (
+            <div
+              key={panelKey}
+              id={`preview-panel-${tabId}`}
+              role="tabpanel"
+              aria-labelledby={`preview-tab-${tabId}`}
+              aria-hidden={!isActive}
+              className={`preview-scene ${isActive ? `is-active dir-${direction}` : 'is-inactive'}`}
+            >
+              {tabId === 'chat' ? (
+                <div className="scene-chat">
+                  <div className="scene-meta-row">
+                    <span className="scene-chip scene-chip--accent">
+                      <Sparkles size={13} aria-hidden="true" />
+                      {t.tabs.chat.pillMeta}
+                    </span>
+                    <span className="scene-chip">
+                      <CheckCircle2 size={13} aria-hidden="true" />
+                      {t.tabs.chat.statusChip}
+                    </span>
                   </div>
-                  <div className="browser-mock-hero">
-                    <IdealLogoMark size={30} variant="glyph" />
-                    <div className="browser-mock-lines">
-                      <span className="mock-line mock-line--lg" />
-                      <span className="mock-line mock-line--md" />
+
+                  <div className="chat-msg chat-msg--user">
+                    <span className="chat-msg-role">You</span>
+                    <p>{t.tabs.chat.userPrompt}</p>
+                  </div>
+
+                  <div className="chat-msg chat-msg--assistant">
+                    <div className="chat-assistant-head">
+                      <span className="chat-msg-role chat-msg-role--accent">{t.tabs.chat.modelChip}</span>
+                      <span className="mono-badge">{t.tabs.chat.diffAdded}</span>
+                    </div>
+                    <strong className="chat-assistant-title">{t.tabs.chat.assistantTitle}</strong>
+                    <p className="chat-assistant-body">{t.tabs.chat.assistantBody}</p>
+                    <div className="chat-diff-bar">
+                      <Terminal size={14} aria-hidden="true" />
+                      <code>{t.tabs.chat.diffFile}</code>
+                      <span className="diff-pill-ok">✓</span>
                     </div>
                   </div>
-                  <p className="browser-agent-note">{t.tabs.browser.agentNote}</p>
                 </div>
+              ) : null}
 
-                <div className="browser-checklist">
-                  <div className="browser-check-item">
-                    <span className="check-dot" aria-hidden="true" />
-                    <span>{t.tabs.browser.actionOne}</span>
+              {tabId === 'browser' ? (
+                <div className="scene-browser">
+                  <div className="browser-url-bar">
+                    <ShieldCheck size={14} aria-hidden="true" />
+                    <code className="browser-address">{t.tabs.browser.address}</code>
+                    <span className="scene-chip scene-chip--accent">{t.tabs.browser.badge}</span>
                   </div>
-                  <div className="browser-check-item">
-                    <span className="check-dot" aria-hidden="true" />
-                    <span>{t.tabs.browser.actionTwo}</span>
-                  </div>
-                  <div className="browser-check-item">
-                    <span className="check-dot" aria-hidden="true" />
-                    <span>{t.tabs.browser.actionThree}</span>
+
+                  <div className="browser-split">
+                    <div className="browser-viewport-mock">
+                      <div className="browser-mock-top">
+                        <span className="browser-mock-pill" />
+                        <span className="browser-mock-pill browser-mock-pill--short" />
+                      </div>
+                      <div className="browser-mock-hero">
+                        <IdealLogoMark size={30} variant="glyph" />
+                        <div className="browser-mock-lines">
+                          <span className="mock-line mock-line--lg" />
+                          <span className="mock-line mock-line--md" />
+                        </div>
+                      </div>
+                      <p className="browser-agent-note">{t.tabs.browser.agentNote}</p>
+                    </div>
+
+                    <div className="browser-checklist">
+                      <div className="browser-check-item">
+                        <span className="check-dot" aria-hidden="true" />
+                        <span>{t.tabs.browser.actionOne}</span>
+                      </div>
+                      <div className="browser-check-item">
+                        <span className="check-dot" aria-hidden="true" />
+                        <span>{t.tabs.browser.actionTwo}</span>
+                      </div>
+                      <div className="browser-check-item">
+                        <span className="check-dot" aria-hidden="true" />
+                        <span>{t.tabs.browser.actionThree}</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
+              ) : null}
+
+              {tabId === 'spiderweb' ? (
+                <div className="scene-spiderweb">
+                  <div className="scene-meta-row">
+                    <span className="scene-chip scene-chip--accent">
+                      <GitBranch size={13} aria-hidden="true" />
+                      {t.tabs.spiderweb.pillMeta}
+                    </span>
+                    <span className="mono-badge">{t.tabs.spiderweb.rootBranch}</span>
+                  </div>
+
+                  <div className="worktree-grid">
+                    <div className="worktree-node">
+                      <div className="worktree-node-head">
+                        <code>{t.tabs.spiderweb.worktreeA}</code>
+                        <span className="wt-status wt-status--done">{t.tabs.spiderweb.stateReady}</span>
+                      </div>
+                      <div className="wt-progress-track" aria-hidden="true">
+                        <span className="wt-progress-fill" style={{ width: '100%' }} />
+                      </div>
+                    </div>
+
+                    <div className="worktree-node">
+                      <div className="worktree-node-head">
+                        <code>{t.tabs.spiderweb.worktreeB}</code>
+                        <span className="wt-status wt-status--active">{t.tabs.spiderweb.stateRunning}</span>
+                      </div>
+                      <div className="wt-progress-track" aria-hidden="true">
+                        <span className="wt-progress-fill wt-progress-fill--pulse" style={{ width: '74%' }} />
+                      </div>
+                    </div>
+
+                    <div className="worktree-node">
+                      <div className="worktree-node-head">
+                        <code>{t.tabs.spiderweb.worktreeC}</code>
+                        <span className="wt-status">{t.tabs.spiderweb.stateReview}</span>
+                      </div>
+                      <div className="wt-progress-track" aria-hidden="true">
+                        <span className="wt-progress-fill" style={{ width: '88%' }} />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : null}
+
+              {tabId === 'gamelounge' ? (
+                <div className="scene-gamelounge">
+                  <div className="scene-meta-row">
+                    <span className="scene-chip scene-chip--accent">
+                      <Gamepad2 size={13} aria-hidden="true" />
+                      {t.tabs.gamelounge.pillMeta}
+                    </span>
+                  </div>
+
+                  <div className="lounge-copy">
+                    <strong>{t.tabs.gamelounge.heading}</strong>
+                    <p>{t.tabs.gamelounge.subtitle}</p>
+                  </div>
+
+                  <div className="lounge-cards-grid">
+                    {[
+                      t.tabs.gamelounge.cardOne,
+                      t.tabs.gamelounge.cardTwo,
+                      t.tabs.gamelounge.cardThree,
+                      t.tabs.gamelounge.cardFour
+                    ].map((gameTitle, index) => (
+                      <div key={gameTitle} className="lounge-card">
+                        <span className="lounge-card-num">0{String(index + 1)}</span>
+                        <span className="lounge-card-title">{gameTitle}</span>
+                        <span className="lounge-card-tag">{t.tabs.gamelounge.readyTag}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
             </div>
-          ) : null}
-
-          {activeTab === 'spiderweb' ? (
-            <div className="scene-spiderweb">
-              <div className="scene-meta-row">
-                <span className="scene-chip scene-chip--accent">
-                  <GitBranch size={13} aria-hidden="true" />
-                  {t.tabs.spiderweb.pillMeta}
-                </span>
-                <span className="mono-badge">{t.tabs.spiderweb.rootBranch}</span>
-              </div>
-
-              <div className="worktree-grid">
-                <div className="worktree-node">
-                  <div className="worktree-node-head">
-                    <code>{t.tabs.spiderweb.worktreeA}</code>
-                    <span className="wt-status wt-status--done">{t.tabs.spiderweb.stateReady}</span>
-                  </div>
-                  <div className="wt-progress-track" aria-hidden="true">
-                    <span className="wt-progress-fill" style={{ width: '100%' }} />
-                  </div>
-                </div>
-
-                <div className="worktree-node">
-                  <div className="worktree-node-head">
-                    <code>{t.tabs.spiderweb.worktreeB}</code>
-                    <span className="wt-status wt-status--active">{t.tabs.spiderweb.stateRunning}</span>
-                  </div>
-                  <div className="wt-progress-track" aria-hidden="true">
-                    <span className="wt-progress-fill wt-progress-fill--pulse" style={{ width: '74%' }} />
-                  </div>
-                </div>
-
-                <div className="worktree-node">
-                  <div className="worktree-node-head">
-                    <code>{t.tabs.spiderweb.worktreeC}</code>
-                    <span className="wt-status">{t.tabs.spiderweb.stateReview}</span>
-                  </div>
-                  <div className="wt-progress-track" aria-hidden="true">
-                    <span className="wt-progress-fill" style={{ width: '88%' }} />
-                  </div>
-                </div>
-              </div>
-            </div>
-          ) : null}
-
-          {activeTab === 'gamelounge' ? (
-            <div className="scene-gamelounge">
-              <div className="scene-meta-row">
-                <span className="scene-chip scene-chip--accent">
-                  <Gamepad2 size={13} aria-hidden="true" />
-                  {t.tabs.gamelounge.pillMeta}
-                </span>
-              </div>
-
-              <div className="lounge-copy">
-                <strong>{t.tabs.gamelounge.heading}</strong>
-                <p>{t.tabs.gamelounge.subtitle}</p>
-              </div>
-
-              <div className="lounge-cards-grid">
-                {[
-                  t.tabs.gamelounge.cardOne,
-                  t.tabs.gamelounge.cardTwo,
-                  t.tabs.gamelounge.cardThree,
-                  t.tabs.gamelounge.cardFour
-                ].map((gameTitle, index) => (
-                  <div key={gameTitle} className="lounge-card">
-                    <span className="lounge-card-num">0{String(index + 1)}</span>
-                    <span className="lounge-card-title">{gameTitle}</span>
-                    <span className="lounge-card-tag">{t.tabs.gamelounge.readyTag}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : null}
-        </div>
+          )
+        })}
       </div>
     </div>
   )

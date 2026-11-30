@@ -29,6 +29,13 @@ describe('TRANSLATIONS', () => {
     expect(offending).toEqual([])
   })
 
+  it('contains zero forbidden UI copy phrases (AI IDE, Liquid Glass, жидкое стекло, Hole Mode)', () => {
+    const allStrings = [...collectStrings(TRANSLATIONS.ru), ...collectStrings(TRANSLATIONS.en)]
+    const forbiddenCopy = /AI\s+IDE|жидк[а-яё]*\s+стекл[а-яё]*|liquid\s+glass|refractive\s+glass|hole\s+mode|hole-mode/i
+    const offending = allStrings.filter((s) => forbiddenCopy.test(s))
+    expect(offending).toEqual([])
+  })
+
   it('has matching string counts between RU and EN', () => {
     expect(collectStrings(TRANSLATIONS.ru).length).toBe(collectStrings(TRANSLATIONS.en).length)
   })

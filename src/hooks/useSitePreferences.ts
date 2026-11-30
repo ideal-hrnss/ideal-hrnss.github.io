@@ -190,8 +190,8 @@ export function useSitePreferences(): SitePreferences {
     }
     document.title =
       lang === 'ru'
-        ? 'IDEal — Локальная AI IDE для Windows'
-        : 'IDEal — Local AI IDE for Windows'
+        ? 'IDEal — Локальная IDE для Windows'
+        : 'IDEal — Local IDE for Windows'
   }, [lang])
 
   // Синхронизация при внешнем изменении dataset (например, автоматическими проверками матриц)

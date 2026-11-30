@@ -324,14 +324,21 @@ code {
   }
 }
 
-/* ── Preview Scene Directed Morph (220ms, 0px height jump) ── */
+/* ── Preview Scene Directed Morph (220ms, 0px height jump, 0px bottom chin) ── */
 
-.preview-scene {
+.preview-scene.is-active {
   animation: scene-morph-forward 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.preview-scene.dir-backward {
+.preview-scene.is-active.dir-backward {
   animation-name: scene-morph-backward;
+}
+
+.preview-scene.is-inactive {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  animation: none;
 }
 
 @keyframes scene-morph-forward {
@@ -387,8 +394,8 @@ code {
   .hero-copy-col,
   .hero-preview-col,
   .hero-download-btn,
-  .preview-scene,
-  .preview-scene.dir-backward,
+  .preview-scene.is-active,
+  .preview-scene.is-active.dir-backward,
   .surface-popover.phase-open::after {
     animation: fade-only 120ms ease-out both;
   }

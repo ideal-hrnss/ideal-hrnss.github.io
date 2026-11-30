@@ -1,6 +1,27 @@
 import type { SiteLang } from '../types/theme'
+import type { LegalSlug } from '../utils/legalRouting'
 
 export type PreviewTabId = 'chat' | 'browser' | 'spiderweb' | 'gamelounge'
+export type CurrencyCode = 'RUB' | 'USD'
+
+export interface InfoClueCopy {
+  readonly title: string
+  readonly body: string
+  readonly bullets?: readonly string[]
+}
+
+export interface FeatureCardCopy {
+  readonly id: 'browser' | 'spiderweb' | 'desktop' | 'models' | 'lounge'
+  readonly kicker: string
+  readonly title: string
+  readonly tagline: string
+  readonly clue: InfoClueCopy
+}
+
+export interface PricingFeatureItem {
+  readonly label: string
+  readonly clue: InfoClueCopy
+}
 
 export interface SiteDictionary {
   readonly brandTagline: string
@@ -95,13 +116,91 @@ export interface SiteDictionary {
       }
     }
   }
-  readonly stageBridge: {
-    readonly featuresTitle: string
-    readonly featuresSubtitle: string
-    readonly pricingTitle: string
-    readonly pricingSubtitle: string
+  readonly features: {
+    readonly eyebrow: string
+    readonly title: string
+    readonly subtitle: string
+    readonly clueHint: string
+    readonly items: readonly FeatureCardCopy[]
+    readonly visuals: {
+      readonly browserSandbox: string
+      readonly browserPersonal: string
+      readonly browserMiniWin: string
+      readonly browserCursorLabel: string
+      readonly spiderRoot: string
+      readonly spiderNodeUi: string
+      readonly spiderNodeApi: string
+      readonly spiderNodeQa: string
+      readonly spiderJunction: string
+      readonly desktopStopLabel: string
+      readonly desktopConfirmBadge: string
+      readonly modelsHubLabel: string
+      readonly loungeSoundLabel: string
+      readonly loungeShortcutLabel: string
+    }
+  }
+  readonly pricing: {
+    readonly eyebrow: string
+    readonly title: string
+    readonly subtitle: string
+    readonly currencyLabel: string
+    readonly perMonth: string
+    readonly forever: string
+    readonly comingSoon: string
+    readonly noSignupNotice: string
+    readonly free: {
+      readonly name: string
+      readonly badge: string
+      readonly tagline: string
+      readonly cta: string
+      readonly footNote: string
+      readonly items: readonly PricingFeatureItem[]
+    }
+    readonly pro: {
+      readonly name: string
+      readonly badge: string
+      readonly devicesBadge: string
+      readonly tagline: string
+      readonly cta: string
+      readonly items: readonly PricingFeatureItem[]
+    }
+    readonly future: {
+      readonly name: string
+      readonly badge: string
+      readonly tagline: string
+      readonly statusLabel: string
+      readonly footNote: string
+      readonly highlights: readonly string[]
+      readonly clue: InfoClueCopy
+    }
+    readonly donate: {
+      readonly title: string
+      readonly description: string
+      readonly cta: string
+      readonly badge: string
+    }
+  }
+  readonly legal: {
+    readonly sectionTitle: string
+    readonly modalTitle: string
+    readonly tocTitle: string
+    readonly closeLabel: string
+    readonly backToSite: string
+    readonly effectiveLabel: string
+    readonly tabs: Readonly<Record<LegalSlug, string>>
+  }
+  readonly footer: {
+    readonly tagline: string
+    readonly operatorLabel: string
+    readonly operatorValue: string
+    readonly unpLabel: string
+    readonly supportLabel: string
+    readonly linksTitle: string
+    readonly releasesLink: string
+    readonly telegramLink: string
+    readonly donateLink: string
     readonly legalTitle: string
-    readonly legalSubtitle: string
+    readonly copyright: string
   }
   readonly a11y: {
     readonly mainNav: string
@@ -111,12 +210,16 @@ export interface SiteDictionary {
     readonly openStylePanel: string
     readonly closeStylePanel: string
     readonly previewTabs: string
+    readonly currencySwitch: string
+    readonly legalModal: string
+    readonly legalTabs: string
+    readonly infoCluePrefix: string
   }
 }
 
 export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
   ru: {
-    brandTagline: 'Локальная AI IDE',
+    brandTagline: 'Локальная IDE',
     nav: {
       features: 'Возможности',
       pricing: 'Тарифы',
@@ -127,8 +230,8 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
     stylePopover: {
       title: 'Живая эстетика IDEal',
       surfaceLabel: 'Поверхность',
-      glass: 'Liquid Glass',
-      hole: 'Hole Mode',
+      glass: 'Объём',
+      hole: 'Контур',
       themeLabel: 'Тема',
       dark: 'Тёмная',
       light: 'Светлая',
@@ -142,19 +245,20 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
     },
     hero: {
       eyebrow: 'Rust + Tauri · Windows 10 / 11 · x64',
-      titleLead: 'Рабочая среда агентов в эстетике',
-      titleAccent: 'жидкого стекла',
+      titleLead: 'Локальная IDE для работы',
+      titleAccent: 'с агентами',
       subtitle:
-        'Локальная AI IDE без лишнего веса: параллельные ветки Spider Web, встроенный IDEal Browser, управление рабочим столом и Game Lounge во время сборки.',
+        'Быстрая IDE без лишнего веса: параллельные ветки Spider Web, встроенный IDEal Browser, управление рабочим столом и Game Lounge во время сборки.',
       downloadCta: 'Скачать для Windows',
       downloadMeta: 'Windows 10 / 11 · x64 · NSIS Installer',
       latestReleaseLabel: 'Релиз',
       copyForPc: 'Скопировать ссылку для ПК',
       copiedToast: 'Ссылка на установщик скопирована',
-      mobileHint: 'Установщик предназначен для Windows 10/11 x64 — скопируйте ссылку, чтобы открыть на компьютере.',
-      tryMatrixHint: 'Проверьте обе физики прямо сейчас:',
-      switchGlass: 'Liquid Glass',
-      switchHole: 'Hole Mode'
+      mobileHint:
+        'Установщик предназначен для Windows 10/11 x64 — скопируйте ссылку, чтобы открыть на компьютере.',
+      tryMatrixHint: 'Проверьте оба режима оформления прямо сейчас:',
+      switchGlass: 'Объём',
+      switchHole: 'Контур'
     },
     preview: {
       windowBadge: 'IDEal Workspace',
@@ -164,11 +268,11 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           label: 'Чат агента',
           shortLabel: 'Чат',
           pillMeta: 'Combo Routing · Без задержек',
-          userPrompt: 'Синхронизируй движок тем с Hole Mode и проверь контраст на светлой базе.',
+          userPrompt: 'Синхронизируй движок тем с контурным режимом и проверь контраст на светлой базе.',
           assistantTitle: 'Готово — обновлены 3 модуля и проверен контраст',
           assistantBody:
             'Парные селекторы для тёмной (#000000) и светлой (#FFFFFF) базы выровнены. Прогон сборки и тестов зелёный.',
-          diffFile: 'src/styles/hole-mode.css',
+          diffFile: 'src/styles/surfaces.css',
           diffAdded: '+42 / -6 строк',
           statusChip: 'Сборка чиста',
           modelChip: 'Агентный поток'
@@ -201,7 +305,8 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           shortLabel: 'Игры',
           pillMeta: '4 встроенные аркады',
           heading: 'Короткая пауза, пока агенты собирают ветки',
-          subtitle: 'Мгновенный запуск прямо внутри IDEal — уведомление вернёт вас в чат, как только задача завершится.',
+          subtitle:
+            'Мгновенный запуск прямо внутри IDEal — уведомление вернёт вас в чат, как только задача завершится.',
           cardOne: 'Neon Snake',
           cardTwo: 'Prism 2048',
           cardThree: 'Void Breaker',
@@ -210,26 +315,289 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
         }
       }
     },
-    stageBridge: {
-      featuresTitle: 'Возможности IDEal',
-      featuresSubtitle: 'Архитектура с фокусом на скорость и контроль',
-      pricingTitle: 'Прозрачные тарифы',
-      pricingSubtitle: 'Без регистрации на сайте — активация прямо в приложении',
-      legalTitle: 'Документы и реквизиты',
-      legalSubtitle: 'Официальная правовая информация IDEal'
+    features: {
+      eyebrow: 'Возможности IDEal',
+      title: 'Всё для автономной работы — без громоздких связок',
+      subtitle: 'Коротко по делу. Нажмите на значок (i) у любой карточки, чтобы раскрыть детали.',
+      clueHint: 'Детали в (i)',
+      items: [
+        {
+          id: 'browser',
+          kicker: '01 · WebView2',
+          title: 'Встроенный IDEal Browser без настройки MCP',
+          tagline: 'Живой курсор агента, песочный и личный профили, мини-окно поверх кода.',
+          clue: {
+            title: 'IDEal Browser без MCP-серверов',
+            body: 'Агент работает с реальным браузером прямо внутри окна IDEal — без расширений, внешних портов и хрупких мостов.',
+            bullets: [
+              'Профиль Sandbox + нативный AdGuard Shield и Adblock for YouTube в бесплатном тарифе',
+              'Личный профиль Personal, плавающее мини-окно Mini-Win и автоподтверждение в Pro',
+              'Прямая инспекция DOM, клики, ввод и визуальная проверка вёрстки'
+            ]
+          }
+        },
+        {
+          id: 'spiderweb',
+          kicker: '02 · Мультиагентность',
+          title: 'Spider Web + Auto-Git-Worktree',
+          tagline: 'Визуальный граф ролей, изолированные ветки и «Узлы стыка» без конфликтов.',
+          clue: {
+            title: 'Граф Spider Web и Узлы стыка',
+            body: 'Запускайте параллельных агентов на отдельных git worktree и сводите результаты в единой точке проверки.',
+            bullets: [
+              'Каждый агент редактирует собственную изолированную ветку без взаимных блокировок',
+              'Узел стыка синхронизирует зависимости и собирает чистый дифф перед слиянием',
+              'Полная прозрачность прогресса каждого узла прямо на холсте'
+            ]
+          }
+        },
+        {
+          id: 'desktop',
+          kicker: '03 · Автоматизация Windows',
+          title: 'Desktop Control',
+          tagline: 'Управление окнами Windows с компактной капсулой Ctrl+Space и подтверждением.',
+          clue: {
+            title: 'Безопасный контроль рабочего стола',
+            body: 'Агент может кликать, печатать и переключаться между приложениями Windows под вашим полным надзором.',
+            bullets: [
+              'Мгновенная аварийная остановка по глобальной комбинации Ctrl+Space',
+              '5 пробных запусков бесплатно — безлимит и автоподтверждение в IDEal in deal',
+              'Локальное исполнение без передачи экрана на серверы IDEal'
+            ]
+          }
+        },
+        {
+          id: 'models',
+          kicker: '04 · Провайдеры и ключи',
+          title: 'Бесплатный старт + подписки и BYOK',
+          tagline: 'Free Pool, OpenRouter Free, локальные CLI и умный Combo Routing.',
+          clue: {
+            title: 'Свобода выбора моделей без наценки',
+            body: 'Начинайте работу сразу после установки или подключайте существующие подписки и собственные API-ключи.',
+            bullets: [
+              'Встроенные IDEal Free Pool, OpenRouter Free и бесплатная «Мини-модель» для разведки',
+              'По 1 бесплатному слоту Google Antigravity CLI, Claude Code CLI и Codex CLI',
+              'В Pro: мультиаккаунт CLI с автосменой, MultiAPI и маршрутизация Combo Routing'
+            ]
+          }
+        },
+        {
+          id: 'lounge',
+          kicker: '05 · Фокус и эстетика',
+          title: 'Game Lounge и живая кастомизация',
+          tagline: 'Аркадная пауза по Ctrl+G, два режима поверхностей и звук Borosilicate & Felt.',
+          clue: {
+            title: 'Среда, в которой приятно находиться часами',
+            body: 'Переключайтесь в короткую игровую паузу во время длинных прогонов — сигнал вернёт вас в задачу по завершении.',
+            bullets: [
+              '4 встроенные открытые аркады бесплатно + свои веб-игры по URL и Quick Resume в Pro',
+              'Два режима оформления интерфейса, 5 цветовых акцентов и живые обои',
+              'Тактильный саунд-дизайн Borosilicate & Felt с тонкой настройкой громкости'
+            ]
+          }
+        }
+      ],
+      visuals: {
+        browserSandbox: 'Sandbox',
+        browserPersonal: 'Personal',
+        browserMiniWin: 'Mini-Win',
+        browserCursorLabel: 'Агент',
+        spiderRoot: 'main',
+        spiderNodeUi: 'UI-агент',
+        spiderNodeApi: 'API-агент',
+        spiderNodeQa: 'QA-агент',
+        spiderJunction: 'Узел стыка',
+        desktopStopLabel: 'Стоп',
+        desktopConfirmBadge: 'Подтвердить клик',
+        modelsHubLabel: 'Combo Routing',
+        loungeSoundLabel: 'Borosilicate & Felt',
+        loungeShortcutLabel: 'Пауза'
+      }
+    },
+    pricing: {
+      eyebrow: 'Честные тарифы',
+      title: 'Бесплатно для старта, прозрачно для Pro',
+      subtitle: 'Никаких скрытых списаний и регистрации на сайте. Скачайте приложение и пользуйтесь сразу.',
+      currencyLabel: 'Валюта отображения',
+      perMonth: '/ мес',
+      forever: 'Навсегда',
+      comingSoon: 'Скоро',
+      noSignupNotice:
+        'Без регистрации на сайте: покупка, промокоды и вход по одноразовому коду работают напрямую внутри приложения IDEal.',
+      free: {
+        name: 'IDEal but free',
+        badge: 'Базовый',
+        tagline: 'Полноценная локальная IDE для ежедневной разработки за 0 ₽.',
+        cta: 'Скачать бесплатно',
+        footNote:
+          'Windows 10 / 11 (x64): работает локально сразу после установки без регистрации и привязки карты.',
+        items: [
+          {
+            label: 'Локальная IDE (Rust + Tauri) и 10 виджетов',
+            clue: {
+              title: 'Сверхлёгкое ядро без лишнего веса',
+              body: 'Редактор кода, терминал, локальные MCP/Skills/Plugins, 6 векторных обоев и хранение секретов под Windows DPAPI.'
+            }
+          },
+          {
+            label: 'IDEal Free Pool, OpenRouter Free и Мини-модель',
+            clue: {
+              title: 'Бесплатный пул без банковской карты',
+              body: 'Встроенные бесплатные модели и вспомогательная «Мини-модель» для быстрой разведки и сжатия диалога без расхода основной квоты.'
+            }
+          },
+          {
+            label: 'По 1 слоту Antigravity, Claude Code, Codex + 1 BYOK',
+            clue: {
+              title: 'Подключение ваших подписок и API',
+              body: 'Официальные локальные CLI подключаются без расхода слота пользовательского API (BYOK).'
+            }
+          },
+          {
+            label: 'IDEal Browser (Sandbox), 5 запусков Desktop Control',
+            clue: {
+              title: 'Встроенный браузер и проба автоматизации',
+              body: 'Песочный профиль IDEal Browser с AdGuard Shield и 5 полноценных пробных запусков локального Desktop Control.'
+            }
+          },
+          {
+            label: 'Локальные MCP, Skills, Plugins и прокси-менеджер',
+            clue: {
+              title: 'Полная расширяемость без ограничений',
+              body: 'Подключайте локальные MCP-серверы, навыки, плагины, фоновые процессы и изолированный прокси-менеджер бесплатно.'
+            }
+          },
+          {
+            label: 'Game Lounge (4 аркады) и 6 живых векторных обоев',
+            clue: {
+              title: 'Фирменная атмосфера IDEal с первого дня',
+              body: 'Четыре встроенные открытые игры для коротких пауз по Ctrl+G, 6 интерактивных векторных обоев и вход в профиль Google.'
+            }
+          }
+        ]
+      },
+      pro: {
+        name: 'IDEal in deal',
+        badge: 'Все 16 Pro-функций',
+        devicesBadge: 'До 3 устройств',
+        tagline: 'Полная мощь мультиагентности, автоматизации и персонализации.',
+        cta: 'Скачать и активировать в IDEal',
+        items: [
+          {
+            label: 'Desktop Control без лимитов + автоподтверждение',
+            clue: {
+              title: 'Неограниченная автоматизация Windows',
+              body: 'Снимает лимит 5 пробных запусков и открывает режим автоподтверждения действий с мгновенной остановкой по Ctrl+Space.'
+            }
+          },
+          {
+            label: 'Spider Web + Auto-Worktree и рой субагентов 2+',
+            clue: {
+              title: 'Параллельная оркестрация веток',
+              body: 'Визуальный мультиагентный граф Spider Web с изолированными git worktree, Узлами стыка и запуском 2+ субагентов одновременно.'
+            }
+          },
+          {
+            label: 'Контурный режим, Desktop Sync и свои фото/видео обои',
+            clue: {
+              title: 'Расширенная кастомизация и синхронизация стола',
+              body: 'Открывает контурный визуальный режим, синхронизацию с рабочим столом / Wallpaper Engine и загрузку собственных обоев.'
+            }
+          },
+          {
+            label: 'Мультиаккаунт CLI 2+, MultiAPI и Combo Routing',
+            clue: {
+              title: 'Непрерывная работа без упора в лимиты',
+              body: 'Автоматическая смена аккаунтов официальных CLI при исчерпании квоты, 2+ пользовательских API с ротацией ключей и умная маршрутизация.'
+            }
+          },
+          {
+            label: 'IDEal Browser Pro, Google Drive Sync, Gmail и YouTube',
+            clue: {
+              title: 'Личный профиль браузера и облачные интеграции',
+              body: 'Профиль Personal, плавающее мини-окно Mini-Win, автоподтверждение браузера, бэкап настроек в Google Drive и встроенные виджеты Gmail/YouTube.'
+            }
+          },
+          {
+            label: 'MCP API шлюз, Telegram Sync и Game Lounge Pro',
+            clue: {
+              title: 'Внешние интеграции и веб-игры по URL',
+              body: 'Внешний локальный шлюз MCP API, удалённое управление через Telegram Sync, добавление своих веб-игр по URL и Quick Resume по Ctrl+G.'
+            }
+          }
+        ]
+      },
+      future: {
+        name: 'IDEal for real',
+        badge: 'Облачный пул',
+        tagline: 'Грядущий тариф со встроенным пулом облачных моделей без настройки ключей.',
+        statusLabel: 'В разработке · без предзаказа',
+        footNote:
+          'Сбор email и предзаказы на сайте не ведутся — релиз тарифа появится в Telegram и внутри приложения IDEal.',
+        highlights: [
+          'Все 16 Pro-возможностей тарифа IDEal in deal',
+          'Единый встроенный баланс флагманских облачных моделей',
+          'Мгновенная работа из коробки без внешних API-ключей',
+          'Умное распределение быстрых и глубоких моделей под задачу',
+          'Единый облачный лимит на ваши рабочие устройства',
+          'Прозрачная тарификация без скрытых комиссий'
+        ],
+        clue: {
+          title: 'Что готовится в IDEal for real',
+          body: 'Единый встроенный баланс облачных моделей прямо внутри IDEal для тех, кто не хочет подключать внешние API-ключи. Сбор заявок и email на сайте не ведётся.'
+        }
+      },
+      donate: {
+        title: 'Поддержать IDEal',
+        description: 'Ваша поддержка поможет IDEal делать продукт быстрее и качественнее',
+        cta: 'Поддержать на Lava.top',
+        badge: 'Добровольный донат'
+      }
+    },
+    legal: {
+      sectionTitle: 'Официальные документы IDEal',
+      modalTitle: 'Правовые документы IDEal',
+      tocTitle: 'Разделы документа',
+      closeLabel: 'Закрыть документ',
+      backToSite: 'Вернуться на сайт',
+      effectiveLabel: 'Редакция',
+      tabs: {
+        terms: 'Оферта',
+        privacy: 'Конфиденциальность',
+        refund: 'Возвраты',
+        eula: 'EULA',
+        cookies: 'Cookies'
+      }
+    },
+    footer: {
+      tagline: 'Локальная IDE для Windows 10/11 (x64) на Rust и Tauri.',
+      operatorLabel: 'Оператор и правообладатель',
+      operatorValue: 'Самозанятый Батраков Илья Антонович · Республика Беларусь',
+      unpLabel: 'УНП BE9308509',
+      supportLabel: 'Поддержка',
+      linksTitle: 'Ресурсы',
+      releasesLink: 'Релизы на GitHub',
+      telegramLink: 'Официальный Telegram',
+      donateLink: 'Поддержать IDEal',
+      legalTitle: 'Правовые документы',
+      copyright: '© 2026 IDEal · Батраков Илья Антонович'
     },
     a11y: {
       mainNav: 'Основная навигация',
       toggleLang: 'Переключить язык интерфейса',
       toggleTheme: 'Переключить тёмную и светлую тему',
-      toggleSurface: 'Переключить Liquid Glass и Hole Mode',
+      toggleSurface: 'Переключить режим поверхностей интерфейса',
       openStylePanel: 'Настройки визуального стиля сайта',
       closeStylePanel: 'Закрыть панель стиля',
-      previewTabs: 'Режимы живого превью IDEal'
+      previewTabs: 'Режимы живого превью IDEal',
+      currencySwitch: 'Переключатель валюты тарифов',
+      legalModal: 'Просмотр официального правового документа IDEal',
+      legalTabs: 'Переключение между правовыми документами',
+      infoCluePrefix: 'Подробнее:'
     }
   },
   en: {
-    brandTagline: 'Local AI IDE',
+    brandTagline: 'Local IDE',
     nav: {
       features: 'Features',
       pricing: 'Pricing',
@@ -240,8 +608,8 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
     stylePopover: {
       title: 'Live IDEal Aesthetics',
       surfaceLabel: 'Surface',
-      glass: 'Liquid Glass',
-      hole: 'Hole Mode',
+      glass: 'Depth',
+      hole: 'Contour',
       themeLabel: 'Theme',
       dark: 'Dark',
       light: 'Light',
@@ -255,19 +623,20 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
     },
     hero: {
       eyebrow: 'Rust + Tauri · Windows 10 / 11 · x64',
-      titleLead: 'Agentic workspace crafted in',
-      titleAccent: 'refractive glass',
+      titleLead: 'Local IDE built for',
+      titleAccent: 'autonomous agents',
       subtitle:
-        'A fast local AI IDE built on Rust and Tauri: parallel Spider Web worktrees, built-in IDEal Browser, Desktop Control, and Game Lounge while tasks build.',
+        'A fast local IDE built on Rust and Tauri: parallel Spider Web worktrees, built-in IDEal Browser, Desktop Control, and Game Lounge while tasks build.',
       downloadCta: 'Download for Windows',
       downloadMeta: 'Windows 10 / 11 · x64 · NSIS Installer',
       latestReleaseLabel: 'Release',
       copyForPc: 'Copy link for PC',
       copiedToast: 'Installer link copied to clipboard',
-      mobileHint: 'The installer is built for Windows 10/11 x64 — copy the link to open it on your desktop.',
-      tryMatrixHint: 'Try both material physics live:',
-      switchGlass: 'Liquid Glass',
-      switchHole: 'Hole Mode'
+      mobileHint:
+        'The installer is built for Windows 10/11 x64 — copy the link to open it on your desktop.',
+      tryMatrixHint: 'Try both visual surface modes live:',
+      switchGlass: 'Depth',
+      switchHole: 'Contour'
     },
     preview: {
       windowBadge: 'IDEal Workspace',
@@ -277,11 +646,12 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           label: 'Agent Chat',
           shortLabel: 'Chat',
           pillMeta: 'Combo Routing · Local-first',
-          userPrompt: 'Sync the theme engine with Hole Mode and verify contrast on the light canvas.',
+          userPrompt:
+            'Sync the theme engine with contour surfaces and verify contrast on the light canvas.',
           assistantTitle: 'Done — updated 3 modules and verified contrast',
           assistantBody:
             'Paired selectors for pure dark (#000000) and light (#FFFFFF) bases are aligned. Build and unit checks are green.',
-          diffFile: 'src/styles/hole-mode.css',
+          diffFile: 'src/styles/surfaces.css',
           diffAdded: '+42 / -6 lines',
           statusChip: 'Build green',
           modelChip: 'Agent Stream'
@@ -292,7 +662,8 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           pillMeta: 'Built-in WebView without MCP',
           address: 'localhost:5173/preview',
           badge: 'Private Profile',
-          agentNote: 'The agent inspects the live DOM, captures targeted frames, and validates clicks natively.',
+          agentNote:
+            'The agent inspects the live DOM, captures targeted frames, and validates clicks natively.',
           actionOne: 'Native DOM inspection with zero plugins',
           actionTwo: 'Floating mini-window over code',
           actionThree: 'Isolated session profile'
@@ -314,7 +685,8 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           shortLabel: 'Games',
           pillMeta: '4 built-in arcades',
           heading: 'Short break while agents compile branches',
-          subtitle: 'Launch directly inside IDEal — a subtle cue returns you to chat the moment your run completes.',
+          subtitle:
+            'Launch directly inside IDEal — a subtle cue returns you to chat the moment your run completes.',
           cardOne: 'Neon Snake',
           cardTwo: 'Prism 2048',
           cardThree: 'Void Breaker',
@@ -323,22 +695,285 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
         }
       }
     },
-    stageBridge: {
-      featuresTitle: 'IDEal Capabilities',
-      featuresSubtitle: 'Engineered for clarity, speed, and direct control',
-      pricingTitle: 'Honest Pricing',
-      pricingSubtitle: 'No website sign-up — activate right inside the app',
-      legalTitle: 'Legal & Company Info',
-      legalSubtitle: 'Official IDEal legal documentation'
+    features: {
+      eyebrow: 'IDEal Capabilities',
+      title: 'Everything for autonomous work — without brittle glue',
+      subtitle: 'Focused by design. Tap any (i) badge to inspect full technical details.',
+      clueHint: 'Details in (i)',
+      items: [
+        {
+          id: 'browser',
+          kicker: '01 · WebView2',
+          title: 'Built-in IDEal Browser with zero MCP setup',
+          tagline: 'Live agent cursor, Sandbox and Personal profiles, floating Mini-Win over code.',
+          clue: {
+            title: 'IDEal Browser without MCP servers',
+            body: 'Agents work with a real embedded browser directly inside IDEal — no extensions, external ports, or fragile bridges.',
+            bullets: [
+              'Sandbox profile + native AdGuard Shield & Adblock for YouTube included for free',
+              'Personal profile, floating Mini-Win, and browser auto-approve in Pro',
+              'Direct DOM inspection, clicks, input, and visual layout checks'
+            ]
+          }
+        },
+        {
+          id: 'spiderweb',
+          kicker: '02 · Multi-Agent',
+          title: 'Spider Web + Auto-Git-Worktree',
+          tagline: 'Visual role graph, isolated branches, and conflict-free Junction Nodes.',
+          clue: {
+            title: 'Spider Web graph & Junction Nodes',
+            body: 'Run parallel agents inside dedicated git worktrees and converge outputs at a clean verification junction.',
+            bullets: [
+              'Every agent edits its own isolated branch without lock contention',
+              'Junction Nodes synchronize dependencies and prepare a clean merge diff',
+              'Real-time visibility of every agent node directly on the canvas'
+            ]
+          }
+        },
+        {
+          id: 'desktop',
+          kicker: '03 · Windows Automation',
+          title: 'Desktop Control',
+          tagline: 'Native Windows app control with a compact Ctrl+Space capsule and approvals.',
+          clue: {
+            title: 'Supervised desktop automation',
+            body: 'Agents can click, type, and navigate Windows applications under your direct control.',
+            bullets: [
+              'Instant global emergency stop via Ctrl+Space at any moment',
+              '5 free trial runs included — unlimited runs & auto-approve in IDEal in deal',
+              'Runs locally on your PC with zero screen streaming to IDEal servers'
+            ]
+          }
+        },
+        {
+          id: 'models',
+          kicker: '04 · Providers & BYOK',
+          title: 'Free start + subscriptions & BYOK',
+          tagline: 'Free Pool, OpenRouter Free, official local CLIs, and smart Combo Routing.',
+          clue: {
+            title: 'Model freedom with zero markup',
+            body: 'Start right after install with built-in free pools or plug in your existing CLI subscriptions and API keys.',
+            bullets: [
+              'Built-in IDEal Free Pool, OpenRouter Free, and free Mini-Model for fast exploration',
+              '1 free slot each for Google Antigravity CLI, Claude Code CLI, and Codex CLI',
+              'Pro unlocks CLI multi-account rotation, MultiAPI, and Combo Routing'
+            ]
+          }
+        },
+        {
+          id: 'lounge',
+          kicker: '05 · Flow & Craft',
+          title: 'Game Lounge & live customization',
+          tagline: 'Instant Ctrl+G arcade break, dual surface modes, and Borosilicate & Felt audio.',
+          clue: {
+            title: 'An environment crafted for deep focus',
+            body: 'Step into a quick arcade break while long runs finish — a gentle cue calls you back the moment work completes.',
+            bullets: [
+              '4 built-in open-source arcades free + custom web games by URL & Quick Resume in Pro',
+              'Two interface surface modes, 5 color accents, and live vector wallpapers',
+              'Tactile Borosilicate & Felt sound design with fine volume controls'
+            ]
+          }
+        }
+      ],
+      visuals: {
+        browserSandbox: 'Sandbox',
+        browserPersonal: 'Personal',
+        browserMiniWin: 'Mini-Win',
+        browserCursorLabel: 'Agent',
+        spiderRoot: 'main',
+        spiderNodeUi: 'UI agent',
+        spiderNodeApi: 'API agent',
+        spiderNodeQa: 'QA agent',
+        spiderJunction: 'Junction Node',
+        desktopStopLabel: 'Stop',
+        desktopConfirmBadge: 'Approve click',
+        modelsHubLabel: 'Combo Routing',
+        loungeSoundLabel: 'Borosilicate & Felt',
+        loungeShortcutLabel: 'Break'
+      }
+    },
+    pricing: {
+      eyebrow: 'Honest Pricing',
+      title: 'Free to start, straightforward for Pro',
+      subtitle: 'No hidden charges and zero website sign-up. Download the desktop app and get going immediately.',
+      currencyLabel: 'Display currency',
+      perMonth: '/ mo',
+      forever: 'Forever',
+      comingSoon: 'Coming soon',
+      noSignupNotice:
+        'No website sign-up: checkout, promo codes, and one-time email code sign-in work directly inside the IDEal app.',
+      free: {
+        name: 'IDEal but free',
+        badge: 'Core',
+        tagline: 'A complete local IDE for everyday development at $0.',
+        cta: 'Download Free',
+        footNote:
+          'Windows 10 / 11 (x64): runs locally right after install with no sign-up or payment card required.',
+        items: [
+          {
+            label: 'Local IDE (Rust + Tauri) & 10 side widgets',
+            clue: {
+              title: 'Lightweight local-first core',
+              body: 'Code editor, terminal, local MCP/Skills/Plugins, 6 interactive vector wallpapers, and Windows DPAPI secret encryption.'
+            }
+          },
+          {
+            label: 'IDEal Free Pool, OpenRouter Free & Mini-Model',
+            clue: {
+              title: 'Free model access with no card required',
+              body: 'Built-in free providers plus the optional free Mini-Model for quick repo exploration and compaction without spending main quota.'
+            }
+          },
+          {
+            label: '1 slot each: Antigravity, Claude Code, Codex + 1 BYOK',
+            clue: {
+              title: 'Bring your CLI subscriptions & API key',
+              body: 'Official local CLI slots are included separately without consuming your custom BYOK provider slot.'
+            }
+          },
+          {
+            label: 'IDEal Browser (Sandbox), 5 Desktop Control runs',
+            clue: {
+              title: 'Built-in browser & automation trial',
+              body: 'Sandbox IDEal Browser with AdGuard Shield and 5 full trial runs of local Desktop Control.'
+            }
+          },
+          {
+            label: 'Local MCP, Skills, Plugins & proxy manager',
+            clue: {
+              title: 'Unrestricted local extensibility',
+              body: 'Connect local MCP servers, skills, plugins, background tasks, and the isolated proxy manager for free.'
+            }
+          },
+          {
+            label: 'Game Lounge (4 arcades) & 6 live vector wallpapers',
+            clue: {
+              title: 'Signature IDEal craft included from day one',
+              body: 'Four built-in open-source arcades via Ctrl+G, 6 interactive vector wallpapers, and Google profile sign-in.'
+            }
+          }
+        ]
+      },
+      pro: {
+        name: 'IDEal in deal',
+        badge: 'All 16 Pro features',
+        devicesBadge: 'Up to 3 devices',
+        tagline: 'Full multi-agent orchestration, desktop automation, and deep customization.',
+        cta: 'Download & activate in IDEal',
+        items: [
+          {
+            label: 'Unlimited Desktop Control + auto-approve',
+            clue: {
+              title: 'Unrestricted Windows automation',
+              body: 'Removes the 5-run trial cap and unlocks action auto-approve with instant Ctrl+Space emergency stop.'
+            }
+          },
+          {
+            label: 'Spider Web + Auto-Worktree & 2+ parallel subagents',
+            clue: {
+              title: 'Parallel branch orchestration',
+              body: 'Visual Spider Web multi-agent graph with isolated git worktrees, Junction Nodes, and 2+ concurrent subagents.'
+            }
+          },
+          {
+            label: 'Contour mode, Desktop Sync & custom photo/video wallpapers',
+            clue: {
+              title: 'Advanced customization & wallpaper sync',
+              body: 'Unlocks the recessed contour visual mode, Desktop / Wallpaper Engine sync, and custom image or video wallpapers.'
+            }
+          },
+          {
+            label: 'CLI multi-account 2+, MultiAPI & Combo Routing',
+            clue: {
+              title: 'Stay flowing without quota stalls',
+              body: 'Automatic CLI account rotation on limit, 2+ custom API providers with MultiAPI rotation, and intelligent Combo Routing.'
+            }
+          },
+          {
+            label: 'IDEal Browser Pro, Google Drive Sync, Gmail & YouTube',
+            clue: {
+              title: 'Personal browser profile & cloud sync',
+              body: 'Personal profile, floating Mini-Win, browser auto-approve, Google Drive backup sync, and built-in Gmail & YouTube widgets.'
+            }
+          },
+          {
+            label: 'MCP API gateway, Telegram Sync & Game Lounge Pro',
+            clue: {
+              title: 'External bridges & custom web games',
+              body: 'External local MCP API gateway, remote control via Telegram Sync, custom web games by URL, and Quick Resume via Ctrl+G.'
+            }
+          }
+        ]
+      },
+      future: {
+        name: 'IDEal for real',
+        badge: 'Cloud Pool',
+        tagline: 'Upcoming tier with a built-in cloud model pool requiring zero external keys.',
+        statusLabel: 'In development · no waitlist',
+        footNote:
+          'No email forms or pre-orders on this website — launch news will be posted in Telegram and inside IDEal.',
+        highlights: [
+          'Includes all 16 Pro features from IDEal in deal',
+          'Unified built-in balance for frontier cloud models',
+          'Works out of the box with zero external API keys',
+          'Smart routing across fast scout and deep reasoning models',
+          'Shared cloud balance across your active workstations',
+          'Straightforward usage billing with no hidden fees'
+        ],
+        clue: {
+          title: 'What is planned for IDEal for real',
+          body: 'An integrated cloud model pool right inside IDEal for teams and solo builders who prefer zero external key setup. No email collection or pre-orders on the website.'
+        }
+      },
+      donate: {
+        title: 'Support IDEal',
+        description: 'Your support helps IDEal build the product faster and better',
+        cta: 'Support on Lava.top',
+        badge: 'Voluntary Support'
+      }
+    },
+    legal: {
+      sectionTitle: 'Official IDEal Legal Documents',
+      modalTitle: 'IDEal Legal Documents',
+      tocTitle: 'Contents',
+      closeLabel: 'Close document',
+      backToSite: 'Back to site',
+      effectiveLabel: 'Effective',
+      tabs: {
+        terms: 'Terms',
+        privacy: 'Privacy',
+        refund: 'Refunds',
+        eula: 'EULA',
+        cookies: 'Cookies'
+      }
+    },
+    footer: {
+      tagline: 'Local IDE for Windows 10/11 (x64) built with Rust and Tauri.',
+      operatorLabel: 'Publisher & Operator',
+      operatorValue: 'Self-employed Batrakov Ilya Antonovich · Republic of Belarus',
+      unpLabel: 'UNP BE9308509',
+      supportLabel: 'Support',
+      linksTitle: 'Resources',
+      releasesLink: 'GitHub Releases',
+      telegramLink: 'Official Telegram',
+      donateLink: 'Support IDEal',
+      legalTitle: 'Legal Documents',
+      copyright: '© 2026 IDEal · Batrakov Ilya Antonovich'
     },
     a11y: {
       mainNav: 'Main navigation',
       toggleLang: 'Switch interface language',
       toggleTheme: 'Toggle dark and light theme',
-      toggleSurface: 'Toggle Liquid Glass and Hole Mode',
+      toggleSurface: 'Toggle interface surface mode',
       openStylePanel: 'Open live style controls',
       closeStylePanel: 'Close live style controls',
-      previewTabs: 'Interactive IDEal preview tabs'
+      previewTabs: 'Interactive IDEal preview tabs',
+      currencySwitch: 'Pricing currency switcher',
+      legalModal: 'IDEal official legal document viewer',
+      legalTabs: 'Switch between legal documents',
+      infoCluePrefix: 'More info:'
     }
   }
 } as const

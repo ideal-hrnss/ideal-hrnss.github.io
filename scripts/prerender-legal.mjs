@@ -1,0 +1,338 @@
+#!/usr/bin/env node
+/**
+ * Пост-билд генератор статических правовых страниц IDEal для GitHub Pages и краулеров модерации без JS:
+ *   dist/terms/index.html
+ *   dist/privacy/index.html
+ *   dist/refund/index.html
+ *   dist/eula/index.html
+ *   dist/cookies/index.html
+ *   dist/404.html
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
+const SITE_ROOT = path.resolve(__dirname, '..')
+const DIST_DIR = path.join(SITE_ROOT, 'dist')
+const LEGAL_SRC_DIR = path.join(SITE_ROOT, 'src', 'content', 'legal')
+
+const LEGAL_SLUGS = ['terms', 'privacy', 'refund', 'eula', 'cookies']
+
+const DOC_META = {
+  terms: {
+    ruLabel: 'Оферта',
+    enLabel: 'Terms of Service',
+    desc: 'Официальное пользовательское соглашение и публичная оферта IDEal (УНП BE9308509, ideal.hrnss@gmail.com) / Official IDEal Terms of Service.'
+  },
+  privacy: {
+    ruLabel: 'Конфиденциальность',
+    enLabel: 'Privacy Policy',
+    desc: 'Официальная политика конфиденциальности IDEal (УНП BE9308509, ideal.hrnss@gmail.com) / Official IDEal Privacy Policy.'
+  },
+  refund: {
+    ruLabel: 'Возвраты',
+    enLabel: 'Refund Policy',
+    desc: 'Официальная политика возвратов IDEal (УНП BE9308509, ideal.hrnss@gmail.com) / Official IDEal Refund Policy.'
+  },
+  eula: {
+    ruLabel: 'EULA',
+    enLabel: 'EULA',
+    desc: 'Лицензионное соглашение конечного пользователя (EULA) IDEal (УНП BE9308509, ideal.hrnss@gmail.com) / Official IDEal End User License Agreement.'
+  },
+  cookies: {
+    ruLabel: 'Cookies',
+    enLabel: 'Cookie Policy',
+    desc: 'Политика Cookie и локального хранилища IDEal (УНП BE9308509, ideal.hrnss@gmail.com) / Official IDEal Cookie and Local Storage Policy.'
+  }
+}
+
+function escapeHtml(text) {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+function linkifyHtml(rawText) {
+  const escaped = escapeHtml(rawText)
+  return escaped
+    .replace(/(https?:\/\/[^\s),&lt;]+)/g, (match) => {
+      const cleaned = match.replace(/[.;,]+$/, '')
+      const trailing = match.slice(cleaned.length)
+      return `<a href="${cleaned}" rel="noopener noreferrer">${cleaned}</a>${trailing}`
+    })
+    .replace(/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g, (match) => {
+      const cleaned = match.replace(/[.;,]+$/, '')
+      const trailing = match.slice(cleaned.length)
+      return `<a href="mailto:${cleaned}">${cleaned}</a>${trailing}`
+    })
+}
+
+function parseMarkdownToStructured(markdown) {
+  const lines = markdown.replace(/\r\n/g, '\n').split('\n')
+  let title = ''
+  const meta = []
+  const sections = []
+
+  let currentHeading = null
+  let currentBlocks = []
+  let activeListType = null
+  let activeListItems = []
+
+  const flushList = () => {
+    if (activeListType && activeListItems.length > 0) {
+      currentBlocks.push({ type: activeListType, items: [...activeListItems] })
+    }
+    activeListType = null
+    activeListItems = []
+  }
+
+  const flushSection = () => {
+    flushList()
+    if (currentHeading !== null) {
+      sections.push({ heading: currentHeading, blocks: currentBlocks })
+      currentHeading = null
+      currentBlocks = []
+    }
+  }
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim()
+    if (line.length === 0) {
+      flushList()
+      continue
+    }
+    if (line.startsWith('# ')) {
+      title = line.slice(2).trim()
+      continue
+    }
+    if (line.startsWith('## ')) {
+      flushSection()
+      currentHeading = line.slice(3).trim()
+      continue
+    }
+    if (currentHeading === null) {
+      const colonIdx = line.indexOf(':')
+      if (colonIdx > 0) {
+        meta.push({
+          label: line.slice(0, colonIdx).trim(),
+          value: line.slice(colonIdx + 1).trim()
+        })
+      } else {
+        meta.push({ label: '', value: line })
+      }
+      continue
+    }
+    if (line.startsWith('- ')) {
+      if (activeListType !== 'ul') {
+        flushList()
+        activeListType = 'ul'
+      }
+      activeListItems.push(line.slice(2).trim())
+      continue
+    }
+    const orderedMatch = /^(\d+)\.\s+(.+)$/.exec(line)
+    if (orderedMatch && orderedMatch[2]) {
+      if (activeListType !== 'ol') {
+        flushList()
+        activeListType = 'ol'
+      }
+      activeListItems.push(orderedMatch[2].trim())
+      continue
+    }
+    flushList()
+    currentBlocks.push({ type: 'paragraph', text: line })
+  }
+
+  flushSection()
+  return { title, meta, sections }
+}
+
+function renderArticleHtml(slug, lang, parsed) {
+  const metaHtml = parsed.meta
+    .map((m) =>
+      m.label
+        ? `<div><dt>${escapeHtml(m.label)}</dt><dd>${linkifyHtml(m.value)}</dd></div>`
+        : `<div><dd>${linkifyHtml(m.value)}</dd></div>`
+    )
+    .join('')
+
+  const sectionsHtml = parsed.sections
+    .map((sec) => {
+      const blocksHtml = sec.blocks
+        .map((b) => {
+          if (b.type === 'paragraph') {
+            return `<p>${linkifyHtml(b.text)}</p>`
+          }
+          const tag = b.type === 'ul' ? 'ul' : 'ol'
+          const items = b.items.map((item) => `<li>${linkifyHtml(item)}</li>`).join('')
+          return `<${tag}>${items}</${tag}>`
+        })
+        .join('\n')
+      return `<section><h2>${escapeHtml(sec.heading)}</h2>\n${blocksHtml}</section>`
+    })
+    .join('\n')
+
+  return `<article lang="${lang}" data-legal-slug="${slug}" class="legal-static-article">
+<header>
+<h1>${escapeHtml(parsed.title)}</h1>
+<dl>${metaHtml}</dl>
+</header>
+${sectionsHtml}
+</article>`
+}
+
+function rewriteRelativePathsOneLevelUp(html) {
+  return html
+    .replace(/(href|src)="\.\/([^"]+)"/g, '$1="../$2"')
+    .replace(/(href|src)='\.\/([^']+)'/g, "$1='../$2'")
+}
+
+function buildStaticLegalFallback(slug, ruDoc, enDoc) {
+  const navLinks = LEGAL_SLUGS.map((itemSlug) => {
+    const label = `${DOC_META[itemSlug].ruLabel} / ${DOC_META[itemSlug].enLabel}`
+    const current = itemSlug === slug ? ' aria-current="page"' : ''
+    return `<a href="../${itemSlug}/"${current}>${escapeHtml(label)}</a>`
+  }).join(' · ')
+
+  return `<style>
+.legal-static-shell{max-width:880px;margin:0 auto;padding:36px 20px 64px;font-family:Inter,system-ui,sans-serif;line-height:1.65;color:#fff;background:#000}
+html[data-theme='light'] .legal-static-shell{color:#000;background:#fff}
+.legal-static-nav{display:flex;flex-wrap:wrap;gap:10px;padding-bottom:18px;margin-bottom:24px;border-bottom:1px solid rgba(128,128,128,.35);font-size:14px}
+.legal-static-nav a{color:inherit;text-decoration:underline}
+.legal-static-article{margin-bottom:44px}
+.legal-static-article h1{font-size:28px;line-height:1.2;margin:0 0 16px}
+.legal-static-article h2{font-size:19px;margin:24px 0 10px}
+.legal-static-article dl{display:grid;gap:6px;margin:0 0 20px;padding:14px;border:1px solid rgba(128,128,128,.3);border-radius:12px;font-size:14px}
+.legal-static-article dt{font-weight:700;display:inline;margin-right:6px}
+.legal-static-article dd{display:inline;margin:0}
+.legal-static-article hr{border:0;border-top:1px solid rgba(128,128,128,.35);margin:36px 0}
+</style>
+<main class="legal-static-shell">
+<nav class="legal-static-nav" aria-label="IDEal Legal Navigation"><a href="../">← IDEal</a> · ${navLinks}</nav>
+${renderArticleHtml(slug, 'ru', ruDoc)}
+<hr />
+${renderArticleHtml(slug, 'en', enDoc)}
+</main>`
+}
+
+function build404Html() {
+  const legalListHtml = LEGAL_SLUGS.map(
+    (slug) =>
+      `<a class="pill" href="./${slug}/">${escapeHtml(DOC_META[slug].ruLabel)} · ${escapeHtml(DOC_META[slug].enLabel)}</a>`
+  ).join('\n          ')
+
+  return `<!doctype html>
+<html lang="ru" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <title>404 — IDEal</title>
+    <style>
+      :root { --bg: #000000; --fg: #ffffff; --dim: rgba(255,255,255,0.72); --rim: rgba(255,255,255,0.22); --card: rgba(255,255,255,0.04); }
+      @media (prefers-color-scheme: light) {
+        :root { --bg: #ffffff; --fg: #000000; --dim: rgba(0,0,0,0.72); --rim: rgba(0,0,0,0.18); --card: rgba(0,0,0,0.03); }
+      }
+      html[data-theme='light'] { --bg: #ffffff; --fg: #000000; --dim: rgba(0,0,0,0.72); --rim: rgba(0,0,0,0.18); --card: rgba(0,0,0,0.03); }
+      html[data-theme='dark'] { --bg: #000000; --fg: #ffffff; --dim: rgba(255,255,255,0.72); --rim: rgba(255,255,255,0.22); --card: rgba(255,255,255,0.04); }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--bg); color: var(--fg); font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .card { width: min(560px, 100%); padding: 32px 28px; border-radius: 22px; border: 1px solid var(--rim); background: var(--card); display: flex; flex-direction: column; gap: 16px; }
+      .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.02em; }
+      h1 { margin: 0; font-size: 32px; letter-spacing: -0.03em; line-height: 1.12; }
+      p { margin: 0; color: var(--dim); line-height: 1.55; font-size: 15px; }
+      .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+      .btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: var(--fg); color: var(--bg); font-weight: 650; text-decoration: none; font-size: 14px; }
+      .legal-row { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; border-top: 1px solid var(--rim); }
+      .pill { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--rim); color: var(--fg); text-decoration: none; font-size: 12.5px; }
+    </style>
+    <script>
+      ;(() => {
+        try {
+          const saved = localStorage.getItem('ideal-site:theme')
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.dataset.theme = saved
+          }
+        } catch {}
+      })()
+    </script>
+  </head>
+  <body>
+    <main class="card">
+      <div class="brand">
+        <svg width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M12 10L46 10L24 32L12 44Z" fill="currentColor" />
+          <path d="M52 54L18 54L40 32L52 20Z" fill="currentColor" />
+          <circle cx="32" cy="32" r="6" fill="currentColor" />
+        </svg>
+        <span>IDEal</span>
+      </div>
+      <h1>404 · Страница не найдена</h1>
+      <p>Запрошенный адрес не существует. Вернитесь на главную страницу IDEal или откройте официальные правовые документы.</p>
+      <p>The requested page was not found. Return to the IDEal homepage or open official legal documents.</p>
+      <div class="actions">
+        <a class="btn-primary" href="./">На главную · Back to Home</a>
+      </div>
+      <nav class="legal-row" aria-label="Legal documents">
+        ${legalListHtml}
+      </nav>
+    </main>
+  </body>
+</html>
+`
+}
+
+function main() {
+  const indexHtmlPath = path.join(DIST_DIR, 'index.html')
+  if (!fs.existsSync(indexHtmlPath)) {
+    throw new Error(`dist/index.html not found at ${indexHtmlPath}. Run vite build first.`)
+  }
+
+  const baseTemplate = fs.readFileSync(indexHtmlPath, 'utf8')
+  const nestedTemplate = rewriteRelativePathsOneLevelUp(baseTemplate)
+
+  for (const slug of LEGAL_SLUGS) {
+    const ruPath = path.join(LEGAL_SRC_DIR, `${slug}-ru.md`)
+    const enPath = path.join(LEGAL_SRC_DIR, `${slug}-en.md`)
+    const ruRaw = fs.readFileSync(ruPath, 'utf8')
+    const enRaw = fs.readFileSync(enPath, 'utf8')
+
+    const ruDoc = parseMarkdownToStructured(ruRaw)
+    const enDoc = parseMarkdownToStructured(enRaw)
+
+    const pageTitle = `${ruDoc.title} | ${enDoc.title} — IDEal`
+    const pageDesc = DOC_META[slug].desc
+    const staticFallback = buildStaticLegalFallback(slug, ruDoc, enDoc)
+
+    let pageHtml = nestedTemplate.replace(
+      /<title>[^<]*<\/title>/,
+      `<title>${escapeHtml(pageTitle)}</title>`
+    )
+
+    pageHtml = pageHtml.replace(
+      /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
+      `<meta name="description" content="${escapeHtml(pageDesc)}" />`
+    )
+
+    pageHtml = pageHtml.replace(
+      /<div id="root"><\/div>/,
+      `<div id="root">${staticFallback}</div>`
+    )
+
+    const outDir = path.join(DIST_DIR, slug)
+    fs.mkdirSync(outDir, { recursive: true })
+    fs.writeFileSync(path.join(outDir, 'index.html'), pageHtml, 'utf8')
+  }
+
+  fs.writeFileSync(path.join(DIST_DIR, '404.html'), build404Html(), 'utf8')
+  process.stdout.write(
+    `PRERENDER_LEGAL_OK: generated ${LEGAL_SLUGS.join(', ')} + 404.html in dist/\n`
+  )
+}
+
+main()
