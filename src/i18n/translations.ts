@@ -301,17 +301,17 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           stateReview: 'Проверка диффа'
         },
         gamelounge: {
-          label: 'Game Lounge',
-          shortLabel: 'Игры',
-          pillMeta: '4 встроенные аркады',
+          label: 'Game Lounge · Скоро',
+          shortLabel: 'Скоро',
+          pillMeta: 'Скоро в обновлении',
           heading: 'Короткая пауза, пока агенты собирают ветки',
           subtitle:
-            'Мгновенный запуск прямо внутри IDEal — уведомление вернёт вас в чат, как только задача завершится.',
+            'Готовим игровой лаунж прямо внутри IDEal — уведомление вернёт вас в чат, как только задача завершится.',
           cardOne: 'Neon Snake',
           cardTwo: 'Prism 2048',
           cardThree: 'Void Breaker',
           cardFour: 'Orbit Pong',
-          readyTag: 'Готово'
+          readyTag: 'Скоро'
         }
       }
     },
@@ -384,15 +384,15 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
         {
           id: 'lounge',
           kicker: '05 · Фокус и эстетика',
-          title: 'Game Lounge и живая кастомизация',
-          tagline: 'Аркадная пауза по Ctrl+G, два режима поверхностей и звук Borosilicate & Felt.',
+          title: 'Живая кастомизация и Game Lounge (скоро)',
+          tagline: 'Два режима поверхностей, 6 интерактивных обоев и звук Borosilicate & Felt.',
           clue: {
             title: 'Среда, в которой приятно находиться часами',
-            body: 'Переключайтесь в короткую игровую паузу во время длинных прогонов — сигнал вернёт вас в задачу по завершении.',
+            body: 'Тонкая настройка визуала, акцентов и тактильного звука под ваш ритм работы, а в ближайшем обновлении — встроенный Game Lounge.',
             bullets: [
-              '4 встроенные открытые аркады бесплатно + свои веб-игры по URL и Quick Resume в Pro',
-              'Два режима оформления интерфейса, 5 цветовых акцентов и живые обои',
-              'Тактильный саунд-дизайн Borosilicate & Felt с тонкой настройкой громкости'
+              'Два режима оформления интерфейса, 5 цветовых акцентов и мягкие/кислотные тона',
+              '6 живых векторных сцен обоев + синхронизация с рабочим столом в Pro',
+              'Тактильный саунд-дизайн Borosilicate & Felt с тонкой настройкой громкости (Game Lounge — скоро)'
             ]
           }
         }
@@ -468,10 +468,10 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             }
           },
           {
-            label: 'Game Lounge (4 аркады) и 6 живых векторных обоев',
+            label: '6 живых векторных обоев, звук и Game Lounge (скоро)',
             clue: {
               title: 'Фирменная атмосфера IDEal с первого дня',
-              body: 'Четыре встроенные открытые игры для коротких пауз по Ctrl+G, 6 интерактивных векторных обоев и вход в профиль Google.'
+              body: '6 интерактивных векторных обоев, атмосфера вайбов, вход в профиль Google и грядущий экран отдыха Game Lounge.'
             }
           }
         ]
@@ -519,10 +519,10 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             }
           },
           {
-            label: 'MCP API шлюз, Telegram Sync и Game Lounge Pro',
+            label: 'MCP API шлюз, Telegram Sync и Game Lounge Pro (скоро)',
             clue: {
-              title: 'Внешние интеграции и веб-игры по URL',
-              body: 'Внешний локальный шлюз MCP API, удалённое управление через Telegram Sync, добавление своих веб-игр по URL и Quick Resume по Ctrl+G.'
+              title: 'Внешние интеграции и удалённое управление',
+              body: 'Внешний локальный шлюз MCP API, удалённое управление сессиями через Telegram Sync и расширенные функции грядущего Game Lounge.'
             }
           }
         ]
@@ -681,17 +681,17 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           stateReview: 'Diff review'
         },
         gamelounge: {
-          label: 'Game Lounge',
-          shortLabel: 'Games',
-          pillMeta: '4 built-in arcades',
+          label: 'Game Lounge · Soon',
+          shortLabel: 'Soon',
+          pillMeta: 'Coming soon',
           heading: 'Short break while agents compile branches',
           subtitle:
-            'Launch directly inside IDEal — a subtle cue returns you to chat the moment your run completes.',
+            'Upcoming lounge right inside IDEal — a subtle cue returns you to chat the moment your run completes.',
           cardOne: 'Neon Snake',
           cardTwo: 'Prism 2048',
           cardThree: 'Void Breaker',
           cardFour: 'Orbit Pong',
-          readyTag: 'Ready'
+          readyTag: 'Soon'
         }
       }
     },
@@ -764,15 +764,15 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
         {
           id: 'lounge',
           kicker: '05 · Flow & Craft',
-          title: 'Game Lounge & live customization',
-          tagline: 'Instant Ctrl+G arcade break, dual surface modes, and Borosilicate & Felt audio.',
+          title: 'Live customization & Game Lounge (soon)',
+          tagline: 'Dual surface modes, 6 interactive wallpapers, and Borosilicate & Felt audio.',
           clue: {
             title: 'An environment crafted for deep focus',
-            body: 'Step into a quick arcade break while long runs finish — a gentle cue calls you back the moment work completes.',
+            body: 'Fine-tune surface modes, accents, and tactile sound to fit your flow, with the built-in Game Lounge arriving soon.',
             bullets: [
-              '4 built-in open-source arcades free + custom web games by URL & Quick Resume in Pro',
-              'Two interface surface modes, 5 color accents, and live vector wallpapers',
-              'Tactile Borosilicate & Felt sound design with fine volume controls'
+              'Two interface surface modes, 5 color accents, and Soft / Acid tone presets',
+              '6 live vector wallpaper scenes + Desktop / Wallpaper Engine sync in Pro',
+              'Tactile Borosilicate & Felt sound design with fine volume controls (Game Lounge coming soon)'
             ]
           }
         }
@@ -848,10 +848,10 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             }
           },
           {
-            label: 'Game Lounge (4 arcades) & 6 live vector wallpapers',
+            label: '6 live vector wallpapers, audio & Game Lounge (soon)',
             clue: {
               title: 'Signature IDEal craft included from day one',
-              body: 'Four built-in open-source arcades via Ctrl+G, 6 interactive vector wallpapers, and Google profile sign-in.'
+              body: '6 interactive vector wallpapers, ambient vibes, Google profile sign-in, and the upcoming Game Lounge.'
             }
           }
         ]
@@ -899,10 +899,10 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             }
           },
           {
-            label: 'MCP API gateway, Telegram Sync & Game Lounge Pro',
+            label: 'MCP API gateway, Telegram Sync & Game Lounge Pro (soon)',
             clue: {
-              title: 'External bridges & custom web games',
-              body: 'External local MCP API gateway, remote control via Telegram Sync, custom web games by URL, and Quick Resume via Ctrl+G.'
+              title: 'External bridges & remote control',
+              body: 'External local MCP API gateway, remote session control via Telegram Sync, and upcoming Game Lounge Pro extras.'
             }
           }
         ]
