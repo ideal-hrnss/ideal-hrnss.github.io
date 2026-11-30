@@ -48,6 +48,7 @@ jobs:
         env:
           VITE_BASE_PATH: ${{ steps.pages.outputs.base_path }}/
           VITE_SITE_URL: ${{ steps.pages.outputs.origin }}${{ steps.pages.outputs.base_path }}/
+          VITE_NOINDEX: ${{ vars.SITE_NOINDEX }}
         run: npm run build
 
       - name: Upload GitHub Pages artifact

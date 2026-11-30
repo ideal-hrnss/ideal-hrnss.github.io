@@ -217,7 +217,26 @@ function applyAbsoluteSeoUrls(html, siteUrl, pageRelativePath) {
   return out
 }
 
-function syncSeoFilesForSiteUrl(siteUrl) {
+function applyNoIndexMeta(html) {
+  if (/<meta\s+name="robots"/i.test(html)) {
+    return html.replace(
+      /<meta\s+name="robots"\s+content="[^"]*"\s*\/>/i,
+      '<meta name="robots" content="noindex, nofollow, noarchive" />'
+    )
+  }
+  return html.replace(
+    /<\/head>/,
+    '    <meta name="robots" content="noindex, nofollow, noarchive" />\n  </head>'
+  )
+}
+
+function syncSeoFilesForSiteUrl(siteUrl, noIndex) {
+  if (noIndex) {
+    fs.writeFileSync(path.join(DIST_DIR, 'robots.txt'), 'User-agent: *\nAllow: /\n', 'utf8')
+    const smPath = path.join(DIST_DIR, 'sitemap.xml')
+    if (fs.existsSync(smPath)) fs.unlinkSync(smPath)
+    return
+  }
   const robotsTxt = `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}sitemap.xml\n`
   fs.writeFileSync(path.join(DIST_DIR, 'robots.txt'), robotsTxt, 'utf8')
 
@@ -344,12 +363,21 @@ function main() {
     throw new Error(`dist/index.html not found at ${indexHtmlPath}. Run vite build first.`)
   }
 
+  const noIndex =
+    process.env.VITE_NOINDEX === '1' ||
+    String(process.env.VITE_NOINDEX || '').toLowerCase() === 'true'
   const siteUrl = normalizeSiteUrl(process.env.VITE_SITE_URL)
   const rawBaseTemplate = fs.readFileSync(indexHtmlPath, 'utf8')
+  let homeHtml = rawBaseTemplate
   if (siteUrl) {
-    const homeWithSeo = applyAbsoluteSeoUrls(rawBaseTemplate, siteUrl, '')
-    fs.writeFileSync(indexHtmlPath, homeWithSeo, 'utf8')
-    syncSeoFilesForSiteUrl(siteUrl)
+    homeHtml = applyAbsoluteSeoUrls(homeHtml, siteUrl, '')
+  }
+  if (noIndex) {
+    homeHtml = applyNoIndexMeta(homeHtml)
+  }
+  if (siteUrl || noIndex) {
+    fs.writeFileSync(indexHtmlPath, homeHtml, 'utf8')
+    syncSeoFilesForSiteUrl(siteUrl || 'https://ideal-hrnss.github.io/', noIndex)
   }
 
   const nestedTemplate = rewriteRelativePathsOneLevelUp(rawBaseTemplate)
@@ -394,6 +422,9 @@ function main() {
     if (siteUrl) {
       pageHtml = applyAbsoluteSeoUrls(pageHtml, siteUrl, `${slug}/`)
     }
+    if (noIndex) {
+      pageHtml = applyNoIndexMeta(pageHtml)
+    }
 
     const outDir = path.join(DIST_DIR, slug)
     fs.mkdirSync(outDir, { recursive: true })
@@ -401,7 +432,8 @@ function main() {
   }
 
   const baseHref = resolveBaseHref(process.env.VITE_BASE_PATH)
-  fs.writeFileSync(path.join(DIST_DIR, '404.html'), build404Html(baseHref), 'utf8')
+  const notFoundHtml = noIndex ? applyNoIndexMeta(build404Html(baseHref)) : build404Html(baseHref)
+  fs.writeFileSync(path.join(DIST_DIR, '404.html'), notFoundHtml, 'utf8')
   process.stdout.write(
     `PRERENDER_LEGAL_OK: generated ${LEGAL_SLUGS.join(', ')} + 404.html in dist/\n`
   )
