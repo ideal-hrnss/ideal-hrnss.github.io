@@ -205,6 +205,7 @@ export interface SiteDictionary {
     readonly telegramLink: string
     readonly donateLink: string
     readonly legalTitle: string
+    readonly legalLinks: Readonly<Record<LegalSlug, string>>
     readonly copyright: string
   }
   readonly a11y: {
@@ -583,12 +584,19 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       operatorLabel: 'Оператор и правообладатель',
       operatorValue: 'Самозанятый Батраков Илья Антонович · Республика Беларусь',
       unpLabel: 'УНП BE9308509',
-      supportLabel: 'Поддержка',
-      linksTitle: 'Ресурсы',
+      supportLabel: 'Служба поддержки: ideal.hrnss@gmail.com',
+      linksTitle: 'Поддержка и ресурсы',
       releasesLink: 'Релизы на GitHub',
-      telegramLink: 'Официальный Telegram',
+      telegramLink: 'Telegram · @IDEal_harness',
       donateLink: 'Поддержать IDEal',
       legalTitle: 'Правовые документы',
+      legalLinks: {
+        terms: 'Пользовательское соглашение',
+        privacy: 'Политика конфиденциальности',
+        refund: 'Политика возвратов',
+        eula: 'Лицензионное соглашение (EULA)',
+        cookies: 'Политика Cookie'
+      },
       copyright: '© 2026 IDEal · Батраков Илья Антонович'
     },
     a11y: {
@@ -967,12 +975,19 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       operatorLabel: 'Publisher & Operator',
       operatorValue: 'Self-employed Batrakov Ilya Antonovich · Republic of Belarus',
       unpLabel: 'UNP BE9308509',
-      supportLabel: 'Support',
-      linksTitle: 'Resources',
+      supportLabel: 'Customer Support: ideal.hrnss@gmail.com',
+      linksTitle: 'Support & Resources',
       releasesLink: 'GitHub Releases',
-      telegramLink: 'Official Telegram',
+      telegramLink: 'Telegram · @IDEal_harness',
       donateLink: 'Support IDEal',
       legalTitle: 'Legal Documents',
+      legalLinks: {
+        terms: 'Terms of Service',
+        privacy: 'Privacy Policy',
+        refund: 'Refund Policy',
+        eula: 'End User License Agreement (EULA)',
+        cookies: 'Cookie Policy'
+      },
       copyright: '© 2026 IDEal · Batrakov Ilya Antonovich'
     },
     a11y: {

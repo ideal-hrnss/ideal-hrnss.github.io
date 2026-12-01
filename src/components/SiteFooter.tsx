@@ -24,7 +24,6 @@ export const SiteFooter = memo(function SiteFooter({
   onPrefetchLegal
 }: SiteFooterProps): React.JSX.Element {
   const f = dict.footer
-  const l = dict.legal
 
   const handleLegalClick = (e: React.MouseEvent<HTMLAnchorElement>, slug: LegalSlug): void => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
@@ -71,6 +70,28 @@ export const SiteFooter = memo(function SiteFooter({
             <ul className="footer-link-list">
               <li>
                 <a
+                  href={`mailto:${IDEAL_SUPPORT_EMAIL}`}
+                  className="footer-link footer-link--accent"
+                  data-testid="footer-support-direct"
+                >
+                  <Mail size={14} aria-hidden="true" />
+                  <span>{f.supportLabel}</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={IDEAL_TELEGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="footer-link"
+                  data-testid="footer-support-telegram"
+                >
+                  <span>{f.telegramLink}</span>
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              </li>
+              <li>
+                <a
                   href={IDEAL_RELEASES_URL}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -82,21 +103,10 @@ export const SiteFooter = memo(function SiteFooter({
               </li>
               <li>
                 <a
-                  href={IDEAL_TELEGRAM_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="footer-link"
-                >
-                  <span>{f.telegramLink}</span>
-                  <ArrowUpRight size={14} aria-hidden="true" />
-                </a>
-              </li>
-              <li>
-                <a
                   href={IDEAL_DONATE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="footer-link footer-link--accent"
+                  className="footer-link"
                 >
                   <Heart size={14} aria-hidden="true" />
                   <span>{f.donateLink}</span>
@@ -120,7 +130,7 @@ export const SiteFooter = memo(function SiteFooter({
                     data-testid={`footer-legal-${slug}`}
                   >
                     <FileText size={14} aria-hidden="true" />
-                    <span>{l.tabs[slug]}</span>
+                    <span>{f.legalLinks[slug]}</span>
                   </a>
                 </li>
               ))}

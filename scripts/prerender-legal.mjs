@@ -22,14 +22,14 @@ const LEGAL_SLUGS = ['terms', 'privacy', 'refund', 'eula', 'cookies']
 
 const DOC_META = {
   terms: {
-    ruLabel: 'Оферта',
+    ruLabel: 'Пользовательское соглашение',
     enLabel: 'Terms of Service',
-    desc: 'Официальное пользовательское соглашение и публичная оферта IDEal (УНП BE9308509, ideal.hrnss@gmail.com) / Official IDEal Terms of Service.'
+    desc: 'Официальное пользовательское соглашение и публичная оферта IDEal (УНП BE9308509, служба поддержки ideal.hrnss@gmail.com) / Official IDEal Terms of Service.'
   },
   privacy: {
-    ruLabel: 'Конфиденциальность',
+    ruLabel: 'Политика конфиденциальности',
     enLabel: 'Privacy Policy',
-    desc: 'Официальная политика конфиденциальности IDEal (УНП BE9308509, ideal.hrnss@gmail.com) / Official IDEal Privacy Policy.'
+    desc: 'Официальная политика конфиденциальности IDEal (УНП BE9308509, служба поддержки ideal.hrnss@gmail.com) / Official IDEal Privacy Policy.'
   },
   refund: {
     ruLabel: 'Возвраты',

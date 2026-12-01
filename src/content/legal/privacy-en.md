@@ -1,63 +1,70 @@
 # IDEal Privacy Policy
 
-Effective Date: November 29, 2026
-Product: IDEal (desktop application for Windows)
+Effective Date: December 1, 2026
+Product & Service: IDEal (Windows desktop application and official website https://ideal-hrnss.github.io/)
 Data Controller: Self-employed individual Batrakov Ilya Antonovich (Professional Income Tax payer, Republic of Belarus, UNP: BE9308509)
-Privacy Contact: ideal.hrnss@gmail.com
-Official Channel: https://t.me/IDEal_harness
+Customer Support & Privacy Contact: ideal.hrnss@gmail.com
+Official Telegram Channel: https://t.me/IDEal_harness
 
-## 1. Legal Bases for Processing Personal Data
-1.1. This Privacy Policy complies with Law of the Republic of Belarus No. 99-Z on Personal Data Protection, Russian Federal Law No. 152-FZ, and the EU General Data Protection Regulation (GDPR).
-1.2. Our legal bases for processing personal data are:
-- performance of a contract (Public Offer) to provide access to IDEal features and the IDEal in deal subscription;
-- your freely given, specific, and informed consent provided when entering your email address, checking the consent box before payment, or requesting a one-time verification code.
-1.3. Your email address is used STRICTLY for transactional one-time verification codes (OTP), payment receipts, and license status notices. Marketing or promotional emails are never sent without separate explicit consent.
+## 1. General Provisions and Legal Bases
+1.1. This Privacy Policy defines how personal data of Users of the IDEal software and online resources ("Service") is collected, processed, stored, and protected in accordance with Law of the Republic of Belarus No. 99-Z on Personal Data Protection, Russian Federal Law No. 152-FZ, and the EU GDPR. By using the Service, you confirm that you have read this Privacy Policy.
+1.2. Personal data is processed on the basis of User consent, performance of a contract (Public Offer) to provide the Service and the IDEal in deal subscription, compliance with legal obligations, and other lawful grounds under applicable law.
+1.3. Your email address is used strictly for subscription identification, transactional one-time verification codes (OTP), payment receipts, and license status notices. Marketing or promotional emails are never sent without separate explicit consent.
 
-## 2. Local-First Architecture
-2.1. IDEal is built around local-first privacy on your Windows PC:
-- Third-party AI API keys, proxy passwords, Telegram bot tokens, remote control tokens, and MCP secrets are stored strictly locally on your machine and encrypted using Windows DPAPI bound to your Windows user profile.
-- Chat history, workspace metadata, UI customization, notes, custom Game Lounge URL bookmarks, and the local SQLite database remain solely on your device.
-- The publisher never accesses your local files, source code, chat history, or encrypted secrets.
+## 2. Categories of Data Processed and Local-First Architecture
+2.1. Depending on the features you use, the Data Controller may process only the minimum necessary data:
+- contact and account identifiers (email address, and profile name/ID if you voluntarily sign in via Google or contact support);
+- order, redeemed promo code, and subscription records (plan, status, expiration date, auto-renewal flag);
+- payment status metadata received from payment providers (transaction ID, amount, currency, payment status);
+- anonymized technical device identifiers (device_id used to enforce the 3-device limit);
+- information voluntarily submitted when contacting Customer Support.
+2.2. The Data Controller never asks for personal account passwords, card PIN/CVV codes, SMS banking codes, cryptocurrency wallet seed phrases, or other confidential credentials.
+2.3. Local-First PC Privacy: Third-party API keys, proxy passwords, Telegram bot tokens, and MCP secrets are stored strictly locally on your Windows PC encrypted via Windows DPAPI. Chat history, source code, notes, and the local SQLite database remain exclusively on your computer - the Data Controller has zero access to them.
 
-## 3. License Server Data, Subprocessors, and Cross-Border Transfers
-3.1. To issue, verify, and manage subscriptions (IDEal in deal - $5.00 / 500 ₽ and account-linked IDEal but free - $0 / 0 ₽), only the minimum data required is processed:
-- purchaser email address;
-- anonymized device identifier (device_id) used to enforce the 3-device limit;
-- active plan status, expiration timestamp, and auto-renewal flag;
-- transaction metadata received via webhook from the payment agent (order ID, amount, currency, payment status).
-3.2. The license server does not collect editor telemetry, prompts, source code, workspace file contents, or payment card numbers.
-3.3. Complete list of subprocessors and cross-border data transfers:
+## 3. Purposes of Processing
+3.1. Personal data is processed strictly to:
+- provide access to IDEal software, digital features, and subscriptions;
+- identify your license account and manage up to 3 active devices;
+- process payments and manage orders and subscriptions;
+- provide technical and customer support;
+- ensure Service security and prevent fraud and abuse;
+- improve Service reliability and comply with applicable tax and legal requirements.
+
+## 4. Third-Party Disclosures and Subprocessors
+4.1. The Data Controller never sells User personal data to third parties or data brokers.
+4.2. Data may be shared with payment, cloud, and transactional service providers strictly to the extent necessary to operate the Service:
 1. Yandex Cloud / YDB Serverless (Russian Federation) - cloud storage of subscription records, promo codes, checkout sessions, and the 3-device limit.
-2. Lava.top (Lavalane LTD) - payment processing for RUB/USD bank cards and SBP and webhook delivery of payment status; IDEal never receives or stores payment card details.
-3. Resend (Plus Five Five, Inc., United States, api.resend.com) - cross-border transfer of solely your email address to deliver transactional 6-digit one-time verification codes (OTP) for subscription sign-in and account deletion.
+2. Lava.top (Lavalane LTD) - payment processing for RUB/USD bank cards and SBP and signed webhook delivery of payment status.
+3. RollyPay (OMNEXIS TECH LTD) - cryptocurrency payment processing (USDT and supported networks, CryptoBot, xRocket) and voluntary crypto donations with signed webhook status notifications.
+4. Resend (Plus Five Five, Inc., United States, api.resend.com) - cross-border transfer of solely your email address to deliver transactional 6-digit one-time verification codes (OTP) for sign-in and data deletion.
+4.3. Disclosure of data to public or government authorities occurs strictly in the cases and procedures required by applicable law.
 
-## 4. Data Retention Periods
-4.1. Personal and technical records on the license server are retained strictly no longer than necessary:
+## 5. Payment Data
+5.1. Bank card payments, SBP transfers, cryptocurrency transactions, and payment credentials are processed directly by external payment providers (Lava.top and RollyPay) on their secure checkout pages.
+5.2. The Data Controller never collects, receives, or stores full payment card numbers (PAN, CVV/CVC) or private cryptocurrency keys of Users.
+
+## 6. Data Retention and Security Measures
+6.1. Personal data is retained only for as long as necessary to fulfill processing purposes or comply with applicable law:
 - one-time 6-digit verification codes (email_otps) - up to 10 minutes (automatic TTL expiration or immediate deletion upon verification);
 - technical payment webhook idempotency logs (webhook_events) - 90 days (automatic TTL cleanup);
-- subscription account records (email, bound device_id records, status, and expiration) - for the duration of subscription use until account deletion by the user;
-- for paid transactions and redeemed promo codes, after account deletion your plaintext email is erased while an irreversible anonymized SHA-256 operation identifier is retained for up to 3 years solely for tax accounting and fraud/promo abuse prevention.
+- active subscription records (email, bound device_id records, status, expiration) - for the duration of Service use until deleted by the User;
+- after account deletion, plaintext email is erased while an irreversible anonymized SHA-256 hash of paid operations or redeemed promo codes is retained for up to 3 years solely for tax accounting and fraud prevention.
+6.2. Reasonable technical and organizational safeguards (TLS encryption, Ed25519 and HMAC-SHA256 signatures, Windows DPAPI, strict access controls) are maintained to protect data against loss, alteration, disclosure, or unauthorized access.
 
-## 5. Local CLI Subscriptions, Mini-Model, and Third-Party AI Providers
-5.1. When using IDEal Free Pool, OpenRouter, custom BYOK API keys, the optional auxiliary Mini-Model (fast explore scout and conversation compaction, disabled by default), and official local CLIs (Google Antigravity CLI, Claude Code CLI, OpenAI Codex CLI), requests travel directly from your device to the respective providers without transiting through IDEal servers.
-5.2. Data handled by third-party AI providers is governed by their respective privacy policies. IDEal does not act as a proxy server for your prompts or source code.
+## 7. Third-Party Model Providers, Google Sync, Gmail, and Updates
+7.1. Requests to IDEal Free Pool, OpenRouter, custom BYOK keys, the optional Mini-Model, and official local CLIs (Google Antigravity CLI, Claude Code CLI, OpenAI Codex CLI) travel directly from your PC to those providers without transiting prompts or source code through IDEal servers.
+7.2. Optional Google Drive sync (drive.file) and the read-only Gmail widget (gmail.readonly) connect directly between your PC and Google via OAuth 2.0 PKCE; the Data Controller has no access to your Google Drive or emails.
+7.3. Auto-update checks perform anonymous HTTPS GET requests to latest.json on GitHub Releases without personal data, and the local Export Diagnostics tool redacts keys, tokens, emails, and OS user paths before saving locally.
 
-## 6. Optional Google Drive Cloud Sync and Gmail Widget
-6.1. You may optionally connect your personal Google account using OAuth 2.0 PKCE to back up and restore settings across your devices.
-6.2. Synchronization happens directly between your PC and the dedicated IDEal folder (drive.file, with seamless migration/fallback from the hidden appDataFolder) inside your personal Google Drive. Your OAuth refresh_token is stored locally under Windows DPAPI protection.
-6.3. You may also optionally grant read-only access to Gmail (gmail.readonly) to power the built-in Gmail widget. The publisher of IDEal has zero access to your Google Drive, emails, or Google account. You can disconnect and revoke access at any time in IDEal Profile settings or your Google Account security page.
+## 8. Age Restrictions
+8.1. Basic use of IDEal is permitted for individuals aged 16+ (or 14+ with guardian consent), and paid subscriptions require being aged 18+ or having prior parental/guardian consent. Data of individuals under 16 is never knowingly collected and is promptly deleted upon notice to ideal.hrnss@gmail.com.
 
-## 7. Age Restrictions and Children's Privacy
-7.1. Basic use of the IDEal software is permitted for individuals aged 16 or older (or aged 14 and older with parental/guardian consent), while purchasing a paid IDEal in deal subscription requires being 18 or older (full legal capacity) or having prior consent of parents or legal guardians.
-7.2. The Publisher does not knowingly collect personal data from individuals under 16 years of age and will promptly delete any such data upon receiving notice at ideal.hrnss@gmail.com.
+## 9. User Rights and Self-Service Data Deletion
+9.1. You have the right to request access to, correction of, withdrawal of consent for, or deletion of your personal data and bound device records.
+9.2. Self-service deletion is available directly inside IDEal (Settings -> About IDEal -> Data Deletion and Profile -> Data Deletion) via a 6-digit Email OTP code (automatically canceling active Lava.top auto-renewal and erasing server records), or by contacting Customer Support at ideal.hrnss@gmail.com (processed within 10 business days).
 
-## 8. Auto-Updates and Safe Diagnostics
-8.1. Every 4 hours (and upon manual check), IDEal sends an anonymous HTTPS GET request to the public latest.json manifest on GitHub Releases (https://github.com/ideal-hrnss/IDEal-releases) without sending personal data.
-8.2. The optional Export Diagnostics tool generates a local JSON bundle containing OS/hardware summary and up to 300 journal lines, automatically redacting API keys, tokens, proxy credentials, DPAPI blobs, emails, and Windows user paths. Nothing is uploaded automatically.
-
-## 9. Your Rights and Self-Service Data Deletion
-9.1. You have the right to request access to, correction of, withdrawal of consent for, or permanent deletion of your license account and registered device records.
-9.2. Self-service deletion is available directly inside IDEal (Settings -> About IDEal -> Data Deletion and Profile -> Data Deletion):
-- delete account data from the license server via a confirmed 6-digit Email OTP code, which automatically cancels active Lava.top auto-renewal, removes subscriptions, devices, checkout_sessions, and email_otps records, and clears the local license token;
-- wipe local data on this PC (chat sessions, notes, and Windows DPAPI encrypted provider/proxy/Telegram credentials).
-9.3. You may also email ideal.hrnss@gmail.com from your registered email address. Written requests are fulfilled within 10 business days.
+## 10. Policy Changes and Contact Information
+10.1. The Data Controller may update this Privacy Policy to reflect legal, functional, or provider changes. The current version is permanently published at https://ideal-hrnss.github.io/privacy/ and inside the IDEal application.
+10.2. Customer Support contacts for inquiries and privacy requests:
+- Customer Support Email: ideal.hrnss@gmail.com
+- Official Telegram Channel: https://t.me/IDEal_harness
