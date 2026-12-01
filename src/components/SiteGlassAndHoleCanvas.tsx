@@ -3,6 +3,7 @@ import type { ThemeAccent, ThemeMode, ThemeTone, WallpaperId } from '../types/th
 import { masterFrameScheduler } from '../utils/frameScheduler'
 import {
   getLiveWallpaperCanvas,
+  getWallpaperCssSize,
   getWallpaperFrameSeq,
   readHoleMorphSnapshot,
   subscribeHoleMorphWake
@@ -112,6 +113,8 @@ uniform sampler2D uBlurQuarter;
 uniform sampler2D uHoleNoise;
 uniform float uHasMipBlur;
 uniform vec2 uResolution;
+uniform vec2 uBufferSize;
+uniform vec2 uWallpaperSize;
 uniform float uDpr;
 uniform vec4 uRect;
 uniform float uRadius;
@@ -162,7 +165,7 @@ vec2 sdRoundedBoxGrad(vec2 p, vec2 b, float r) {
 }
 
 vec2 cssToWallpaperUv(vec2 cssPos) {
-  return clamp(cssPos / max(uResolution, vec2(1.0)), vec2(0.001), vec2(0.999));
+  return clamp(cssPos / max(uWallpaperSize, vec2(1.0)), vec2(0.001), vec2(0.999));
 }
 
 vec3 sampleDualKawase(vec2 cssPos, float blurPx) {
@@ -171,7 +174,7 @@ vec3 sampleDualKawase(vec2 cssPos, float blurPx) {
     return texture(uWallpaper, centerUv).rgb;
   }
 
-  vec2 resSafe = max(uResolution, vec2(1.0));
+  vec2 resSafe = max(uWallpaperSize, vec2(1.0));
   if (uHasMipBlur > 0.5) {
     if (blurPx < 12.5) {
       vec2 micro = (vec2(1.0) / resSafe) * min(blurPx, 5.0);
@@ -493,7 +496,11 @@ vec4 evalGlassSurface(
 }
 
 void main() {
-  vec2 fragCss = vec2(gl_FragCoord.x / uDpr, uResolution.y - (gl_FragCoord.y / uDpr));
+  vec2 bufSafe = max(uBufferSize, vec2(1.0));
+  vec2 fragCss = vec2(
+    (gl_FragCoord.x / bufSafe.x) * uResolution.x,
+    (1.0 - gl_FragCoord.y / bufSafe.y) * uResolution.y
+  );
   vec2 halfSize = uRect.zw * 0.5;
   vec2 center = uRect.xy + halfSize;
   vec2 p = fragCss - center;
@@ -933,6 +940,8 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       uHoleNoise: gl.getUniformLocation(mainProg, 'uHoleNoise'),
       uHasMipBlur: gl.getUniformLocation(mainProg, 'uHasMipBlur'),
       uResolution: gl.getUniformLocation(mainProg, 'uResolution'),
+      uBufferSize: gl.getUniformLocation(mainProg, 'uBufferSize'),
+      uWallpaperSize: gl.getUniformLocation(mainProg, 'uWallpaperSize'),
       uDpr: gl.getUniformLocation(mainProg, 'uDpr'),
       uRect: gl.getUniformLocation(mainProg, 'uRect'),
       uPad: gl.getUniformLocation(mainProg, 'uPad'),
@@ -968,8 +977,13 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       uOffset: gl.getUniformLocation(kawaseProg, 'uOffset')
     }
 
-    let cssW = Math.max(1, window.innerWidth)
-    let cssH = Math.max(1, window.innerHeight)
+    const initRect = canvas.getBoundingClientRect()
+    let cssW = Math.max(1, initRect.width || document.documentElement.clientWidth || window.innerWidth)
+    let cssH = Math.max(1, initRect.height || window.innerHeight)
+    let lockedCssW = 0
+    let lockedCssH = 0
+    let canvasOffsetX = initRect.left
+    let canvasOffsetY = initRect.top
     let dpr = 1
     let wpTexW = 1
     let wpTexH = 1
@@ -1120,10 +1134,68 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
         : null
     mo?.observe(document.body, { childList: true, subtree: true })
 
-    const resize = (): void => {
-      cssW = Math.max(1, window.innerWidth)
-      cssH = Math.max(1, window.innerHeight)
-      const isCoarse = coarsePointerQuery?.matches === true || cssW < 768
+    const resize = (forceUnlock = false): void => {
+      if (forceUnlock) {
+        canvas.style.height = ''
+      }
+      const cRect = canvas.getBoundingClientRect()
+      const measuredW = Math.max(
+        1,
+        cRect.width || document.documentElement.clientWidth || window.innerWidth
+      )
+      const viewportH = Math.max(
+        1,
+        window.innerHeight || document.documentElement.clientHeight || 1
+      )
+      const measuredH = Math.max(1, cRect.height || viewportH, viewportH)
+      canvasOffsetX = cRect.left
+      canvasOffsetY = cRect.top
+
+      const isCoarse = coarsePointerQuery?.matches === true || measuredW < 768
+      let nextCssW = measuredW
+      let nextCssH = Math.max(1, cRect.height || viewportH)
+
+      if (isCoarse) {
+        if (!forceUnlock && lockedCssW > 0 && Math.abs(measuredW - lockedCssW) <= 2) {
+          // При колебаниях высоты адресной строки на мобильных не уменьшаем ни CSS-высоту, ни буфер WebGL2
+          nextCssW = lockedCssW
+          nextCssH = Math.max(lockedCssH, measuredH)
+          lockedCssH = nextCssH
+        } else {
+          canvas.style.height = ''
+          const freshRect = canvas.getBoundingClientRect()
+          canvasOffsetX = freshRect.left
+          canvasOffsetY = freshRect.top
+          nextCssW = Math.max(
+            1,
+            freshRect.width || document.documentElement.clientWidth || window.innerWidth
+          )
+          nextCssH = Math.max(1, freshRect.height || viewportH, viewportH)
+          lockedCssW = nextCssW
+          lockedCssH = nextCssH
+        }
+        const targetStyleH = `${String(Math.round(nextCssH))}px`
+        if (canvas.style.height !== targetStyleH) {
+          canvas.style.height = targetStyleH
+        }
+      } else {
+        if (canvas.style.height !== '') {
+          canvas.style.height = ''
+          const freshRect = canvas.getBoundingClientRect()
+          canvasOffsetX = freshRect.left
+          canvasOffsetY = freshRect.top
+          nextCssW = Math.max(
+            1,
+            freshRect.width || document.documentElement.clientWidth || window.innerWidth
+          )
+          nextCssH = Math.max(1, freshRect.height || viewportH)
+        }
+        lockedCssW = nextCssW
+        lockedCssH = nextCssH
+      }
+
+      cssW = nextCssW
+      cssH = nextCssH
       dpr = Math.min(window.devicePixelRatio || 1, isCoarse ? 1.05 : 1.2)
       const bw = Math.max(1, Math.round(cssW * dpr))
       const bh = Math.max(1, Math.round(cssH * dpr))
@@ -1131,6 +1203,14 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       if (canvas.height !== bh) canvas.height = bh
       wakeLayout(true)
     }
+
+    const canvasRo =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            resize(false)
+            paintOnce(true)
+          })
+        : null
 
     const ensureBlurTargets = (srcW: number, srcH: number): void => {
       const hw = Math.max(2, Math.round(srcW * 0.5))
@@ -1231,6 +1311,17 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       rectsDirty = false
       frameSurfaces.length = 0
 
+      // Единый замер координат и размеров <canvas> на кадр — гарантия 0.0px совпадения с DOM при скроллбаре/DPR
+      const cRect = canvas.getBoundingClientRect()
+      const liveW = Math.max(1, cRect.width || document.documentElement.clientWidth || cssW)
+      const liveH = Math.max(1, cRect.height || cssH)
+      canvasOffsetX = cRect.left
+      canvasOffsetY = cRect.top
+      if (Math.abs(liveW - cssW) > 0.25 || Math.abs(liveH - cssH) > 0.25) {
+        cssW = liveW
+        cssH = liveH
+      }
+
       const candidates = io ? visibleSet : trackedMap.keys()
       for (const el of candidates) {
         const entry = trackedMap.get(el)
@@ -1255,17 +1346,21 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
 
         const rect = el.getBoundingClientRect()
         if (rect.width < 8 || rect.height < 8) continue
+        const relLeft = rect.left - canvasOffsetX
+        const relTop = rect.top - canvasOffsetY
+        const relRight = relLeft + rect.width
+        const relBottom = relTop + rect.height
         if (
-          rect.bottom < -GLASS_PAD_PX ||
-          rect.top > cssH + GLASS_PAD_PX ||
-          rect.right < -GLASS_PAD_PX ||
-          rect.left > cssW + GLASS_PAD_PX
+          relBottom < -GLASS_PAD_PX ||
+          relTop > cssH + GLASS_PAD_PX ||
+          relRight < -GLASS_PAD_PX ||
+          relLeft > cssW + GLASS_PAD_PX
         ) {
           continue
         }
 
-        entry.x = rect.left
-        entry.y = rect.top
+        entry.x = relLeft
+        entry.y = relTop
         entry.w = rect.width
         entry.h = rect.height
         entry.visible = true
@@ -1373,19 +1468,31 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       gl.bindTexture(gl.TEXTURE_2D, noiseTex)
       gl.uniform1i(mainLoc.uHoleNoise, 3)
 
+      const wpSize = getWallpaperCssSize()
       gl.uniform1f(mainLoc.uHasMipBlur, hasMip ? 1 : 0)
       gl.uniform2f(mainLoc.uResolution, cssW, cssH)
+      gl.uniform2f(mainLoc.uBufferSize, canvas.width, canvas.height)
+      gl.uniform2f(mainLoc.uWallpaperSize, wpSize.width, wpSize.height)
       gl.uniform1f(mainLoc.uDpr, dpr)
       gl.uniform1f(mainLoc.uIsLight, isLight ? 1 : 0)
       gl.uniform1f(mainLoc.uTime, elapsedSec)
       gl.uniform3f(mainLoc.uAccentRgb, accR, accG, accB)
-      gl.uniform3f(mainLoc.uCursor, cursor.x, cursor.y, finePointer ? cursor.active : 0)
+      gl.uniform3f(
+        mainLoc.uCursor,
+        cursor.x - canvasOffsetX,
+        cursor.y - canvasOffsetY,
+        finePointer ? cursor.active : 0
+      )
 
       const effectiveMorph = morph.active ? morph.morph : current.holeMode ? 1 : 0
       gl.uniform1f(mainLoc.uHoleMorph, effectiveMorph)
       gl.uniform1f(mainLoc.uHoleMorphActive, morph.active ? 1 : 0)
       gl.uniform1f(mainLoc.uHoleMorphDir, morph.direction)
-      gl.uniform2f(mainLoc.uHoleOrigin, morph.originX, morph.originY)
+      gl.uniform2f(
+        mainLoc.uHoleOrigin,
+        morph.originX - canvasOffsetX,
+        morph.originY - canvasOffsetY
+      )
       gl.uniform1f(mainLoc.uHoleMaxRadius, morph.maxRadius)
 
       for (let i = 0; i < activeDrawList.length; i++) {
@@ -1474,12 +1581,19 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
     })
 
     const onScroll = (): void => {
-      scrollUntilMs = getNow() + 140
+      scrollUntilMs = getNow() + 260
       paintOnce(false)
     }
 
     const onResize = (): void => {
-      resize()
+      resize(false)
+      paintOnce(true)
+    }
+
+    const onOrientationChange = (): void => {
+      lockedCssW = 0
+      lockedCssH = 0
+      resize(true)
       paintOnce(true)
     }
 
@@ -1553,14 +1667,19 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       if (!finePointer) cursor.targetActive = 0
     }
 
-    resize()
+    resize(true)
+    canvasRo?.observe(canvas)
     syncTrackedElements()
     // Страхующий стартовый захват после завершения входной волны Hero (<= 320ms)
     motionUntilMs = getNow() + 380
     paintOnce(true)
 
+    const visualViewport = window.visualViewport
     window.addEventListener('scroll', onScroll, { passive: true })
+    visualViewport?.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onResize, { passive: true })
+    visualViewport?.addEventListener('resize', onResize, { passive: true })
+    window.addEventListener('orientationchange', onOrientationChange, { passive: true })
     window.addEventListener('pointermove', onPointerMove, { passive: true })
     window.addEventListener('pointerleave', onPointerLeave, { passive: true })
     document.addEventListener('transitionrun', onMotionStart, { passive: true })
@@ -1582,9 +1701,13 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       compositeSub.unsubscribe()
       io?.disconnect()
       ro?.disconnect()
+      canvasRo?.disconnect()
       mo?.disconnect()
       window.removeEventListener('scroll', onScroll)
+      visualViewport?.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)
+      visualViewport?.removeEventListener('resize', onResize)
+      window.removeEventListener('orientationchange', onOrientationChange)
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('pointerleave', onPointerLeave)
       document.removeEventListener('transitionrun', onMotionStart)

@@ -809,7 +809,7 @@
 
 .pricing-card {
   border-radius: var(--radius-window);
-  padding: 22px;
+  padding: 20px;
   overflow: hidden;
   display: flex;
   flex-direction: column;

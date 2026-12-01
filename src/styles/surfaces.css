@@ -44,10 +44,15 @@ code {
   font-family: var(--font-mono);
 }
 
-/* Живой фон векторных обоев */
+/* Живой фон векторных обоев — жёсткая фиксация 100lvh без вертикальных скачков при скрытии/показе адресной строки на мобильных */
 .site-backdrop-layer {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  transform: translate3d(0, 0, 0);
   z-index: 0;
   pointer-events: none;
   background-color: var(--bg-canvas);
@@ -62,9 +67,12 @@ code {
 /* WebGL2 композитор Liquid Glass & Hole Mode (Dual-Kawase + Снелл + колодцы uIsHole=1) */
 .site-glass-webgl-canvas {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100lvh;
+  transform: translate3d(0, 0, 0);
   z-index: 1;
   pointer-events: none;
   display: block;
@@ -73,9 +81,12 @@ code {
 /* HiDPI 2D VFX оверлей двухсторонней волны переключения Liquid Glass <-> Hole Mode */
 .site-hole-fx-canvas {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100lvh;
+  transform: translate3d(0, 0, 0);
   z-index: 55;
   pointer-events: none;
   display: block;

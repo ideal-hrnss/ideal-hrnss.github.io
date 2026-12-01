@@ -99,10 +99,16 @@ function sampleRoundedRectPerimeter(
   }
 }
 
-function collectVisibleFxBoxes(originX: number, originY: number): FxSurfaceBox[] {
+function collectVisibleFxBoxes(
+  originX: number,
+  originY: number,
+  canvasRect: DOMRect
+): FxSurfaceBox[] {
   if (typeof document === 'undefined' || typeof window === 'undefined') return []
-  const vw = window.innerWidth
-  const vh = window.innerHeight
+  const vw = Math.max(1, canvasRect.width || document.documentElement.clientWidth || window.innerWidth)
+  const vh = Math.max(1, canvasRect.height || window.innerHeight)
+  const offX = canvasRect.left
+  const offY = canvasRect.top
   const boxes: FxSurfaceBox[] = []
   const seen = new Set<HTMLElement>()
 
@@ -115,13 +121,17 @@ function collectVisibleFxBoxes(originX: number, originY: number): FxSurfaceBox[]
       if (style.display === 'none' || style.visibility === 'hidden') continue
       const r = node.getBoundingClientRect()
       if (r.width < 16 || r.height < 16) continue
-      if (r.bottom < -20 || r.top > vh + 20 || r.right < -20 || r.left > vw + 20) continue
+      const relLeft = r.left - offX
+      const relTop = r.top - offY
+      const relRight = relLeft + r.width
+      const relBottom = relTop + r.height
+      if (relBottom < -20 || relTop > vh + 20 || relRight < -20 || relLeft > vw + 20) continue
       const rad = Number.parseFloat(style.borderTopLeftRadius)
-      const cx = r.left + r.width * 0.5
-      const cy = r.top + r.height * 0.5
+      const cx = relLeft + r.width * 0.5
+      const cy = relTop + r.height * 0.5
       boxes.push({
-        x: r.left,
-        y: r.top,
+        x: relLeft,
+        y: relTop,
         w: r.width,
         h: r.height,
         r: Number.isNaN(rad) ? 14 : Math.min(24, Math.max(6, rad)),
@@ -159,27 +169,88 @@ export const SiteHoleTransitionFx = memo(function SiteHoleTransitionFx({
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
-    let width = Math.max(1, window.innerWidth)
-    let height = Math.max(1, window.innerHeight)
+    const coarsePointerQuery =
+      typeof window.matchMedia === 'function' ? window.matchMedia('(pointer: coarse)') : null
+    const initRect = canvas.getBoundingClientRect()
+    let width = Math.max(1, initRect.width || document.documentElement.clientWidth || window.innerWidth)
+    let height = Math.max(1, initRect.height || window.innerHeight)
+    let lockedWidth = 0
+    let lockedHeight = 0
     let dpr = Math.min(window.devicePixelRatio || 1, 2)
+    let scaleX = dpr
+    let scaleY = dpr
     let cachedBoxes: FxSurfaceBox[] = []
     let boxesOriginKey = ''
 
-    const resize = (): void => {
-      width = Math.max(1, window.innerWidth)
-      height = Math.max(1, window.innerHeight)
+    const resize = (forceUnlock = false): void => {
+      if (forceUnlock) {
+        canvas.style.height = ''
+      }
+      const cRect = canvas.getBoundingClientRect()
+      const measuredW = Math.max(
+        1,
+        cRect.width || document.documentElement.clientWidth || window.innerWidth
+      )
+      const viewportH = Math.max(
+        1,
+        window.innerHeight || document.documentElement.clientHeight || 1
+      )
+      const measuredH = Math.max(1, cRect.height || viewportH, viewportH)
+      const isCoarse = coarsePointerQuery?.matches === true || measuredW < 768
+
+      let nextW = measuredW
+      let nextH = Math.max(1, cRect.height || viewportH)
+      if (isCoarse) {
+        if (!forceUnlock && lockedWidth > 0 && Math.abs(measuredW - lockedWidth) <= 2) {
+          nextW = lockedWidth
+          nextH = Math.max(lockedHeight, measuredH)
+          lockedHeight = nextH
+        } else {
+          canvas.style.height = ''
+          const freshRect = canvas.getBoundingClientRect()
+          nextW = Math.max(
+            1,
+            freshRect.width || document.documentElement.clientWidth || window.innerWidth
+          )
+          nextH = Math.max(1, freshRect.height || viewportH, viewportH)
+          lockedWidth = nextW
+          lockedHeight = nextH
+        }
+        const targetStyleH = `${String(Math.round(nextH))}px`
+        if (canvas.style.height !== targetStyleH) {
+          canvas.style.height = targetStyleH
+        }
+      } else {
+        if (canvas.style.height !== '') {
+          canvas.style.height = ''
+          const freshRect = canvas.getBoundingClientRect()
+          nextW = Math.max(
+            1,
+            freshRect.width || document.documentElement.clientWidth || window.innerWidth
+          )
+          nextH = Math.max(1, freshRect.height || viewportH)
+        }
+        lockedWidth = nextW
+        lockedHeight = nextH
+      }
+
+      width = nextW
+      height = nextH
       dpr = Math.min(window.devicePixelRatio || 1, 2)
       const bw = Math.max(1, Math.round(width * dpr))
       const bh = Math.max(1, Math.round(height * dpr))
       if (canvas.width !== bw) canvas.width = bw
       if (canvas.height !== bh) canvas.height = bh
+      scaleX = canvas.width / Math.max(1, width)
+      scaleY = canvas.height / Math.max(1, height)
+      boxesOriginKey = ''
     }
 
     const drawFrame = (): boolean => {
       const snap = readHoleMorphSnapshot()
       if (!snap.active) {
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-        ctx.clearRect(0, 0, width, height)
+        ctx.setTransform(1, 0, 0, 1, 0, 0)
+        ctx.clearRect(0, 0, canvas.width, canvas.height)
         cachedBoxes = []
         boxesOriginKey = ''
         canvas.dataset.fxActive = '0'
@@ -190,15 +261,27 @@ export const SiteHoleTransitionFx = memo(function SiteHoleTransitionFx({
         typeof window.matchMedia === 'function' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches
       if (reducedMotion && !snap.seeking) {
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-        ctx.clearRect(0, 0, width, height)
+        ctx.setTransform(1, 0, 0, 1, 0, 0)
+        ctx.clearRect(0, 0, canvas.width, canvas.height)
         canvas.dataset.fxActive = '0'
         return false
       }
 
-      const originKey = `${String(Math.round(snap.originX))}:${String(Math.round(snap.originY))}:${String(snap.direction)}`
+      const cRect = canvas.getBoundingClientRect()
+      const liveW = Math.max(1, cRect.width || width)
+      const liveH = Math.max(1, cRect.height || height)
+      if (Math.abs(liveW - width) > 0.25 || Math.abs(liveH - height) > 0.25) {
+        width = liveW
+        height = liveH
+        scaleX = canvas.width / Math.max(1, width)
+        scaleY = canvas.height / Math.max(1, height)
+      }
+      const originX = snap.originX - cRect.left
+      const originY = snap.originY - cRect.top
+
+      const originKey = `${String(Math.round(originX))}:${String(Math.round(originY))}:${String(snap.direction)}:${String(Math.round(width))}x${String(Math.round(height))}`
       if (boxesOriginKey !== originKey || cachedBoxes.length === 0) {
-        cachedBoxes = collectVisibleFxBoxes(snap.originX, snap.originY)
+        cachedBoxes = collectVisibleFxBoxes(originX, originY, cRect)
         boxesOriginKey = originKey
       }
 
@@ -228,7 +311,7 @@ export const SiteHoleTransitionFx = memo(function SiteHoleTransitionFx({
       const envelope = Math.sin(Math.max(0, Math.min(1, p)) * Math.PI)
       const waveR = snap.waveRadius
 
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0)
       ctx.clearRect(0, 0, width, height)
       canvas.dataset.fxActive = '1'
 
@@ -240,7 +323,7 @@ export const SiteHoleTransitionFx = memo(function SiteHoleTransitionFx({
           const epT = 1 - p / 0.34
           const epR = 14 + p * 180
           ctx.save()
-          ctx.translate(snap.originX, snap.originY)
+          ctx.translate(originX, originY)
           ctx.strokeStyle = rgbaStr(accentRgb, epT * 0.85 * toneGain)
           ctx.lineWidth = 1.6
           ctx.beginPath()
@@ -265,13 +348,13 @@ export const SiteHoleTransitionFx = memo(function SiteHoleTransitionFx({
         if (waveR > 4 && envelope > 0.01) {
           ctx.save()
           ctx.beginPath()
-          ctx.arc(snap.originX, snap.originY, waveR, 0, Math.PI * 2)
+          ctx.arc(originX, originY, waveR, 0, Math.PI * 2)
           ctx.strokeStyle = rgbaStr(accentRgb, 0.22 * envelope * toneGain)
           ctx.lineWidth = 18
           ctx.stroke()
 
           ctx.beginPath()
-          ctx.arc(snap.originX, snap.originY, waveR, 0, Math.PI * 2)
+          ctx.arc(originX, originY, waveR, 0, Math.PI * 2)
           ctx.strokeStyle = rgbaStr(coreRgb, 0.84 * envelope * toneGain)
           ctx.lineWidth = 1.5
           ctx.stroke()
@@ -290,8 +373,8 @@ export const SiteHoleTransitionFx = memo(function SiteHoleTransitionFx({
 
           if (box.tier === 'tierA') {
             // 4 гранёных боросиликатных осколка по вектору волны
-            const dirX = box.cx - snap.originX
-            const dirY = box.cy - snap.originY
+            const dirX = box.cx - originX
+            const dirY = box.cy - originY
             const dLen = Math.max(1, Math.hypot(dirX, dirY))
             const ux = dirX / dLen
             const uy = dirY / dLen
@@ -370,13 +453,13 @@ export const SiteHoleTransitionFx = memo(function SiteHoleTransitionFx({
         if (waveR > 4 && envelope > 0.01) {
           ctx.save()
           ctx.beginPath()
-          ctx.arc(snap.originX, snap.originY, waveR, 0, Math.PI * 2)
+          ctx.arc(originX, originY, waveR, 0, Math.PI * 2)
           ctx.strokeStyle = rgbaStr(accentRgb, 0.24 * envelope * toneGain)
           ctx.lineWidth = 26
           ctx.stroke()
 
           ctx.beginPath()
-          ctx.arc(snap.originX, snap.originY, waveR, 0, Math.PI * 2)
+          ctx.arc(originX, originY, waveR, 0, Math.PI * 2)
           ctx.strokeStyle = rgbaStr(isLight ? coreRgb : highlightRgb, 0.82 * envelope * toneGain)
           ctx.lineWidth = 1.75
           ctx.stroke()
@@ -479,19 +562,42 @@ export const SiteHoleTransitionFx = memo(function SiteHoleTransitionFx({
     })
 
     const onResize = (): void => {
-      resize()
+      resize(false)
       if (readHoleMorphSnapshot().active) {
         drawFrame()
       }
     }
 
-    resize()
+    const onOrientationChange = (): void => {
+      lockedWidth = 0
+      lockedHeight = 0
+      resize(true)
+      if (readHoleMorphSnapshot().active) {
+        drawFrame()
+      }
+    }
+
+    let canvasRo: ResizeObserver | null = null
+    if (typeof ResizeObserver !== 'undefined') {
+      canvasRo = new ResizeObserver(() => {
+        onResize()
+      })
+      canvasRo.observe(canvas)
+    }
+
+    resize(true)
+    const visualViewport = window.visualViewport
     window.addEventListener('resize', onResize, { passive: true })
+    visualViewport?.addEventListener('resize', onResize, { passive: true })
+    window.addEventListener('orientationchange', onOrientationChange, { passive: true })
 
     return () => {
       unsubWake()
       sub.unsubscribe()
+      canvasRo?.disconnect()
       window.removeEventListener('resize', onResize)
+      visualViewport?.removeEventListener('resize', onResize)
+      window.removeEventListener('orientationchange', onOrientationChange)
     }
   }, [])
 

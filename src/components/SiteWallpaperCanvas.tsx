@@ -3,7 +3,8 @@ import type { ThemeAccent, ThemeMode, ThemeTone, WallpaperId } from '../types/th
 import { masterFrameScheduler } from '../utils/frameScheduler'
 import {
   notifyWallpaperFramePainted,
-  registerWallpaperCanvas
+  registerWallpaperCanvas,
+  setWallpaperCssSize
 } from '../utils/surfaceMorphBus'
 import { drawSiteWallpaper, type WallpaperPointerState } from '../utils/wallpapers'
 
@@ -67,30 +68,92 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
 
     let width = 1
     let height = 1
+    let lockedWidth = 0
+    let lockedHeight = 0
     let dpr = 1
     let lastElapsedSec = 0
 
     const targetPtr = { nx: 0.5, ny: 0.5, active: 0 }
     const smoothPtr: WallpaperPointerState = { nx: 0.5, ny: 0.5, active: 0, vx: 0, vy: 0 }
 
-    const resize = (): void => {
+    const resize = (forceUnlock = false): boolean => {
+      if (forceUnlock) {
+        canvas.style.height = ''
+      }
       const rect = canvas.getBoundingClientRect()
-      const cssW = Math.max(1, Math.round(rect.width || window.innerWidth))
-      const cssH = Math.max(1, Math.round(rect.height || window.innerHeight))
-      isTouchViewport = coarsePointerQuery?.matches === true || cssW < 768
+      const measuredW = Math.max(
+        1,
+        Math.round(rect.width || document.documentElement.clientWidth || window.innerWidth)
+      )
+      const viewportH = Math.max(
+        1,
+        Math.round(window.innerHeight || document.documentElement.clientHeight || 1)
+      )
+      const measuredH = Math.max(1, Math.round(rect.height || viewportH), viewportH)
+      isTouchViewport = coarsePointerQuery?.matches === true || measuredW < 768
+
+      let cssW = measuredW
+      let cssH = Math.max(1, Math.round(rect.height || viewportH))
+
+      if (isTouchViewport) {
+        if (!forceUnlock && lockedWidth > 0 && Math.abs(measuredW - lockedWidth) <= 2) {
+          // На мобильных / тач-устройствах при неизменной ширине не уменьшаем ни буфер, ни CSS-высоту холста
+          cssW = lockedWidth
+          cssH = Math.max(lockedHeight, measuredH)
+          lockedHeight = cssH
+        } else {
+          canvas.style.height = ''
+          const freshRect = canvas.getBoundingClientRect()
+          cssW = Math.max(
+            1,
+            Math.round(freshRect.width || document.documentElement.clientWidth || window.innerWidth)
+          )
+          cssH = Math.max(1, Math.round(freshRect.height || viewportH), viewportH)
+          lockedWidth = cssW
+          lockedHeight = cssH
+        }
+        const targetStyleH = `${String(cssH)}px`
+        if (canvas.style.height !== targetStyleH) {
+          canvas.style.height = targetStyleH
+        }
+      } else {
+        if (canvas.style.height !== '') {
+          canvas.style.height = ''
+          const freshRect = canvas.getBoundingClientRect()
+          cssW = Math.max(
+            1,
+            Math.round(freshRect.width || document.documentElement.clientWidth || window.innerWidth)
+          )
+          cssH = Math.max(1, Math.round(freshRect.height || viewportH))
+        }
+        lockedWidth = cssW
+        lockedHeight = cssH
+      }
+
       const maxDpr = isTouchViewport ? 1.25 : 1.5
       const rawDpr = Math.min(window.devicePixelRatio || 1, maxDpr)
       const scaleCap = Math.min(
         1,
         Math.sqrt((1600 * 900) / Math.max(1, cssW * rawDpr * cssH * rawDpr))
       )
-      dpr = Math.max(1, rawDpr * scaleCap)
+      const nextDpr = Math.max(1, rawDpr * scaleCap)
+      const bw = Math.max(1, Math.round(cssW * nextDpr))
+      const bh = Math.max(1, Math.round(cssH * nextDpr))
+
+      const changed =
+        width !== cssW ||
+        height !== cssH ||
+        Math.abs(dpr - nextDpr) > 0.0005 ||
+        canvas.width !== bw ||
+        canvas.height !== bh
+
+      dpr = nextDpr
       width = cssW
       height = cssH
-      const bw = Math.max(1, Math.round(cssW * dpr))
-      const bh = Math.max(1, Math.round(cssH * dpr))
       if (canvas.width !== bw) canvas.width = bw
       if (canvas.height !== bh) canvas.height = bh
+      setWallpaperCssSize(width, height)
+      return changed
     }
 
     const paint = (timeSec: number, ptr: WallpaperPointerState): void => {
@@ -159,10 +222,11 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
 
     const onPointerMove = (e: PointerEvent): void => {
       if (!finePointer || reducedMotion || e.pointerType !== 'mouse') return
-      const w = Math.max(1, window.innerWidth)
-      const h = Math.max(1, window.innerHeight)
-      targetPtr.nx = Math.max(0, Math.min(1, e.clientX / w))
-      targetPtr.ny = Math.max(0, Math.min(1, e.clientY / h))
+      const rect = canvas.getBoundingClientRect()
+      const w = Math.max(1, rect.width || width)
+      const h = Math.max(1, rect.height || height)
+      targetPtr.nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / w))
+      targetPtr.ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / h))
       targetPtr.active = 1
     }
 
@@ -173,7 +237,15 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
     }
 
     const onResize = (): void => {
-      resize()
+      if (resize(false)) {
+        paint(reducedMotion ? 0 : lastElapsedSec, finePointer ? smoothPtr : RESTING_POINTER)
+      }
+    }
+
+    const onOrientationChange = (): void => {
+      lockedWidth = 0
+      lockedHeight = 0
+      resize(true)
       paint(reducedMotion ? 0 : lastElapsedSec, finePointer ? smoothPtr : RESTING_POINTER)
     }
 
@@ -202,13 +274,22 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
       observer.observe(canvas)
     }
 
-    resize()
+    let resizeObserver: ResizeObserver | null = null
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => {
+        onResize()
+      })
+      resizeObserver.observe(canvas)
+    }
+
+    resize(true)
     paint(0, RESTING_POINTER)
     syncRunningState()
 
     window.addEventListener('pointermove', onPointerMove, { passive: true })
     window.addEventListener('pointerleave', onPointerLeave, { passive: true })
     window.addEventListener('resize', onResize, { passive: true })
+    window.addEventListener('orientationchange', onOrientationChange, { passive: true })
     reducedMotionQuery?.addEventListener('change', onReducedMotionChange)
     finePointerQuery?.addEventListener('change', onFinePointerChange)
 
@@ -217,9 +298,11 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
       registerWallpaperCanvas(null)
       subscription.unsubscribe()
       observer?.disconnect()
+      resizeObserver?.disconnect()
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('pointerleave', onPointerLeave)
       window.removeEventListener('resize', onResize)
+      window.removeEventListener('orientationchange', onOrientationChange)
       reducedMotionQuery?.removeEventListener('change', onReducedMotionChange)
       finePointerQuery?.removeEventListener('change', onFinePointerChange)
     }
