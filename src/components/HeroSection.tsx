@@ -3,6 +3,7 @@ import { Check, Copy, Download, Layers, Sparkles } from 'lucide-react'
 import type { LatestReleaseInfo } from '../hooks/useLatestRelease'
 import type { SitePreferences } from '../hooks/useSitePreferences'
 import type { SiteDictionary } from '../i18n/translations'
+import { getElementCenterOrigin } from '../utils/surfaceMorphBus'
 import { IdealPreviewWindow } from './IdealPreviewWindow'
 
 export interface HeroSectionProps {
@@ -118,7 +119,7 @@ export const HeroSection = memo(function HeroSection({
               <button
                 type="button"
                 className={`matrix-pill-btn ${prefs.surface === 'glass' ? 'is-active' : ''}`}
-                onClick={() => prefs.setSurface('glass')}
+                onClick={(e) => prefs.setSurface('glass', getElementCenterOrigin(e.currentTarget))}
                 data-testid="hero-mode-glass"
               >
                 {h.switchGlass}
@@ -126,7 +127,7 @@ export const HeroSection = memo(function HeroSection({
               <button
                 type="button"
                 className={`matrix-pill-btn ${prefs.surface === 'hole' ? 'is-active' : ''}`}
-                onClick={() => prefs.setSurface('hole')}
+                onClick={(e) => prefs.setSurface('hole', getElementCenterOrigin(e.currentTarget))}
                 data-testid="hero-mode-hole"
               >
                 {h.switchHole}

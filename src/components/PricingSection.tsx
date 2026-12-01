@@ -73,7 +73,7 @@ export const PricingSection = memo(function PricingSection({
 
       <div className="pricing-grid reveal-support">
         {/* Tier 1: IDEal but free */}
-        <article className="pricing-card surface-card" data-testid="tier-free">
+        <article className="pricing-card surface-card" data-lg-surface="card" data-testid="tier-free">
           <div className="pricing-card-body">
             <div className="pricing-card-head">
               <span className="pricing-badge">{p.free.badge}</span>
@@ -126,6 +126,7 @@ export const PricingSection = memo(function PricingSection({
         {/* Tier 2: IDEal in deal (Pro) */}
         <article
           className="pricing-card pricing-card--featured surface-card"
+          data-lg-surface="card"
           data-testid="tier-pro"
         >
           <div className="pricing-card-body">
@@ -184,6 +185,7 @@ export const PricingSection = memo(function PricingSection({
         {/* Tier 3: IDEal for real (Coming soon) */}
         <article
           className="pricing-card pricing-card--future surface-card"
+          data-lg-surface="card"
           data-testid="tier-future"
         >
           <div className="pricing-card-body">
@@ -230,7 +232,11 @@ export const PricingSection = memo(function PricingSection({
       </div>
 
       {/* Voluntary Support Card (Lava.top) */}
-      <div className="donate-banner surface-card reveal-support" data-testid="donate-card">
+      <div
+        className="donate-banner surface-card reveal-support"
+        data-lg-surface="card"
+        data-testid="donate-card"
+      >
         <div className="donate-banner-inner">
           <div className="donate-copy-group">
             <div className="donate-heart-shell" aria-hidden="true">

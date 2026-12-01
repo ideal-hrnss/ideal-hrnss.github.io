@@ -111,6 +111,9 @@ html[data-theme='dark'] {
   --status-ok: #4ade80;
   --radius-window: 22px;
   --radius-card: 18px;
+  --radius-header: 18px;
+  --radius-btn: 11px;
+  --radius-chip: 10px;
   --radius-pill: 999px;
 }
 

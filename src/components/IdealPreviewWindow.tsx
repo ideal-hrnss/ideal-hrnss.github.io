@@ -1,13 +1,21 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import {
+  ArrowUp,
   CheckCircle2,
+  Cpu,
   Gamepad2,
   GitBranch,
   Globe,
+  Maximize2,
   MessageSquare,
+  Minus,
+  Monitor,
+  Play,
+  Plus,
   ShieldCheck,
-  Sparkles,
-  Terminal
+  Square,
+  Terminal,
+  X
 } from 'lucide-react'
 import type { PreviewTabId, SiteDictionary } from '../i18n/translations'
 import { masterFrameScheduler } from '../utils/frameScheduler'
@@ -17,7 +25,104 @@ export interface IdealPreviewWindowProps {
   dict: SiteDictionary
 }
 
-const TAB_ORDER: readonly PreviewTabId[] = ['chat', 'browser', 'spiderweb', 'gamelounge'] as const
+const TAB_ORDER: readonly PreviewTabId[] = ['chat', 'browser', 'spiderweb', 'desktop'] as const
+
+const GlassCursorGlyph = memo(function GlassCursorGlyph({
+  label
+}: {
+  readonly label: string
+}): React.JSX.Element {
+  return (
+    <span className="preview-glass-cursor" aria-hidden="true">
+      <span className="preview-glass-cursor-ring" />
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+        <path
+          d="M2.2 1.8L12.6 6.4L8.1 7.9L6.6 12.4L2.2 1.8Z"
+          fill="var(--accent)"
+          stroke="var(--bg-canvas)"
+          strokeWidth="1.2"
+          strokeLinejoin="round"
+        />
+      </svg>
+      <span className="preview-glass-cursor-tag">{label}</span>
+    </span>
+  )
+})
+
+const PreviewTypingBar = memo(function PreviewTypingBar({
+  placeholder,
+  contextPct,
+  activeKey,
+  onSelectTab
+}: {
+  readonly placeholder: string
+  readonly contextPct: string
+  readonly activeKey: 'chat' | 'browser' | 'desktop'
+  readonly onSelectTab: (tab: PreviewTabId) => void
+}): React.JSX.Element {
+  return (
+    <div
+      className="preview-typing-bar"
+      data-lg-surface="bar"
+      data-lg-hole-only="1"
+      data-testid={`preview-typing-bar-${activeKey}`}
+    >
+      <div className="typing-context-ring" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9.5" stroke="var(--rim-subtle)" strokeWidth="2" />
+          <circle
+            cx="12"
+            cy="12"
+            r="9.5"
+            stroke="var(--accent)"
+            strokeWidth="2"
+            strokeDasharray="15 60"
+            strokeLinecap="round"
+            transform="rotate(-90 12 12)"
+          />
+        </svg>
+        <span className="typing-context-pct">{contextPct}</span>
+      </div>
+
+      <span className="typing-bar-placeholder">{placeholder}</span>
+
+      <div className="typing-bar-actions">
+        <button
+          type="button"
+          className="typing-key-btn"
+          onClick={() => onSelectTab('chat')}
+          aria-label="Quick prompt Q"
+        >
+          Q
+        </button>
+        <button
+          type="button"
+          className={`typing-key-btn ${activeKey === 'browser' ? 'is-accent' : ''}`}
+          onClick={() => onSelectTab('browser')}
+          aria-label="IDEal Browser Tab"
+        >
+          Tab
+        </button>
+        <button
+          type="button"
+          className="typing-key-btn is-accent"
+          onClick={() => onSelectTab('desktop')}
+          aria-label="Desktop Control V"
+        >
+          V
+        </button>
+        <button
+          type="button"
+          className="typing-send-btn"
+          onClick={() => onSelectTab(activeKey === 'chat' ? 'spiderweb' : 'chat')}
+          aria-label="Send"
+        >
+          <ArrowUp size={13} aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  )
+})
 
 export const IdealPreviewWindow = memo(function IdealPreviewWindow({
   dict
@@ -31,7 +136,7 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
     chat: null,
     browser: null,
     spiderweb: null,
-    gamelounge: null
+    desktop: null
   })
   const touchSwipeRef = useRef<{ x: number; y: number } | null>(null)
   const pointerStateRef = useRef({
@@ -113,7 +218,7 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
     touchSwipeRef.current = null
   }, [])
 
-  // Specular Rim Spotlight строго под @media (hover: hover) and (pointer: fine) через MasterFrameScheduler
+  // Specular Rim Spotlight строго под @media (hover: hover) and (pointer: fine)
   useEffect(() => {
     const shell = shellRef.current
     if (!shell) return
@@ -190,61 +295,88 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
     <div
       ref={shellRef}
       className="preview-window surface-card"
+      data-lg-surface="window"
       data-testid="ideal-preview-window"
       data-active-tab={activeTab}
     >
       <span key={`rim-${String(sceneKey)}`} className="preview-rim-ignition" aria-hidden="true" />
+
+      {/* Верхняя полоса окна 1:1 с ideal.exe: логотип слева, SessionTabs по центру, 4 кнопки Windows справа */}
       <div className="preview-titlebar">
-        <div className="preview-titlebar-left">
+        <div className="preview-titlebar-brand">
           <IdealLogoMark size={18} variant="glyph" />
-          <span className="preview-brand-label">{t.windowBadge}</span>
-          <span className="preview-workspace-path">{t.activeWorkspace}</span>
         </div>
 
-        <div className="preview-window-dots" aria-hidden="true">
-          <span className="win-dot" />
-          <span className="win-dot" />
-          <span className="win-dot win-dot--accent" />
+        <div className="preview-session-cluster">
+          <div className="preview-session-tab" data-testid="preview-session-tab">
+            <span className="preview-session-title">{t.sessionTitle}</span>
+            <code className="preview-session-path">{t.sessionPath}</code>
+          </div>
+          <span className="preview-session-plus" aria-hidden="true">
+            <Plus size={12} />
+          </span>
+          <span className="preview-dock-lounge" data-testid="preview-lounge-soon">
+            <Gamepad2 size={12} aria-hidden="true" />
+            <span>{t.dockLoungeBadge}</span>
+          </span>
+        </div>
+
+        <div className="preview-win-capsule" aria-hidden="true" data-testid="preview-win-controls">
+          <span className="preview-win-btn">
+            <Minus size={11} />
+          </span>
+          <span className="preview-win-btn">
+            <Square size={10} />
+          </span>
+          <span className="preview-win-btn">
+            <Maximize2 size={10} />
+          </span>
+          <span className="preview-win-btn preview-win-btn--close">
+            <X size={11} />
+          </span>
         </div>
       </div>
 
-      <div className="preview-tabs-bar" role="tablist" aria-label={dict.a11y.previewTabs}>
-        <div
-          className="preview-tab-indicator"
-          style={{
-            transform: `translate3d(${String(activeIndex * 100)}%, 0, 0)`
-          }}
-          aria-hidden="true"
-        />
-        {TAB_ORDER.map((tabId) => {
-          const isSelected = activeTab === tabId
-          const tabMeta = t.tabs[tabId]
-          return (
-            <button
-              key={tabId}
-              ref={(el) => {
-                tabBtnRefs.current[tabId] = el
-              }}
-              type="button"
-              role="tab"
-              id={`preview-tab-${tabId}`}
-              tabIndex={isSelected ? 0 : -1}
-              aria-selected={isSelected}
-              aria-controls={`preview-panel-${tabId}`}
-              className={`preview-tab-btn ${isSelected ? 'is-active' : ''}`}
-              onClick={() => handleSelectTab(tabId)}
-              onKeyDown={handleTabKeyDown}
-              data-testid={`preview-tab-${tabId}`}
-            >
-              {tabId === 'chat' ? <MessageSquare size={15} aria-hidden="true" /> : null}
-              {tabId === 'browser' ? <Globe size={15} aria-hidden="true" /> : null}
-              {tabId === 'spiderweb' ? <GitBranch size={15} aria-hidden="true" /> : null}
-              {tabId === 'gamelounge' ? <Gamepad2 size={15} aria-hidden="true" /> : null}
-              <span className="preview-tab-full">{tabMeta.label}</span>
-              <span className="preview-tab-short">{tabMeta.shortLabel}</span>
-            </button>
-          )
-        })}
+      {/* ChatHeaderDock: 4 интерактивных режима */}
+      <div className="preview-dock-row">
+        <div className="preview-tabs-bar" role="tablist" aria-label={dict.a11y.previewTabs}>
+          <div
+            className="preview-tab-indicator"
+            style={{
+              transform: `translate3d(${String(activeIndex * 100)}%, 0, 0)`
+            }}
+            aria-hidden="true"
+          />
+          {TAB_ORDER.map((tabId) => {
+            const isSelected = activeTab === tabId
+            const tabMeta = t.tabs[tabId]
+            return (
+              <button
+                key={tabId}
+                ref={(el) => {
+                  tabBtnRefs.current[tabId] = el
+                }}
+                type="button"
+                role="tab"
+                id={`preview-tab-${tabId}`}
+                tabIndex={isSelected ? 0 : -1}
+                aria-selected={isSelected}
+                aria-controls={`preview-panel-${tabId}`}
+                className={`preview-tab-btn ${isSelected ? 'is-active' : ''}`}
+                onClick={() => handleSelectTab(tabId)}
+                onKeyDown={handleTabKeyDown}
+                data-testid={`preview-tab-${tabId}`}
+              >
+                {tabId === 'chat' ? <MessageSquare size={14} aria-hidden="true" /> : null}
+                {tabId === 'browser' ? <Globe size={14} aria-hidden="true" /> : null}
+                {tabId === 'spiderweb' ? <GitBranch size={14} aria-hidden="true" /> : null}
+                {tabId === 'desktop' ? <Monitor size={14} aria-hidden="true" /> : null}
+                <span className="preview-tab-full">{tabMeta.label}</span>
+                <span className="preview-tab-short">{tabMeta.shortLabel}</span>
+              </button>
+            )
+          })}
+        </div>
       </div>
 
       <div
@@ -268,151 +400,281 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
             >
               {tabId === 'chat' ? (
                 <div className="scene-chat">
-                  <div className="scene-meta-row">
-                    <span className="scene-chip scene-chip--accent">
-                      <Sparkles size={13} aria-hidden="true" />
-                      {t.tabs.chat.pillMeta}
-                    </span>
-                    <span className="scene-chip">
-                      <CheckCircle2 size={13} aria-hidden="true" />
-                      {t.tabs.chat.statusChip}
-                    </span>
+                  <div className="scene-chat-workspace">
+                    <aside className="preview-side-widgets" aria-hidden="true">
+                      <div className="preview-side-widget" data-lg-surface="widget">
+                        <span className="side-widget-head">{t.widgetMediaTitle}</span>
+                        <div className="side-media-row">
+                          <span className="side-media-play">
+                            <Play size={10} fill="currentColor" />
+                          </span>
+                          <span className="side-media-track">{t.widgetMediaTrack}</span>
+                        </div>
+                        <div className="side-eq-bars">
+                          <span className="side-eq-bar" style={{ height: '65%' }} />
+                          <span className="side-eq-bar" style={{ height: '100%' }} />
+                          <span className="side-eq-bar" style={{ height: '45%' }} />
+                          <span className="side-eq-bar" style={{ height: '82%' }} />
+                        </div>
+                      </div>
+
+                      <div className="preview-side-widget" data-lg-surface="widget">
+                        <span className="side-widget-head">
+                          <Cpu size={11} />
+                          <span>{t.widgetSystemTitle}</span>
+                        </span>
+                        <div className="side-metric-list">
+                          <div className="side-metric-row">
+                            <code>CPU</code>
+                            <span className="side-metric-bar">
+                              <span style={{ width: '24%' }} />
+                            </span>
+                            <code>12%</code>
+                          </div>
+                          <div className="side-metric-row">
+                            <code>GPU</code>
+                            <span className="side-metric-bar">
+                              <span style={{ width: '16%' }} />
+                            </span>
+                            <code>8%</code>
+                          </div>
+                          <div className="side-metric-row">
+                            <code>RAM</code>
+                            <span className="side-metric-bar">
+                              <span style={{ width: '42%' }} />
+                            </span>
+                            <code>4.2G</code>
+                          </div>
+                        </div>
+                      </div>
+                    </aside>
+
+                    <div className="scene-chat-stream">
+                      <div
+                        className="chat-msg chat-msg--user"
+                        data-lg-surface="bubble"
+                        data-lg-hole-only="1"
+                      >
+                        <span className="chat-msg-role">You</span>
+                        <p>{t.tabs.chat.userPrompt}</p>
+                      </div>
+
+                      <div
+                        className="chat-msg chat-msg--assistant"
+                        data-lg-surface="bubble"
+                        data-lg-hole-only="1"
+                      >
+                        <div className="chat-assistant-head">
+                          <span className="chat-msg-role chat-msg-role--accent">
+                            {t.tabs.chat.modelChip}
+                          </span>
+                          <span className="mono-badge">{t.tabs.chat.diffAdded}</span>
+                        </div>
+                        <strong className="chat-assistant-title">
+                          {t.tabs.chat.assistantTitle}
+                        </strong>
+                        <p className="chat-assistant-body">{t.tabs.chat.assistantBody}</p>
+                        <div className="chat-diff-bar">
+                          <Terminal size={13} aria-hidden="true" />
+                          <code>{t.tabs.chat.diffFile}</code>
+                          <span className="diff-pill-ok">
+                            <CheckCircle2 size={13} aria-hidden="true" />
+                            <span>{t.tabs.chat.statusChip}</span>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
                   </div>
 
-                  <div className="chat-msg chat-msg--user">
-                    <span className="chat-msg-role">You</span>
-                    <p>{t.tabs.chat.userPrompt}</p>
-                  </div>
-
-                  <div className="chat-msg chat-msg--assistant">
-                    <div className="chat-assistant-head">
-                      <span className="chat-msg-role chat-msg-role--accent">{t.tabs.chat.modelChip}</span>
-                      <span className="mono-badge">{t.tabs.chat.diffAdded}</span>
-                    </div>
-                    <strong className="chat-assistant-title">{t.tabs.chat.assistantTitle}</strong>
-                    <p className="chat-assistant-body">{t.tabs.chat.assistantBody}</p>
-                    <div className="chat-diff-bar">
-                      <Terminal size={14} aria-hidden="true" />
-                      <code>{t.tabs.chat.diffFile}</code>
-                      <span className="diff-pill-ok">✓</span>
-                    </div>
-                  </div>
+                  <PreviewTypingBar
+                    placeholder={t.typingPlaceholder}
+                    contextPct={t.typingContextPct}
+                    activeKey="chat"
+                    onSelectTab={handleSelectTab}
+                  />
                 </div>
               ) : null}
 
               {tabId === 'browser' ? (
                 <div className="scene-browser">
                   <div className="browser-url-bar">
-                    <ShieldCheck size={14} aria-hidden="true" />
+                    <span className="scene-chip scene-chip--accent">
+                      <ShieldCheck size={12} aria-hidden="true" />
+                      {t.tabs.browser.adguardBadge}
+                    </span>
                     <code className="browser-address">{t.tabs.browser.address}</code>
-                    <span className="scene-chip scene-chip--accent">{t.tabs.browser.badge}</span>
+                    <span className="scene-chip">{t.tabs.browser.youtubeBadge}</span>
+                    <span className="scene-chip">{t.tabs.browser.profileBadge}</span>
                   </div>
 
-                  <div className="browser-split">
-                    <div className="browser-viewport-mock">
-                      <div className="browser-mock-top">
-                        <span className="browser-mock-pill" />
-                        <span className="browser-mock-pill browser-mock-pill--short" />
-                      </div>
-                      <div className="browser-mock-hero">
-                        <IdealLogoMark size={30} variant="glyph" />
-                        <div className="browser-mock-lines">
-                          <span className="mock-line mock-line--lg" />
-                          <span className="mock-line mock-line--md" />
-                        </div>
-                      </div>
-                      <p className="browser-agent-note">{t.tabs.browser.agentNote}</p>
+                  <div
+                    className="browser-viewport-mock"
+                    data-lg-surface="bubble"
+                    data-lg-hole-only="1"
+                  >
+                    <div className="browser-mock-top">
+                      <span className="browser-mock-pill" />
+                      <span className="browser-mock-pill browser-mock-pill--short" />
                     </div>
-
-                    <div className="browser-checklist">
-                      <div className="browser-check-item">
-                        <span className="check-dot" aria-hidden="true" />
-                        <span>{t.tabs.browser.actionOne}</span>
+                    <div className="browser-mock-hero">
+                      <IdealLogoMark size={30} variant="glyph" />
+                      <div className="browser-mock-lines">
+                        <span className="mock-line mock-line--lg" />
+                        <span className="mock-line mock-line--md" />
                       </div>
-                      <div className="browser-check-item">
-                        <span className="check-dot" aria-hidden="true" />
-                        <span>{t.tabs.browser.actionTwo}</span>
-                      </div>
-                      <div className="browser-check-item">
-                        <span className="check-dot" aria-hidden="true" />
-                        <span>{t.tabs.browser.actionThree}</span>
-                      </div>
+                    </div>
+                    <p className="browser-agent-note">{t.tabs.browser.agentNote}</p>
+                    <div className="browser-cursor-bezier">
+                      <GlassCursorGlyph label={t.tabs.browser.cursorLabel} />
                     </div>
                   </div>
+
+                  <PreviewTypingBar
+                    placeholder={t.typingPlaceholder}
+                    contextPct={t.typingContextPct}
+                    activeKey="browser"
+                    onSelectTab={handleSelectTab}
+                  />
                 </div>
               ) : null}
 
               {tabId === 'spiderweb' ? (
                 <div className="scene-spiderweb">
-                  <div className="scene-meta-row">
-                    <span className="scene-chip scene-chip--accent">
-                      <GitBranch size={13} aria-hidden="true" />
-                      {t.tabs.spiderweb.pillMeta}
-                    </span>
-                    <span className="mono-badge">{t.tabs.spiderweb.rootBranch}</span>
-                  </div>
+                  <div className="spider-canvas-stage">
+                    <svg
+                      className="spider-bezier-svg"
+                      viewBox="0 0 520 180"
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M 254 46 C 276 46, 276 90, 294 90"
+                        className="spider-edge-path"
+                      />
+                      <path
+                        d="M 254 134 C 276 134, 276 90, 294 90"
+                        className="spider-edge-path spider-edge-path--accent"
+                      />
+                      <path
+                        d="M 254 46 C 276 46, 276 90, 294 90"
+                        className="spider-edge-pulse"
+                      />
+                      <path
+                        d="M 254 134 C 276 134, 276 90, 294 90"
+                        className="spider-edge-pulse spider-edge-pulse--delayed"
+                      />
+                    </svg>
 
-                  <div className="worktree-grid">
-                    <div className="worktree-node">
-                      <div className="worktree-node-head">
-                        <code>{t.tabs.spiderweb.worktreeA}</code>
-                        <span className="wt-status wt-status--done">{t.tabs.spiderweb.stateReady}</span>
+                    <div className="spider-nodes-col">
+                      <div
+                        className="worktree-node"
+                        data-lg-surface="bubble"
+                        data-lg-hole-only="1"
+                      >
+                        <div className="worktree-node-head">
+                          <strong>{t.tabs.spiderweb.nodeBackendTitle}</strong>
+                          <span className="wt-status wt-status--done">
+                            {t.tabs.spiderweb.nodeBackendStatus}
+                          </span>
+                        </div>
+                        <code className="worktree-branch-tag">
+                          {t.tabs.spiderweb.nodeBackendBranch}
+                        </code>
+                        <div className="wt-progress-track" aria-hidden="true">
+                          <span className="wt-progress-fill" style={{ width: '100%' }} />
+                        </div>
                       </div>
-                      <div className="wt-progress-track" aria-hidden="true">
-                        <span className="wt-progress-fill" style={{ width: '100%' }} />
+
+                      <div
+                        className="worktree-node"
+                        data-lg-surface="bubble"
+                        data-lg-hole-only="1"
+                      >
+                        <div className="worktree-node-head">
+                          <strong>{t.tabs.spiderweb.nodeUiTitle}</strong>
+                          <span className="wt-status wt-status--active">
+                            {t.tabs.spiderweb.nodeUiStatus}
+                          </span>
+                        </div>
+                        <code className="worktree-branch-tag">{t.tabs.spiderweb.nodeUiBranch}</code>
+                        <div className="wt-progress-track" aria-hidden="true">
+                          <span className="wt-progress-fill" style={{ width: '78%' }} />
+                        </div>
                       </div>
                     </div>
 
-                    <div className="worktree-node">
-                      <div className="worktree-node-head">
-                        <code>{t.tabs.spiderweb.worktreeB}</code>
-                        <span className="wt-status wt-status--active">{t.tabs.spiderweb.stateRunning}</span>
-                      </div>
-                      <div className="wt-progress-track" aria-hidden="true">
-                        <span className="wt-progress-fill wt-progress-fill--pulse" style={{ width: '74%' }} />
-                      </div>
-                    </div>
-
-                    <div className="worktree-node">
-                      <div className="worktree-node-head">
-                        <code>{t.tabs.spiderweb.worktreeC}</code>
-                        <span className="wt-status">{t.tabs.spiderweb.stateReview}</span>
-                      </div>
-                      <div className="wt-progress-track" aria-hidden="true">
-                        <span className="wt-progress-fill" style={{ width: '88%' }} />
+                    <div className="spider-gate-col">
+                      <div
+                        className="worktree-node worktree-node--gate"
+                        data-lg-surface="bubble"
+                        data-lg-hole-only="1"
+                      >
+                        <div className="gate-head-row">
+                          <span className="scene-chip scene-chip--accent">
+                            <GitBranch size={12} aria-hidden="true" />
+                            {t.tabs.spiderweb.rootBranch}
+                          </span>
+                          <span className="mono-badge">+68 / -11</span>
+                        </div>
+                        <strong className="gate-title">{t.tabs.spiderweb.gateTitle}</strong>
+                        <span className="gate-subtitle">{t.tabs.spiderweb.gateSubtitle}</span>
+                        <div className="gate-merge-list" aria-hidden="true">
+                          <span className="gate-merge-item">
+                            <CheckCircle2 size={11} />
+                            <code>{t.tabs.spiderweb.nodeBackendBranch}</code>
+                          </span>
+                          <span className="gate-merge-item is-active">
+                            <GitBranch size={11} />
+                            <code>{t.tabs.spiderweb.nodeUiBranch}</code>
+                          </span>
+                        </div>
+                        <span className="wt-status wt-status--active">
+                          {t.tabs.spiderweb.gateStatus}
+                        </span>
                       </div>
                     </div>
                   </div>
                 </div>
               ) : null}
 
-              {tabId === 'gamelounge' ? (
-                <div className="scene-gamelounge">
-                  <div className="scene-meta-row">
-                    <span className="scene-chip scene-chip--accent">
-                      <Gamepad2 size={13} aria-hidden="true" />
-                      {t.tabs.gamelounge.pillMeta}
-                    </span>
+              {tabId === 'desktop' ? (
+                <div className="scene-desktop">
+                  <div
+                    className="desktop-pill-mock"
+                    data-lg-surface="bubble"
+                    data-lg-hole-only="1"
+                  >
+                    <span className="desktop-pill-dot" aria-hidden="true" />
+                    <span className="desktop-pill-label">{t.tabs.desktop.pillStatus}</span>
+                    <kbd className="desktop-pill-kbd">{t.tabs.desktop.pillHotkey}</kbd>
                   </div>
 
-                  <div className="lounge-copy">
-                    <strong>{t.tabs.gamelounge.heading}</strong>
-                    <p>{t.tabs.gamelounge.subtitle}</p>
-                  </div>
-
-                  <div className="lounge-cards-grid">
-                    {[
-                      t.tabs.gamelounge.cardOne,
-                      t.tabs.gamelounge.cardTwo,
-                      t.tabs.gamelounge.cardThree,
-                      t.tabs.gamelounge.cardFour
-                    ].map((gameTitle, index) => (
-                      <div key={gameTitle} className="lounge-card">
-                        <span className="lounge-card-num">0{String(index + 1)}</span>
-                        <span className="lounge-card-title">{gameTitle}</span>
-                        <span className="lounge-card-tag">{t.tabs.gamelounge.readyTag}</span>
+                  <div className="desktop-reticle-stage" aria-hidden="true">
+                    <div className="desktop-reticle-box">
+                      <span className="reticle-corner reticle-corner--tl" />
+                      <span className="reticle-corner reticle-corner--tr" />
+                      <span className="reticle-corner reticle-corner--bl" />
+                      <span className="reticle-corner reticle-corner--br" />
+                      <code className="reticle-target-label">{t.tabs.desktop.reticleTarget}</code>
+                      <div className="desktop-cursor-pos">
+                        <GlassCursorGlyph label={t.tabs.desktop.cursorLabel} />
                       </div>
-                    ))}
+                    </div>
+                  </div>
+
+                  <div
+                    className="desktop-result-mock"
+                    data-lg-surface="bubble"
+                    data-lg-hole-only="1"
+                  >
+                    <div className="desktop-result-head">
+                      <strong>{t.tabs.desktop.summaryTitle}</strong>
+                      <span className="wt-status wt-status--done">
+                        <CheckCircle2 size={13} aria-hidden="true" />
+                        <span>{t.tabs.desktop.summaryBadge}</span>
+                      </span>
+                    </div>
+                    <p>{t.tabs.desktop.summaryBody}</p>
                   </div>
                 </div>
               ) : null}

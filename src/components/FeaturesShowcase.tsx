@@ -204,8 +204,8 @@ const LoungeMiniPreview = memo(function LoungeMiniPreview({
     <div className="bento-visual bento-visual--lounge" aria-hidden="true">
       <div className="bv-lounge-top">
         <span className="bv-lounge-key">
-          <kbd>Ctrl+G</kbd>
-          <span>{v.loungeShortcutLabel}</span>
+          <kbd>6× 16:9</kbd>
+          <span>Liquid Glass / Hole Mode</span>
         </span>
         <span className="bv-sound-badge">
           <Volume2 size={12} />
@@ -213,10 +213,10 @@ const LoungeMiniPreview = memo(function LoungeMiniPreview({
         </span>
       </div>
       <div className="bv-lounge-grid">
-        <span className="bv-arcade-tile">Snake</span>
-        <span className="bv-arcade-tile bv-arcade-tile--accent">2048</span>
-        <span className="bv-arcade-tile">Breaker</span>
-        <span className="bv-arcade-tile">Pong</span>
+        <span className="bv-arcade-tile bv-arcade-tile--accent">00 · Silk</span>
+        <span className="bv-arcade-tile">02 · Astrolabe</span>
+        <span className="bv-arcade-tile">04 · Sumi-e</span>
+        <span className="bv-arcade-tile">Game Lounge · {v.loungeShortcutLabel}</span>
       </div>
     </div>
   )
@@ -264,6 +264,7 @@ export const FeaturesShowcase = memo(function FeaturesShowcase({
           <article
             key={item.id}
             className={`bento-card bento-card--${item.id} surface-card`}
+            data-lg-surface="card"
             data-testid={`feature-card-${item.id}`}
           >
             <div className="bento-card-content">

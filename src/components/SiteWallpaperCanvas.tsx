@@ -1,6 +1,10 @@
 import { memo, useEffect, useRef } from 'react'
 import type { ThemeAccent, ThemeMode, ThemeTone, WallpaperId } from '../types/theme'
 import { masterFrameScheduler } from '../utils/frameScheduler'
+import {
+  notifyWallpaperFramePainted,
+  registerWallpaperCanvas
+} from '../utils/surfaceMorphBus'
 import { drawSiteWallpaper, type WallpaperPointerState } from '../utils/wallpapers'
 
 export interface SiteWallpaperCanvasProps {
@@ -40,6 +44,8 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
     if (!canvas) return
     const ctx = canvas.getContext('2d', { alpha: false })
     if (!ctx) return
+
+    registerWallpaperCanvas(canvas)
 
     const reducedMotionQuery =
       typeof window !== 'undefined' && typeof window.matchMedia === 'function'
@@ -101,8 +107,10 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
         timeSec,
         ptr,
         current.holeMode,
-        isTouchViewport
+        false
       )
+      const seq = notifyWallpaperFramePainted()
+      canvas.dataset.frameSeq = String(seq)
     }
 
     const shouldAnimate = (): boolean => inViewport && !reducedMotion
@@ -194,6 +202,7 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
 
     return () => {
       redrawRef.current = () => undefined
+      registerWallpaperCanvas(null)
       subscription.unsubscribe()
       observer?.disconnect()
       window.removeEventListener('pointermove', onPointerMove)

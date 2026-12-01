@@ -2,7 +2,13 @@ export type ThemeMode = 'dark' | 'light'
 export type SurfaceMode = 'glass' | 'hole'
 export type ThemeAccent = 'standard' | 'lime' | 'teal' | 'purple' | 'red'
 export type ThemeTone = 'acid' | 'soft'
-export type WallpaperId = 'orbital-astrolabe' | 'kinetic-silk'
+export type WallpaperId =
+  | 'kinetic-silk'
+  | 'cybersigilism-gothic'
+  | 'orbital-astrolabe'
+  | 'neural-constellation'
+  | 'neo-tokyo-sumi-e'
+  | 'sacred-alchemy-mandala'
 export type SiteLang = 'ru' | 'en'
 
 export interface AccentSpec {
@@ -14,9 +20,13 @@ export interface AccentSpec {
   readonly lightAcid: string
   readonly lightSoft: string
   readonly lightInk: string
+  readonly darkVectorPrimaryAcid: string
   readonly darkVectorSecondaryAcid: string
+  readonly darkVectorPrimarySoft: string
   readonly darkVectorSecondarySoft: string
+  readonly lightVectorPrimaryAcid: string
   readonly lightVectorSecondaryAcid: string
+  readonly lightVectorPrimarySoft: string
   readonly lightVectorSecondarySoft: string
 }
 
@@ -30,10 +40,14 @@ export const ACCENT_SPECS: readonly AccentSpec[] = [
     lightAcid: '#000000',
     lightSoft: '#525866',
     lightInk: '#000000',
-    darkVectorSecondaryAcid: '#8C93A2',
-    darkVectorSecondarySoft: '#636A78',
-    lightVectorSecondaryAcid: '#5E6472',
-    lightVectorSecondarySoft: '#969DAA'
+    darkVectorPrimaryAcid: '#FFFFFF',
+    darkVectorSecondaryAcid: '#A8A8A8',
+    darkVectorPrimarySoft: '#7E8594',
+    darkVectorSecondarySoft: '#454B57',
+    lightVectorPrimaryAcid: '#000000',
+    lightVectorSecondaryAcid: '#666666',
+    lightVectorPrimarySoft: '#9AA2B1',
+    lightVectorSecondarySoft: '#CBD1DC'
   },
   {
     id: 'lime',
@@ -44,10 +58,14 @@ export const ACCENT_SPECS: readonly AccentSpec[] = [
     lightAcid: '#16E04D',
     lightSoft: '#3A8F5B',
     lightInk: '#0B7A2B',
-    darkVectorSecondaryAcid: '#188842',
-    darkVectorSecondarySoft: '#3A7D56',
-    lightVectorSecondaryAcid: '#0E8E36',
-    lightVectorSecondarySoft: '#569D71'
+    darkVectorPrimaryAcid: '#38FF14',
+    darkVectorSecondaryAcid: '#BFFF00',
+    darkVectorPrimarySoft: '#6ACA8E',
+    darkVectorSecondarySoft: '#356B4B',
+    lightVectorPrimaryAcid: '#0FBD1F',
+    lightVectorSecondaryAcid: '#2EE042',
+    lightVectorPrimarySoft: '#72B88D',
+    lightVectorSecondarySoft: '#B9DFC7'
   },
   {
     id: 'teal',
@@ -58,10 +76,14 @@ export const ACCENT_SPECS: readonly AccentSpec[] = [
     lightAcid: '#00C9BF',
     lightSoft: '#2E828C',
     lightInk: '#006E68',
-    darkVectorSecondaryAcid: '#0F8E8B',
-    darkVectorSecondarySoft: '#3A8085',
-    lightVectorSecondaryAcid: '#0C8782',
-    lightVectorSecondarySoft: '#4E949B'
+    darkVectorPrimaryAcid: '#00F5D4',
+    darkVectorSecondaryAcid: '#00C7FF',
+    darkVectorPrimarySoft: '#5EC2BF',
+    darkVectorSecondarySoft: '#32696E',
+    lightVectorPrimaryAcid: '#00ADA3',
+    lightVectorSecondaryAcid: '#05CCDB',
+    lightVectorPrimarySoft: '#6BB0B9',
+    lightVectorSecondarySoft: '#B6DCE1'
   },
   {
     id: 'purple',
@@ -72,10 +94,14 @@ export const ACCENT_SPECS: readonly AccentSpec[] = [
     lightAcid: '#9138FF',
     lightSoft: '#6E4AB8',
     lightInk: '#6B1EE0',
-    darkVectorSecondaryAcid: '#7A3BB8',
-    darkVectorSecondarySoft: '#6E569E',
-    lightVectorSecondaryAcid: '#6C2AC4',
-    lightVectorSecondarySoft: '#8165BC'
+    darkVectorPrimaryAcid: '#BF3DFF',
+    darkVectorSecondaryAcid: '#F529E6',
+    darkVectorPrimarySoft: '#A482E3',
+    darkVectorSecondarySoft: '#55417D',
+    lightVectorPrimaryAcid: '#941FEB',
+    lightVectorSecondaryAcid: '#C23DF5',
+    lightVectorPrimarySoft: '#9A82CF',
+    lightVectorSecondarySoft: '#D1C4EC'
   },
   {
     id: 'red',
@@ -86,16 +112,24 @@ export const ACCENT_SPECS: readonly AccentSpec[] = [
     lightAcid: '#F01E4D',
     lightSoft: '#B8435E',
     lightInk: '#C41038',
-    darkVectorSecondaryAcid: '#9E2242',
-    darkVectorSecondarySoft: '#8D4759',
-    lightVectorSecondaryAcid: '#AD1E3E',
-    lightVectorSecondarySoft: '#A35568'
+    darkVectorPrimaryAcid: '#FF1745',
+    darkVectorSecondaryAcid: '#FF521A',
+    darkVectorPrimarySoft: '#D66B85',
+    darkVectorSecondarySoft: '#753848',
+    lightVectorPrimaryAcid: '#DB0D38',
+    lightVectorSecondaryAcid: '#FA3857',
+    lightVectorPrimarySoft: '#CF7E92',
+    lightVectorSecondarySoft: '#EBC4CE'
   }
 ] as const
 
 export const WALLPAPER_IDS: readonly WallpaperId[] = [
+  'kinetic-silk',
+  'cybersigilism-gothic',
   'orbital-astrolabe',
-  'kinetic-silk'
+  'neural-constellation',
+  'neo-tokyo-sumi-e',
+  'sacred-alchemy-mandala'
 ] as const
 
 export function isThemeMode(value: string | null | undefined): value is ThemeMode {
@@ -117,7 +151,14 @@ export function isThemeTone(value: string | null | undefined): value is ThemeTon
 }
 
 export function isWallpaperId(value: string | null | undefined): value is WallpaperId {
-  return value === 'orbital-astrolabe' || value === 'kinetic-silk'
+  return (
+    value === 'kinetic-silk' ||
+    value === 'cybersigilism-gothic' ||
+    value === 'orbital-astrolabe' ||
+    value === 'neural-constellation' ||
+    value === 'neo-tokyo-sumi-e' ||
+    value === 'sacred-alchemy-mandala'
+  )
 }
 
 export function isSiteLang(value: string | null | undefined): value is SiteLang {

@@ -10,7 +10,16 @@ import {
 import { Download, Layers, Moon, Palette, Sparkles, Sun, X } from 'lucide-react'
 import type { SitePreferences } from '../hooks/useSitePreferences'
 import type { SiteDictionary } from '../i18n/translations'
-import { ACCENT_SPECS, getAccentHex } from '../types/theme'
+import {
+  ACCENT_SPECS,
+  getAccentHex,
+  type ThemeAccent,
+  type ThemeMode,
+  type ThemeTone,
+  type WallpaperId
+} from '../types/theme'
+import { getElementCenterOrigin } from '../utils/surfaceMorphBus'
+import { renderWallpaperThumbnail, WALLPAPER_CATALOG } from '../utils/wallpapers'
 import { IdealLogoMark } from './IdealLogoMark'
 
 export interface SiteHeaderProps {
@@ -24,6 +33,81 @@ type PopoverPhase = 'closed' | 'entering' | 'open' | 'exiting'
 interface PopoverInlineStyle extends CSSProperties {
   readonly '--popover-origin-x'?: string
 }
+
+interface WallpaperTilePreviewProps {
+  readonly id: WallpaperId
+  readonly badge: string
+  readonly shortName: string
+  readonly fullName: string
+  readonly active: boolean
+  readonly themeMode: ThemeMode
+  readonly themeAccent: ThemeAccent
+  readonly themeTone: ThemeTone
+  readonly onSelect: (id: WallpaperId) => void
+}
+
+const WallpaperTilePreview = memo(function WallpaperTilePreview({
+  id,
+  badge,
+  shortName,
+  fullName,
+  active,
+  themeMode,
+  themeAccent,
+  themeTone,
+  onSelect
+}: WallpaperTilePreviewProps): React.JSX.Element {
+  const hostRef = useRef<HTMLButtonElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+
+  useLayoutEffect(() => {
+    const host = hostRef.current
+    const canvas = canvasRef.current
+    if (!host || !canvas) return
+    const ctx = canvas.getContext('2d', { alpha: false })
+    if (!ctx) return
+
+    const draw = (): void => {
+      // Используем неискажённый CSS-трансформацией clientWidth
+      const w = Math.max(136, Math.round(host.clientWidth || 156))
+      const h = Math.round((w * 9) / 16)
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const bw = Math.max(1, Math.round(w * dpr))
+      const bh = Math.max(1, Math.round(h * dpr))
+      if (canvas.width !== bw) canvas.width = bw
+      if (canvas.height !== bh) canvas.height = bh
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      renderWallpaperThumbnail(ctx, id, w, h, themeMode, themeAccent, themeTone)
+    }
+
+    draw()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => {
+      draw()
+    })
+    ro.observe(host)
+    return () => ro.disconnect()
+  }, [id, themeMode, themeAccent, themeTone])
+
+  return (
+    <button
+      ref={hostRef}
+      type="button"
+      className={`wallpaper-tile-btn ${active ? 'is-active' : ''}`}
+      onClick={() => onSelect(id)}
+      aria-pressed={active}
+      title={fullName}
+      data-testid={`style-wallpaper-${id}`}
+    >
+      <canvas ref={canvasRef} className="wallpaper-tile-canvas" aria-hidden="true" />
+      <span className="wallpaper-tile-scrim" aria-hidden="true" />
+      <span className="wallpaper-tile-meta">
+        <code className="wallpaper-tile-badge">{badge}</code>
+        <span className="wallpaper-tile-name">{shortName}</span>
+      </span>
+    </button>
+  )
+})
 
 export const SiteHeader = memo(function SiteHeader({
   prefs,
@@ -45,7 +129,7 @@ export const SiteHeader = memo(function SiteHeader({
     const vw = window.innerWidth
     const shellRect = shell.getBoundingClientRect()
     const trigRect = trigger.getBoundingClientRect()
-    const width = Math.min(312, Math.max(260, vw - 24))
+    const width = Math.min(356, Math.max(280, vw - 24))
     const desiredLeft = trigRect.right - width
     const clampedLeft = Math.max(12, Math.min(vw - 12 - width, desiredLeft))
     const relLeft = Math.round(clampedLeft - shellRect.left)
@@ -105,6 +189,25 @@ export const SiteHeader = memo(function SiteHeader({
     return () => clearTimers()
   }, [clearTimers])
 
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return
+    const root = document.documentElement
+    let prevScrolled = ''
+    const syncScrolled = (): void => {
+      const next = window.scrollY > 12 ? '1' : '0'
+      if (next !== prevScrolled) {
+        prevScrolled = next
+        root.dataset.scrolled = next
+      }
+    }
+    syncScrolled()
+    window.addEventListener('scroll', syncScrolled, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', syncScrolled)
+      delete root.dataset.scrolled
+    }
+  }, [])
+
   useLayoutEffect(() => {
     if (popoverPhase === 'closed') return
     syncPopoverPlacement()
@@ -150,7 +253,11 @@ export const SiteHeader = memo(function SiteHeader({
   return (
     <header className="site-header-wrap">
       <div ref={shellRef} className="site-header-shell">
-        <div className="site-header glass-capsule" data-testid="site-header">
+        <div
+          className="site-header glass-capsule"
+          data-lg-surface="header"
+          data-testid="site-header"
+        >
           <a href="#top" className="brand-link" aria-label="IDEal">
             <span className="brand-mark-shell">
               <IdealLogoMark size={24} variant="glyph" />
@@ -174,7 +281,7 @@ export const SiteHeader = memo(function SiteHeader({
             <button
               type="button"
               className={`header-chip header-surface-desktop ${isHole ? 'is-active' : ''}`}
-              onClick={prefs.toggleSurface}
+              onClick={(e) => prefs.toggleSurface(getElementCenterOrigin(e.currentTarget))}
               aria-label={dict.a11y.toggleSurface}
               aria-pressed={isHole}
               data-testid="header-surface-toggle"
@@ -272,7 +379,7 @@ export const SiteHeader = memo(function SiteHeader({
                 <button
                   type="button"
                   className={`seg-btn ${prefs.surface === 'glass' ? 'is-active' : ''}`}
-                  onClick={() => prefs.setSurface('glass')}
+                  onClick={(e) => prefs.setSurface('glass', getElementCenterOrigin(e.currentTarget))}
                   data-testid="style-surface-glass"
                 >
                   {dict.stylePopover.glass}
@@ -280,7 +387,7 @@ export const SiteHeader = memo(function SiteHeader({
                 <button
                   type="button"
                   className={`seg-btn ${prefs.surface === 'hole' ? 'is-active' : ''}`}
-                  onClick={() => prefs.setSurface('hole')}
+                  onClick={(e) => prefs.setSurface('hole', getElementCenterOrigin(e.currentTarget))}
                   data-testid="style-surface-hole"
                 >
                   {dict.stylePopover.hole}
@@ -362,23 +469,21 @@ export const SiteHeader = memo(function SiteHeader({
 
             <div className="style-section">
               <span className="style-section-label">{dict.stylePopover.wallpaperLabel}</span>
-              <div className="segmented-pair segmented-pair--stack">
-                <button
-                  type="button"
-                  className={`seg-btn ${prefs.wallpaper === 'orbital-astrolabe' ? 'is-active' : ''}`}
-                  onClick={() => prefs.setWallpaper('orbital-astrolabe')}
-                  data-testid="style-wallpaper-orbital-astrolabe"
-                >
-                  {dict.stylePopover.astrolabe}
-                </button>
-                <button
-                  type="button"
-                  className={`seg-btn ${prefs.wallpaper === 'kinetic-silk' ? 'is-active' : ''}`}
-                  onClick={() => prefs.setWallpaper('kinetic-silk')}
-                  data-testid="style-wallpaper-kinetic-silk"
-                >
-                  {dict.stylePopover.silk}
-                </button>
+              <div className="wallpaper-preview-grid" data-testid="wallpaper-preview-grid">
+                {WALLPAPER_CATALOG.map((item) => (
+                  <WallpaperTilePreview
+                    key={item.id}
+                    id={item.id}
+                    badge={item.badge}
+                    shortName={item.shortName}
+                    fullName={item.fullName}
+                    active={prefs.wallpaper === item.id}
+                    themeMode={prefs.theme}
+                    themeAccent={prefs.accent}
+                    themeTone={prefs.tone}
+                    onSelect={prefs.setWallpaper}
+                  />
+                ))}
               </div>
             </div>
           </div>

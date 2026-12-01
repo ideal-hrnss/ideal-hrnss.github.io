@@ -15,6 +15,17 @@
     const accent = savedAccent && accents.includes(savedAccent) ? savedAccent : 'standard'
     const savedTone = localStorage.getItem('ideal-site:tone')
     const tone = savedTone === 'soft' ? 'soft' : 'acid'
+    const savedWallpaper = localStorage.getItem('ideal-site:wallpaper')
+    const wallpapers = [
+      'kinetic-silk',
+      'cybersigilism-gothic',
+      'orbital-astrolabe',
+      'neural-constellation',
+      'neo-tokyo-sumi-e',
+      'sacred-alchemy-mandala'
+    ]
+    const wallpaper =
+      savedWallpaper && wallpapers.includes(savedWallpaper) ? savedWallpaper : 'orbital-astrolabe'
     const savedLang = localStorage.getItem('ideal-site:lang')
     const navLang = (navigator.language || 'ru').toLowerCase()
     const lang =
@@ -27,6 +38,7 @@
     root.dataset.holeMode = hole
     root.dataset.accent = accent
     root.dataset.tone = tone
+    root.dataset.wallpaper = wallpaper
     root.lang = lang
     const metaTheme = document.querySelector('meta[name="theme-color"]')
     if (metaTheme) {

@@ -1,86 +1,284 @@
-/* IDEal-site CSS Layer: Hole Mode (Dimensional Rift — paired Dark #000000 & Light #FFFFFF, >= 7:1 contrast) */
+/* IDEal-site CSS Layer: Authentic 3-Tier Hole Mode (1:1 with desktop IDEal — ZERO fake white wireframe boxes!) */
 
-/* ── Mode Switch 380ms fracture/emerge transition (non-blocking) ── */
-.site-root.is-surface-switching .glass-capsule,
-.site-root.is-surface-switching .surface-card,
-.site-root.is-surface-switching .surface-pill {
-  animation: surface-shift-pulse 380ms cubic-bezier(0.16, 1, 0.3, 1);
+/*
+ * Tier A — Парящий минимализм БЕЗ коробок и БЕЗ рамок поверх живых векторных обоев 00..05:
+ * .site-header, кнопки/чипы шапки, .hero-eyebrow, .hero-matrix-bar, .section-eyebrow,
+ * .preview-window (внешняя рамка окна исчезает!), боковые виджеты, .preview-tabs-bar,
+ * .scene-chip, .bento-icon-badge, .site-footer (открытый воздушный подвал).
+ */
+html[data-hole-mode='1'] .site-header,
+html[data-hole-mode='1'] .brand-mark-shell,
+html[data-hole-mode='1'] .header-chip,
+html[data-hole-mode='1'] .header-icon-btn,
+html[data-hole-mode='1'] .header-lang-btn,
+html[data-hole-mode='1'] .header-nav-link,
+html[data-hole-mode='1'] .hero-eyebrow,
+html[data-hole-mode='1'] .section-eyebrow,
+html[data-hole-mode='1'] .hero-matrix-bar,
+html[data-hole-mode='1'] .currency-toggle,
+html[data-hole-mode='1'] .preview-window,
+html[data-hole-mode='1'] .preview-side-widget,
+html[data-hole-mode='1'] .preview-tabs-bar,
+html[data-hole-mode='1'] .preview-session-tab,
+html[data-hole-mode='1'] .preview-win-capsule,
+html[data-hole-mode='1'] .preview-dock-lounge,
+html[data-hole-mode='1'] .scene-chip,
+html[data-hole-mode='1'] .bento-icon-badge,
+html[data-hole-mode='1'] .site-footer {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
-@keyframes surface-shift-pulse {
-  0% {
-    transform: scale3d(0.992, 0.992, 1);
-  }
-  50% {
-    transform: scale3d(1.004, 1.004, 1);
-  }
-  100% {
-    transform: scale3d(1, 1, 1);
-  }
+html[data-hole-mode='1'] .site-header::before,
+html[data-hole-mode='1'] .site-header::after,
+html[data-hole-mode='1'] .preview-window::before,
+html[data-hole-mode='1'] .preview-window::after,
+html[data-hole-mode='1'] .site-footer::before,
+html[data-hole-mode='1'] .site-footer::after,
+html[data-hole-mode='1'] .hero-eyebrow::before,
+html[data-hole-mode='1'] .hero-matrix-bar::before {
+  display: none !important;
 }
 
-/* ── Hole Mode Dark (#000000 deep recessed wells + sharp --accent fracture rim) ── */
-
-html[data-hole-mode='1'] .glass-capsule,
-html[data-hole-mode='1'] .surface-card {
-  background:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.98) 0%, #000000 100%);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border: 1px solid color-mix(in srgb, var(--accent) 56%, rgba(255, 255, 255, 0.16));
-  box-shadow:
-    inset 0 14px 28px -14px rgba(0, 0, 0, 0.98),
-    inset 0 -14px 24px -14px rgba(0, 0, 0, 0.95),
-    inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent),
-    0 0 0 1px rgba(0, 0, 0, 0.9);
-}
-
-html[data-hole-mode='1'] .surface-card::before {
+/* Бесшовная атмосферная завеса у верхнего края при прокрутке в Hole Mode (0 рамок-коробок, 0 наложения текста секций на шапку!) */
+html[data-hole-mode='1'] .site-header-wrap::before {
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--accent) 7%, transparent) 0%,
-    transparent 26%,
-    transparent 76%,
-    color-mix(in srgb, var(--accent) 5%, transparent) 100%
+    rgba(0, 0, 0, 0.97) 0%,
+    rgba(0, 0, 0, 0.88) 58%,
+    rgba(0, 0, 0, 0) 100%
   );
 }
 
-html[data-hole-mode='1'] .surface-pill {
-  background: #000000;
+html[data-hole-mode='1'][data-theme='light'] .site-header-wrap::before {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.97) 0%,
+    rgba(255, 255, 255, 0.89) 58%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+html[data-hole-mode='1'][data-scrolled='1'] .site-header-wrap::before {
+  opacity: 1;
+}
+
+/* Контрастная микро-тень текста на Tier A элементах поверх живых обоев (Dark & Light) */
+html[data-hole-mode='1'] .site-header,
+html[data-hole-mode='1'] .hero-eyebrow,
+html[data-hole-mode='1'] .section-eyebrow,
+html[data-hole-mode='1'] .hero-matrix-bar,
+html[data-hole-mode='1'] .currency-toggle,
+html[data-hole-mode='1'] .preview-titlebar,
+html[data-hole-mode='1'] .preview-tabs-bar,
+html[data-hole-mode='1'] .preview-side-widget,
+html[data-hole-mode='1'] .scene-chip,
+html[data-hole-mode='1'] .site-footer {
+  text-shadow:
+    0 0 6px rgba(0, 0, 0, 0.94),
+    0 2px 12px rgba(0, 0, 0, 0.86);
+}
+
+html[data-hole-mode='1'][data-theme='light'] .site-header,
+html[data-hole-mode='1'][data-theme='light'] .hero-eyebrow,
+html[data-hole-mode='1'][data-theme='light'] .section-eyebrow,
+html[data-hole-mode='1'][data-theme='light'] .hero-matrix-bar,
+html[data-hole-mode='1'][data-theme='light'] .currency-toggle,
+html[data-hole-mode='1'][data-theme='light'] .preview-titlebar,
+html[data-hole-mode='1'][data-theme='light'] .preview-tabs-bar,
+html[data-hole-mode='1'][data-theme='light'] .preview-side-widget,
+html[data-hole-mode='1'][data-theme='light'] .scene-chip,
+html[data-hole-mode='1'][data-theme='light'] .site-footer {
+  text-shadow:
+    0 0 6px rgba(255, 255, 255, 0.98),
+    0 1px 12px rgba(255, 255, 255, 0.94);
+}
+
+/* Деликатное локальное пятно для активных/hover Tier A контролов без жёстких рамок */
+html[data-hole-mode='1'] .header-chip.is-active,
+html[data-hole-mode='1'] .preview-tab-indicator {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-hole-mode='1'][data-theme='light'] .header-chip.is-active,
+html[data-hole-mode='1'][data-theme='light'] .preview-tab-indicator {
+  background: rgba(0, 0, 0, 0.08) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-hole-mode='1'] .header-chip:hover,
+  html[data-hole-mode='1'] .header-icon-btn:hover,
+  html[data-hole-mode='1'] .header-lang-btn:hover,
+  html[data-hole-mode='1'] .header-nav-link:hover,
+  html[data-hole-mode='1'] .preview-tab-btn:hover {
+    background: rgba(255, 255, 255, 0.09) !important;
+    border-color: transparent !important;
+  }
+
+  html[data-hole-mode='1'][data-theme='light'] .header-chip:hover,
+  html[data-hole-mode='1'][data-theme='light'] .header-icon-btn:hover,
+  html[data-hole-mode='1'][data-theme='light'] .header-lang-btn:hover,
+  html[data-hole-mode='1'][data-theme='light'] .header-nav-link:hover,
+  html[data-hole-mode='1'][data-theme='light'] .preview-tab-btn:hover {
+    background: rgba(0, 0, 0, 0.07) !important;
+    border-color: transparent !important;
+  }
+}
+
+/* Кнопка Copy Link и вторичные CTA в Hole Mode — аккуратное вогнутое пятно без белых wireframe-рамок */
+html[data-hole-mode='1'] .hero-copy-btn,
+html[data-hole-mode='1'] .pricing-cta-secondary,
+html[data-hole-mode='1'] .donate-cta-btn {
+  background: rgba(255, 255, 255, 0.08);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  border: 1px solid color-mix(in srgb, var(--accent) 52%, rgba(255, 255, 255, 0.2));
-  box-shadow:
-    inset 0 6px 14px -8px rgba(0, 0, 0, 0.98),
-    inset 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent);
-}
-
-html[data-hole-mode='1'] .chat-msg,
-html[data-hole-mode='1'] .browser-viewport-mock,
-html[data-hole-mode='1'] .browser-check-item,
-html[data-hole-mode='1'] .worktree-node,
-html[data-hole-mode='1'] .lounge-card {
-  background: #000000;
-  border-color: color-mix(in srgb, var(--accent) 34%, rgba(255, 255, 255, 0.16));
-  box-shadow: inset 0 8px 18px -12px rgba(0, 0, 0, 0.95);
-}
-
-html[data-hole-mode='1'] .preview-tabs-bar {
-  background: #000000;
-  border-color: color-mix(in srgb, var(--accent) 44%, rgba(255, 255, 255, 0.16));
-}
-
-html[data-hole-mode='1'] .preview-tab-indicator {
-  background: color-mix(in srgb, var(--accent) 18%, #000000);
-  border: 1px solid color-mix(in srgb, var(--accent) 72%, #ffffff);
+  border-color: rgba(255, 255, 255, 0.14);
   box-shadow: none;
 }
 
-/* ── Hole Mode Light (#FFFFFF recessed architectural wells, >= 7:1 text contrast) ── */
+html[data-hole-mode='1'][data-theme='light'] .hero-copy-btn,
+html[data-hole-mode='1'][data-theme='light'] .pricing-cta-secondary,
+html[data-hole-mode='1'][data-theme='light'] .donate-cta-btn {
+  background: rgba(0, 0, 0, 0.06);
+  border-color: rgba(0, 0, 0, 0.16);
+  box-shadow: none;
+}
+
+/*
+ * Tier B — Глубокие WebGL2-колодцы (uIsHole = 1 в SiteGlassAndHoleCanvas):
+ * При активном WebGL2 (data-lg-webgl='1') DOM-оболочка полностью прозрачна —
+ * органическую вогнутую полость и затягивание обоев рисует WebGL2-шейдер.
+ */
+html[data-lg-webgl='1'][data-hole-mode='1'] .chat-msg,
+html[data-lg-webgl='1'][data-hole-mode='1'] .preview-typing-bar,
+html[data-lg-webgl='1'][data-hole-mode='1'] .browser-viewport-mock,
+html[data-lg-webgl='1'][data-hole-mode='1'] .worktree-node,
+html[data-lg-webgl='1'][data-hole-mode='1'] .desktop-pill-mock,
+html[data-lg-webgl='1'][data-hole-mode='1'] .desktop-result-mock,
+html[data-lg-webgl='1'][data-hole-mode='1'] .bento-card,
+html[data-lg-webgl='1'][data-hole-mode='1'] .pricing-card,
+html[data-lg-webgl='1'][data-hole-mode='1'] .donate-banner,
+html[data-lg-webgl='1'][data-hole-mode='1'] .footer-operator-card {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  text-shadow: none;
+}
+
+html[data-lg-webgl='1'][data-hole-mode='1'] .bento-card::before,
+html[data-lg-webgl='1'][data-hole-mode='1'] .pricing-card::before,
+html[data-lg-webgl='1'][data-hole-mode='1'] .donate-banner::before {
+  display: none !important;
+}
+
+/* Вложенные детали внутри колодцев Tier B — спокойные полупрозрачные подложки без резких рамок */
+html[data-hole-mode='1'] .bento-visual,
+html[data-hole-mode='1'] .bv-browser-stage,
+html[data-hole-mode='1'] .bv-win-pane,
+html[data-hole-mode='1'] .bv-arcade-tile,
+html[data-hole-mode='1'] .pricing-honest-note,
+html[data-hole-mode='1'] .pricing-soon-pill,
+html[data-hole-mode='1'] .chat-diff-bar,
+html[data-hole-mode='1'] .browser-url-bar,
+html[data-hole-mode='1'] .desktop-reticle-stage {
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+}
+
+html[data-hole-mode='1'][data-theme='light'] .bento-visual,
+html[data-hole-mode='1'][data-theme='light'] .bv-browser-stage,
+html[data-hole-mode='1'][data-theme='light'] .bv-win-pane,
+html[data-hole-mode='1'][data-theme='light'] .bv-arcade-tile,
+html[data-hole-mode='1'][data-theme='light'] .pricing-honest-note,
+html[data-hole-mode='1'][data-theme='light'] .pricing-soon-pill,
+html[data-hole-mode='1'][data-theme='light'] .chat-diff-bar,
+html[data-hole-mode='1'][data-theme='light'] .browser-url-bar,
+html[data-hole-mode='1'][data-theme='light'] .desktop-reticle-stage {
+  background: rgba(0, 0, 0, 0.045);
+  border-color: rgba(0, 0, 0, 0.1);
+  box-shadow: none;
+}
+
+/* Мягкий радиальный вогнутый CSS-фолбек для Tier B при data-lg-webgl='0' (без резких белых рамок!) */
+html:not([data-lg-webgl='1'])[data-hole-mode='1'] .chat-msg,
+html:not([data-lg-webgl='1'])[data-hole-mode='1'] .preview-typing-bar,
+html:not([data-lg-webgl='1'])[data-hole-mode='1'] .browser-viewport-mock,
+html:not([data-lg-webgl='1'])[data-hole-mode='1'] .worktree-node,
+html:not([data-lg-webgl='1'])[data-hole-mode='1'] .desktop-pill-mock,
+html:not([data-lg-webgl='1'])[data-hole-mode='1'] .desktop-result-mock,
+html:not([data-lg-webgl='1'])[data-hole-mode='1'] .bento-card,
+html:not([data-lg-webgl='1'])[data-hole-mode='1'] .pricing-card,
+html:not([data-lg-webgl='1'])[data-hole-mode='1'] .donate-banner,
+html:not([data-lg-webgl='1'])[data-hole-mode='1'] .footer-operator-card {
+  background: radial-gradient(ellipse at center, #000000 58%, #0a0a0a 100%);
+  border-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow:
+    inset 0 12px 26px rgba(0, 0, 0, 0.94),
+    0 0 20px rgba(0, 0, 0, 0.72);
+}
+
+html:not([data-lg-webgl='1'])[data-hole-mode='1'][data-theme='light'] .chat-msg,
+html:not([data-lg-webgl='1'])[data-hole-mode='1'][data-theme='light'] .preview-typing-bar,
+html:not([data-lg-webgl='1'])[data-hole-mode='1'][data-theme='light'] .browser-viewport-mock,
+html:not([data-lg-webgl='1'])[data-hole-mode='1'][data-theme='light'] .worktree-node,
+html:not([data-lg-webgl='1'])[data-hole-mode='1'][data-theme='light'] .desktop-pill-mock,
+html:not([data-lg-webgl='1'])[data-hole-mode='1'][data-theme='light'] .desktop-result-mock,
+html:not([data-lg-webgl='1'])[data-hole-mode='1'][data-theme='light'] .bento-card,
+html:not([data-lg-webgl='1'])[data-hole-mode='1'][data-theme='light'] .pricing-card,
+html:not([data-lg-webgl='1'])[data-hole-mode='1'][data-theme='light'] .donate-banner,
+html:not([data-lg-webgl='1'])[data-hole-mode='1'][data-theme='light'] .footer-operator-card {
+  background: radial-gradient(ellipse at center, #f8f8f8 58%, #ededed 100%);
+  border-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow:
+    inset 0 10px 22px rgba(0, 0, 0, 0.14),
+    inset 0 -2px 8px rgba(255, 255, 255, 0.85);
+}
+
+/* Контраст текста >= 7:1 в Hole Mode Dark (#FFFFFF на #000000) и Hole Mode Light (#000000 на #FFFFFF) */
+html[data-hole-mode='1'] .chat-msg,
+html[data-hole-mode='1'] .preview-typing-bar,
+html[data-hole-mode='1'] .browser-viewport-mock,
+html[data-hole-mode='1'] .worktree-node,
+html[data-hole-mode='1'] .desktop-pill-mock,
+html[data-hole-mode='1'] .desktop-result-mock,
+html[data-hole-mode='1'] .bento-card,
+html[data-hole-mode='1'] .pricing-card,
+html[data-hole-mode='1'] .donate-banner,
+html[data-hole-mode='1'] .footer-operator-card {
+  color: #ffffff;
+}
 
 html[data-hole-mode='1'][data-theme='light'] {
-  --text-dim: rgba(0, 0, 0, 0.8);
-  --text-faint: rgba(0, 0, 0, 0.66);
+  --text: #000000;
+  --text-dim: rgba(0, 0, 0, 0.82);
+  --text-faint: rgba(0, 0, 0, 0.68);
+}
+
+html[data-hole-mode='1'][data-theme='light'] .chat-msg,
+html[data-hole-mode='1'][data-theme='light'] .preview-typing-bar,
+html[data-hole-mode='1'][data-theme='light'] .browser-viewport-mock,
+html[data-hole-mode='1'][data-theme='light'] .worktree-node,
+html[data-hole-mode='1'][data-theme='light'] .desktop-pill-mock,
+html[data-hole-mode='1'][data-theme='light'] .desktop-result-mock,
+html[data-hole-mode='1'][data-theme='light'] .bento-card,
+html[data-hole-mode='1'][data-theme='light'] .pricing-card,
+html[data-hole-mode='1'][data-theme='light'] .donate-banner,
+html[data-hole-mode='1'][data-theme='light'] .footer-operator-card {
+  color: #000000;
 }
 
 html[data-hole-mode='1'][data-theme='light'] .hero-title-accent,
@@ -88,74 +286,39 @@ html[data-hole-mode='1'][data-theme='light'] .hero-version-tag,
 html[data-hole-mode='1'][data-theme='light'] .scene-chip--accent,
 html[data-hole-mode='1'][data-theme='light'] .chat-msg-role--accent,
 html[data-hole-mode='1'][data-theme='light'] .wt-status--active,
-html[data-hole-mode='1'][data-theme='light'] .lounge-card-num,
-html[data-hole-mode='1'][data-theme='light'] .anchor-band-kicker {
+html[data-hole-mode='1'][data-theme='light'] .pricing-amount--accent,
+html[data-hole-mode='1'][data-theme='light'] .pricing-badge--accent,
+html[data-hole-mode='1'][data-theme='light'] .bento-icon-badge,
+html[data-hole-mode='1'][data-theme='light'] .footer-email-chip,
+html[data-hole-mode='1'][data-theme='light'] .footer-link--accent,
+html[data-hole-mode='1'][data-theme='light'] .legal-inline-link,
+html[data-hole-mode='1'][data-theme='light'] .bv-svg-label--accent {
   color: color-mix(in srgb, var(--accent-ink) 74%, #000000);
 }
 
-html[data-hole-mode='1'][data-theme='light'] .glass-capsule,
-html[data-hole-mode='1'][data-theme='light'] .surface-card {
-  background: linear-gradient(180deg, #fafafa 0%, #ffffff 32%, #ffffff 100%);
+/*
+ * Tier C — Плотные вогнутые полости без backdrop-filter (.surface-popover, .info-clue-card, .legal-modal-shell / .legal-modal-card)
+ */
+html[data-hole-mode='1'] .surface-popover,
+html[data-hole-mode='1'] .info-clue-card,
+html[data-hole-mode='1'] .legal-modal-shell,
+html[data-hole-mode='1'] .legal-modal-card {
+  background: rgba(0, 0, 0, 0.96);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  border: 1px solid color-mix(in srgb, var(--accent-ink) 58%, rgba(0, 0, 0, 0.28));
+  border: 1px solid color-mix(in srgb, var(--accent) 46%, rgba(255, 255, 255, 0.14));
   box-shadow:
-    inset 0 12px 24px -14px rgba(0, 0, 0, 0.22),
-    inset 0 -10px 20px -14px rgba(0, 0, 0, 0.16),
-    inset 0 0 0 1px color-mix(in srgb, var(--accent-ink) 18%, transparent);
+    inset 0 0 24px rgba(0, 0, 0, 0.96),
+    0 22px 44px -14px rgba(0, 0, 0, 0.88);
+  color: #ffffff;
 }
 
-html[data-hole-mode='1'][data-theme='light'] .surface-card::before {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--accent-ink) 6%, transparent) 0%,
-    transparent 24%,
-    transparent 80%,
-    rgba(0, 0, 0, 0.03) 100%
-  );
+html[data-hole-mode='1'] .legal-modal-shell::before,
+html[data-hole-mode='1'] .legal-modal-card::before {
+  display: none;
 }
-
-html[data-hole-mode='1'][data-theme='light'] .surface-pill {
-  background: #ffffff;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border: 1px solid color-mix(in srgb, var(--accent-ink) 52%, rgba(0, 0, 0, 0.28));
-  box-shadow:
-    inset 0 5px 12px -8px rgba(0, 0, 0, 0.22),
-    inset 0 0 0 1px color-mix(in srgb, var(--accent-ink) 14%, transparent);
-}
-
-html[data-hole-mode='1'][data-theme='light'] .chat-msg,
-html[data-hole-mode='1'][data-theme='light'] .browser-viewport-mock,
-html[data-hole-mode='1'][data-theme='light'] .browser-check-item,
-html[data-hole-mode='1'][data-theme='light'] .worktree-node,
-html[data-hole-mode='1'][data-theme='light'] .lounge-card {
-  background: #ffffff;
-  border-color: color-mix(in srgb, var(--accent-ink) 38%, rgba(0, 0, 0, 0.22));
-  box-shadow: inset 0 6px 14px -10px rgba(0, 0, 0, 0.16);
-}
-
-html[data-hole-mode='1'][data-theme='light'] .preview-tabs-bar {
-  background: #ffffff;
-  border-color: color-mix(in srgb, var(--accent-ink) 44%, rgba(0, 0, 0, 0.24));
-}
-
-html[data-hole-mode='1'][data-theme='light'] .preview-tab-indicator {
-  background: color-mix(in srgb, var(--accent-ink) 12%, #ffffff);
-  border: 1px solid color-mix(in srgb, var(--accent-ink) 74%, #000000);
-  box-shadow: none;
-}
-
-/* ── Rift Laser Seam & Unzip (Hole Mode Popover) + Singularity Seal ── */
 
 html[data-hole-mode='1'] .surface-popover {
-  background: #000000;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border: 1px solid color-mix(in srgb, var(--accent) 72%, rgba(255, 255, 255, 0.22));
-  box-shadow:
-    inset 0 12px 24px -14px rgba(0, 0, 0, 0.98),
-    0 22px 44px -16px rgba(0, 0, 0, 0.85);
   transition:
     clip-path 205ms cubic-bezier(0.16, 1, 0.3, 1),
     transform 205ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -204,48 +367,7 @@ html[data-hole-mode='1'] .surface-popover.phase-exiting {
     opacity 140ms ease-in;
 }
 
-html[data-hole-mode='1'][data-theme='light'] .surface-popover {
-  background: #ffffff;
-  border: 1px solid color-mix(in srgb, var(--accent-ink) 74%, #000000);
-  box-shadow:
-    inset 0 10px 20px -14px rgba(0, 0, 0, 0.18),
-    0 20px 40px -16px rgba(0, 0, 0, 0.18);
-}
-
-html[data-hole-mode='1'][data-theme='light'] .surface-popover::before {
-  background: var(--accent-ink);
-}
-
-/* ── Stage 2 Hole Mode Dark (#000000 recessed wells + Rift Unzip for InfoClue) ── */
-
-html[data-hole-mode='1'] .bento-visual,
-html[data-hole-mode='1'] .bv-browser-stage,
-html[data-hole-mode='1'] .bv-win-pane,
-html[data-hole-mode='1'] .bv-arcade-tile,
-html[data-hole-mode='1'] .pricing-honest-note,
-html[data-hole-mode='1'] .pricing-soon-pill,
-html[data-hole-mode='1'] .footer-operator-card,
-html[data-hole-mode='1'] .legal-meta-grid {
-  background: #000000;
-  border-color: color-mix(in srgb, var(--accent) 36%, rgba(255, 255, 255, 0.16));
-  box-shadow: inset 0 8px 18px -12px rgba(0, 0, 0, 0.96);
-}
-
-html[data-hole-mode='1'] .pricing-card--featured {
-  border-color: color-mix(in srgb, var(--accent) 82%, #ffffff);
-  box-shadow:
-    inset 0 14px 28px -14px rgba(0, 0, 0, 0.98),
-    inset 0 0 0 1px color-mix(in srgb, var(--accent) 38%, transparent);
-}
-
 html[data-hole-mode='1'] .info-clue-card {
-  background: #000000;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border: 1px solid color-mix(in srgb, var(--accent) 74%, rgba(255, 255, 255, 0.2));
-  box-shadow:
-    inset 0 10px 22px -14px rgba(0, 0, 0, 0.98),
-    0 20px 42px -14px rgba(0, 0, 0, 0.88);
   transition:
     clip-path 205ms cubic-bezier(0.16, 1, 0.3, 1),
     transform 205ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -290,46 +412,20 @@ html[data-hole-mode='1'] .info-clue-card[data-instant='1'] {
   transition-duration: 0ms;
 }
 
-/* ── Stage 2 Hole Mode Light (#FFFFFF recessed wells, >= 7:1 text contrast) ── */
-
-html[data-hole-mode='1'][data-theme='light'] .bento-visual,
-html[data-hole-mode='1'][data-theme='light'] .bv-browser-stage,
-html[data-hole-mode='1'][data-theme='light'] .bv-win-pane,
-html[data-hole-mode='1'][data-theme='light'] .bv-arcade-tile,
-html[data-hole-mode='1'][data-theme='light'] .pricing-honest-note,
-html[data-hole-mode='1'][data-theme='light'] .pricing-soon-pill,
-html[data-hole-mode='1'][data-theme='light'] .footer-operator-card,
-html[data-hole-mode='1'][data-theme='light'] .legal-meta-grid {
-  background: #ffffff;
-  border-color: color-mix(in srgb, var(--accent-ink) 40%, rgba(0, 0, 0, 0.24));
-  box-shadow: inset 0 6px 14px -10px rgba(0, 0, 0, 0.16);
-}
-
-html[data-hole-mode='1'][data-theme='light'] .pricing-card--featured {
-  border-color: color-mix(in srgb, var(--accent-ink) 78%, #000000);
+/* Tier C — Light */
+html[data-hole-mode='1'][data-theme='light'] .surface-popover,
+html[data-hole-mode='1'][data-theme='light'] .info-clue-card,
+html[data-hole-mode='1'][data-theme='light'] .legal-modal-shell,
+html[data-hole-mode='1'][data-theme='light'] .legal-modal-card {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid color-mix(in srgb, var(--accent-ink) 48%, rgba(0, 0, 0, 0.18));
   box-shadow:
-    inset 0 12px 24px -14px rgba(0, 0, 0, 0.2),
-    inset 0 0 0 1px color-mix(in srgb, var(--accent-ink) 28%, transparent);
+    inset 0 0 24px rgba(0, 0, 0, 0.09),
+    0 20px 40px -14px rgba(0, 0, 0, 0.18);
+  color: #000000;
 }
 
-html[data-hole-mode='1'][data-theme='light'] .pricing-amount--accent,
-html[data-hole-mode='1'][data-theme='light'] .pricing-badge--accent,
-html[data-hole-mode='1'][data-theme='light'] .bento-icon-badge,
-html[data-hole-mode='1'][data-theme='light'] .footer-email-chip,
-html[data-hole-mode='1'][data-theme='light'] .footer-link--accent,
-html[data-hole-mode='1'][data-theme='light'] .legal-inline-link,
-html[data-hole-mode='1'][data-theme='light'] .bv-svg-label--accent {
-  color: color-mix(in srgb, var(--accent-ink) 74%, #000000);
-}
-
-html[data-hole-mode='1'][data-theme='light'] .info-clue-card {
-  background: #ffffff;
-  border: 1px solid color-mix(in srgb, var(--accent-ink) 74%, #000000);
-  box-shadow:
-    inset 0 8px 18px -14px rgba(0, 0, 0, 0.18),
-    0 20px 40px -16px rgba(0, 0, 0, 0.2);
-}
-
+html[data-hole-mode='1'][data-theme='light'] .surface-popover::before,
 html[data-hole-mode='1'][data-theme='light'] .info-clue-card::before {
   background: var(--accent-ink);
 }
@@ -340,10 +436,63 @@ html[data-hole-mode='1'][data-theme='light'] .info-clue-circle {
   color: #000000;
 }
 
+/* ── Двухсторонняя пространственная DOM-хореография (enter 520ms / exit 560ms, --hole-delay) ── */
+
+@keyframes holeTierASubside {
+  0% {
+    transform: scale3d(1, 1, 1);
+  }
+  42% {
+    transform: scale3d(0.984, 0.984, 1);
+  }
+  100% {
+    transform: scale3d(1, 1, 1);
+  }
+}
+
+@keyframes holeTierAPourGlass {
+  0% {
+    transform: scale3d(0.986, 0.986, 1);
+  }
+  58% {
+    transform: scale3d(1.005, 1.005, 1);
+  }
+  100% {
+    transform: scale3d(1, 1, 1);
+  }
+}
+
+html[data-hole-transition='enter'] .site-header,
+html[data-hole-transition='enter'] .preview-window,
+html[data-hole-transition='enter'] .preview-side-widget,
+html[data-hole-transition='enter'] .chat-msg,
+html[data-hole-transition='enter'] .preview-typing-bar,
+html[data-hole-transition='enter'] .bento-card,
+html[data-hole-transition='enter'] .pricing-card,
+html[data-hole-transition='enter'] .donate-banner {
+  animation: holeTierASubside 260ms cubic-bezier(0.16, 1, 0.3, 1) var(--hole-delay, 0ms) both;
+}
+
+html[data-hole-transition='exit'] .site-header,
+html[data-hole-transition='exit'] .preview-window,
+html[data-hole-transition='exit'] .preview-side-widget,
+html[data-hole-transition='exit'] .chat-msg,
+html[data-hole-transition='exit'] .preview-typing-bar,
+html[data-hole-transition='exit'] .bento-card,
+html[data-hole-transition='exit'] .pricing-card,
+html[data-hole-transition='exit'] .donate-banner {
+  animation: holeTierAPourGlass 280ms cubic-bezier(0.22, 1, 0.36, 1) var(--hole-delay, 0ms) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .site-root.is-surface-switching .glass-capsule,
-  .site-root.is-surface-switching .surface-card,
-  .site-root.is-surface-switching .surface-pill {
+  html[data-hole-transition] .site-header,
+  html[data-hole-transition] .preview-window,
+  html[data-hole-transition] .preview-side-widget,
+  html[data-hole-transition] .chat-msg,
+  html[data-hole-transition] .preview-typing-bar,
+  html[data-hole-transition] .bento-card,
+  html[data-hole-transition] .pricing-card,
+  html[data-hole-transition] .donate-banner {
     animation: none;
   }
 

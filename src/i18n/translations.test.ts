@@ -29,11 +29,21 @@ describe('TRANSLATIONS', () => {
     expect(offending).toEqual([])
   })
 
-  it('contains zero forbidden UI copy phrases (AI IDE, Liquid Glass, жидкое стекло, Hole Mode)', () => {
+  it('contains zero AI IDE cliche while using authentic Liquid Glass and Hole Mode names', () => {
     const allStrings = [...collectStrings(TRANSLATIONS.ru), ...collectStrings(TRANSLATIONS.en)]
-    const forbiddenCopy = /AI\s+IDE|жидк[а-яё]*\s+стекл[а-яё]*|liquid\s+glass|refractive\s+glass|hole\s+mode|hole-mode/i
+    const forbiddenCopy = /\bAI\s+IDE\b/i
     const offending = allStrings.filter((s) => forbiddenCopy.test(s))
     expect(offending).toEqual([])
+
+    for (const lang of ['ru', 'en'] as const) {
+      const d = TRANSLATIONS[lang]
+      expect(d.stylePopover.glass).toBe('Liquid Glass')
+      expect(d.stylePopover.hole).toBe('Hole Mode')
+      expect(d.hero.switchGlass).toBe('Liquid Glass')
+      expect(d.hero.switchHole).toBe('Hole Mode')
+      expect(d.stylePopover.glass).not.toMatch(/Объём|Контур|Depth|Contour/i)
+      expect(d.stylePopover.hole).not.toMatch(/Объём|Контур|Depth|Contour/i)
+    }
   })
 
   it('has matching string counts between RU and EN', () => {

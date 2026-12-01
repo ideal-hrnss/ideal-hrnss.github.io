@@ -168,7 +168,7 @@ export const LegalDocumentModal = memo(function LegalDocumentModal({
         role="dialog"
         aria-modal="true"
         aria-label={doc.title}
-        className={`legal-modal-shell surface-card phase-${phase}`}
+        className={`legal-modal-shell legal-modal-card surface-card phase-${phase}`}
         data-testid="legal-modal"
         data-legal-slug={renderedSlug}
       >

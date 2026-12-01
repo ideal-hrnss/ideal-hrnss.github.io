@@ -36,7 +36,7 @@ export const SiteFooter = memo(function SiteFooter({
 
   return (
     <footer id="legal" className="site-footer-wrap" data-testid="site-footer">
-      <div className="site-footer surface-card">
+      <div className="site-footer surface-card" data-lg-surface="window">
         <div className="footer-grid">
           <div className="footer-brand-col">
             <a href="#top" className="footer-brand-link" aria-label="IDEal">
@@ -47,7 +47,7 @@ export const SiteFooter = memo(function SiteFooter({
             </a>
             <p className="footer-tagline">{f.tagline}</p>
 
-            <div className="footer-operator-card">
+            <div className="footer-operator-card" data-lg-surface="card" data-lg-hole-only="1">
               <span className="footer-meta-label">{f.operatorLabel}</span>
               <strong className="footer-operator-name">{f.operatorValue}</strong>
               <div className="footer-meta-chips">

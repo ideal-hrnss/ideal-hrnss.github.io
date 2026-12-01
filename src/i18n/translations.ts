@@ -1,7 +1,7 @@
 import type { SiteLang } from '../types/theme'
 import type { LegalSlug } from '../utils/legalRouting'
 
-export type PreviewTabId = 'chat' | 'browser' | 'spiderweb' | 'gamelounge'
+export type PreviewTabId = 'chat' | 'browser' | 'spiderweb' | 'desktop'
 export type CurrencyCode = 'RUB' | 'USD'
 
 export interface InfoClueCopy {
@@ -64,13 +64,18 @@ export interface SiteDictionary {
     readonly switchHole: string
   }
   readonly preview: {
-    readonly windowBadge: string
-    readonly activeWorkspace: string
+    readonly sessionTitle: string
+    readonly sessionPath: string
+    readonly dockLoungeBadge: string
+    readonly typingPlaceholder: string
+    readonly typingContextPct: string
+    readonly widgetMediaTitle: string
+    readonly widgetMediaTrack: string
+    readonly widgetSystemTitle: string
     readonly tabs: {
       readonly chat: {
         readonly label: string
         readonly shortLabel: string
-        readonly pillMeta: string
         readonly userPrompt: string
         readonly assistantTitle: string
         readonly assistantBody: string
@@ -82,37 +87,37 @@ export interface SiteDictionary {
       readonly browser: {
         readonly label: string
         readonly shortLabel: string
-        readonly pillMeta: string
         readonly address: string
-        readonly badge: string
+        readonly adguardBadge: string
+        readonly youtubeBadge: string
+        readonly profileBadge: string
         readonly agentNote: string
-        readonly actionOne: string
-        readonly actionTwo: string
-        readonly actionThree: string
+        readonly cursorLabel: string
       }
       readonly spiderweb: {
         readonly label: string
         readonly shortLabel: string
-        readonly pillMeta: string
         readonly rootBranch: string
-        readonly worktreeA: string
-        readonly worktreeB: string
-        readonly worktreeC: string
-        readonly stateReady: string
-        readonly stateRunning: string
-        readonly stateReview: string
+        readonly nodeBackendTitle: string
+        readonly nodeBackendBranch: string
+        readonly nodeBackendStatus: string
+        readonly nodeUiTitle: string
+        readonly nodeUiBranch: string
+        readonly nodeUiStatus: string
+        readonly gateTitle: string
+        readonly gateSubtitle: string
+        readonly gateStatus: string
       }
-      readonly gamelounge: {
+      readonly desktop: {
         readonly label: string
         readonly shortLabel: string
-        readonly pillMeta: string
-        readonly heading: string
-        readonly subtitle: string
-        readonly cardOne: string
-        readonly cardTwo: string
-        readonly cardThree: string
-        readonly cardFour: string
-        readonly readyTag: string
+        readonly pillStatus: string
+        readonly pillHotkey: string
+        readonly reticleTarget: string
+        readonly cursorLabel: string
+        readonly summaryTitle: string
+        readonly summaryBody: string
+        readonly summaryBadge: string
       }
     }
   }
@@ -229,9 +234,9 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
     },
     stylePopover: {
       title: 'Живая эстетика IDEal',
-      surfaceLabel: 'Поверхность',
-      glass: 'Объём',
-      hole: 'Контур',
+      surfaceLabel: 'Режим интерфейса',
+      glass: 'Liquid Glass',
+      hole: 'Hole Mode',
       themeLabel: 'Тема',
       dark: 'Тёмная',
       light: 'Светлая',
@@ -248,7 +253,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       titleLead: 'Локальная IDE для работы',
       titleAccent: 'с агентами',
       subtitle:
-        'Быстрая IDE без лишнего веса: параллельные ветки Spider Web, встроенный IDEal Browser, управление рабочим столом и Game Lounge во время сборки.',
+        'Быстрая IDE без лишнего веса: параллельные ветки Spider Web, встроенный IDEal Browser, управление рабочим столом и движок Liquid Glass / Hole Mode.',
       downloadCta: 'Скачать для Windows',
       downloadMeta: 'Windows 10 / 11 · x64 · NSIS Installer',
       latestReleaseLabel: 'Релиз',
@@ -256,62 +261,66 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       copiedToast: 'Ссылка на установщик скопирована',
       mobileHint:
         'Установщик предназначен для Windows 10/11 x64 — скопируйте ссылку, чтобы открыть на компьютере.',
-      tryMatrixHint: 'Проверьте оба режима оформления прямо сейчас:',
-      switchGlass: 'Объём',
-      switchHole: 'Контур'
+      tryMatrixHint: 'Переключите живой движок прямо на сайте:',
+      switchGlass: 'Liquid Glass',
+      switchHole: 'Hole Mode'
     },
     preview: {
-      windowBadge: 'IDEal Workspace',
-      activeWorkspace: 'project/core-engine',
+      sessionTitle: 'IDEal · main',
+      sessionPath: 'd:/IDEal',
+      dockLoungeBadge: 'Game Lounge · Скоро',
+      typingPlaceholder: 'Опишите задачу или нажмите Tab для браузера...',
+      typingContextPct: '24%',
+      widgetMediaTitle: 'Auto Media',
+      widgetMediaTrack: 'Focus Session',
+      widgetSystemTitle: 'System',
       tabs: {
         chat: {
-          label: 'Чат агента',
+          label: 'Чат',
           shortLabel: 'Чат',
-          pillMeta: 'Combo Routing · Без задержек',
-          userPrompt: 'Синхронизируй движок тем с контурным режимом и проверь контраст на светлой базе.',
+          userPrompt: 'Синхронизируй шейдер Liquid Glass с Hole Mode и проверь контраст на светлой базе.',
           assistantTitle: 'Готово — обновлены 3 модуля и проверен контраст',
           assistantBody:
-            'Парные селекторы для тёмной (#000000) и светлой (#FFFFFF) базы выровнены. Прогон сборки и тестов зелёный.',
-          diffFile: 'src/styles/surfaces.css',
-          diffAdded: '+42 / -6 строк',
+            'Парные матрицы Liquid Glass и Hole Mode выровнены для чистой тёмной (#000000) и светлой (#FFFFFF) базы.',
+          diffFile: 'src/components/LiquidGlassCanvas.tsx',
+          diffAdded: '+42 / -6',
           statusChip: 'Сборка чиста',
-          modelChip: 'Агентный поток'
+          modelChip: 'IDEal · Neon'
         },
         browser: {
-          label: 'IDEal Browser',
-          shortLabel: 'Браузер',
-          pillMeta: 'Встроенный WebView без MCP',
+          label: 'IDEal Browser · Tab',
+          shortLabel: 'Browser',
           address: 'localhost:5173/preview',
-          badge: 'Личный профиль',
-          agentNote: 'Агент видит живой DOM, снимает точечный кадр и проверяет клики напрямую.',
-          actionOne: 'Живой DOM-снимок без плагинов',
-          actionTwo: 'Мини-окно поверх кода',
-          actionThree: 'Изолированный профиль сессий'
+          adguardBadge: 'AdGuard Shield',
+          youtubeBadge: 'YouTube Adblock',
+          profileBadge: 'Sandbox / Personal',
+          agentNote: 'Агент видит живой DOM, кликает по элементам и проверяет вёрстку без MCP.',
+          cursorLabel: 'GlassCursor'
         },
         spiderweb: {
           label: 'Spider Web',
           shortLabel: 'Spider',
-          pillMeta: 'Auto-Git-Worktree · Параллельно',
           rootBranch: 'main',
-          worktreeA: 'wt/ui-glass-tokens',
-          worktreeB: 'wt/browser-bridge',
-          worktreeC: 'wt/desktop-control',
-          stateReady: 'Готово к слиянию',
-          stateRunning: 'Агент в работе',
-          stateReview: 'Проверка диффа'
+          nodeBackendTitle: 'Backend · Neon',
+          nodeBackendBranch: 'wt/backend-neon',
+          nodeBackendStatus: 'Готово',
+          nodeUiTitle: 'UI · Carbon',
+          nodeUiBranch: 'wt/ui-carbon',
+          nodeUiStatus: 'В работе',
+          gateTitle: 'Узел стыка (Gate)',
+          gateSubtitle: 'Сборка чистого диффа',
+          gateStatus: 'Синхронизация'
         },
-        gamelounge: {
-          label: 'Game Lounge · Скоро',
-          shortLabel: 'Скоро',
-          pillMeta: 'Скоро в обновлении',
-          heading: 'Короткая пауза, пока агенты собирают ветки',
-          subtitle:
-            'Готовим игровой лаунж прямо внутри IDEal — уведомление вернёт вас в чат, как только задача завершится.',
-          cardOne: 'Neon Snake',
-          cardTwo: 'Prism 2048',
-          cardThree: 'Void Breaker',
-          cardFour: 'Orbit Pong',
-          readyTag: 'Скоро'
+        desktop: {
+          label: 'Desktop Control · V',
+          shortLabel: 'Desktop',
+          pillStatus: 'Desktop Command Pill',
+          pillHotkey: 'Ctrl+Space',
+          reticleTarget: 'Target Lock Reticle · build-release.ps1',
+          cursorLabel: 'GlassCursor',
+          summaryTitle: 'Итог задачи',
+          summaryBody: 'Сборка подписана, окно проверено, управление возвращено пользователю.',
+          summaryBadge: 'Готово'
         }
       }
     },
@@ -384,13 +393,13 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
         {
           id: 'lounge',
           kicker: '05 · Фокус и эстетика',
-          title: 'Живая кастомизация и Game Lounge (скоро)',
-          tagline: 'Два режима поверхностей, 6 интерактивных обоев и звук Borosilicate & Felt.',
+          title: 'Liquid Glass, Hole Mode и Game Lounge (скоро)',
+          tagline: 'Живой WebGL2-движок, 6 векторных обоев и звук Borosilicate & Felt.',
           clue: {
             title: 'Среда, в которой приятно находиться часами',
-            body: 'Тонкая настройка визуала, акцентов и тактильного звука под ваш ритм работы, а в ближайшем обновлении — встроенный Game Lounge.',
+            body: 'Настоящее преломление Liquid Glass, пространственный Hole Mode и тактильный звук под ваш ритм работы, а в ближайшем обновлении — встроенный Game Lounge.',
             bullets: [
-              'Два режима оформления интерфейса, 5 цветовых акцентов и мягкие/кислотные тона',
+              'Режимы Liquid Glass и Hole Mode, 5 цветовых акцентов и мягкие/кислотные тона',
               '6 живых векторных сцен обоев + синхронизация с рабочим столом в Pro',
               'Тактильный саунд-дизайн Borosilicate & Felt с тонкой настройкой громкости (Game Lounge — скоро)'
             ]
@@ -411,7 +420,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
         desktopConfirmBadge: 'Подтвердить клик',
         modelsHubLabel: 'Combo Routing',
         loungeSoundLabel: 'Borosilicate & Felt',
-        loungeShortcutLabel: 'Пауза'
+        loungeShortcutLabel: 'Скоро'
       }
     },
     pricing: {
@@ -498,10 +507,10 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             }
           },
           {
-            label: 'Контурный режим, Desktop Sync и свои фото/видео обои',
+            label: 'Hole Mode, Desktop Sync и свои фото/видео обои',
             clue: {
               title: 'Расширенная кастомизация и синхронизация стола',
-              body: 'Открывает контурный визуальный режим, синхронизацию с рабочим столом / Wallpaper Engine и загрузку собственных обоев.'
+              body: 'Открывает пространственный режим Hole Mode, синхронизацию с рабочим столом / Wallpaper Engine и загрузку собственных обоев.'
             }
           },
           {
@@ -586,7 +595,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       mainNav: 'Основная навигация',
       toggleLang: 'Переключить язык интерфейса',
       toggleTheme: 'Переключить тёмную и светлую тему',
-      toggleSurface: 'Переключить режим поверхностей интерфейса',
+      toggleSurface: 'Переключить режим Liquid Glass и Hole Mode',
       openStylePanel: 'Настройки визуального стиля сайта',
       closeStylePanel: 'Закрыть панель стиля',
       previewTabs: 'Режимы живого превью IDEal',
@@ -607,9 +616,9 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
     },
     stylePopover: {
       title: 'Live IDEal Aesthetics',
-      surfaceLabel: 'Surface',
-      glass: 'Depth',
-      hole: 'Contour',
+      surfaceLabel: 'Interface Mode',
+      glass: 'Liquid Glass',
+      hole: 'Hole Mode',
       themeLabel: 'Theme',
       dark: 'Dark',
       light: 'Light',
@@ -617,7 +626,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       toneLabel: 'Tone',
       acid: 'Acid',
       soft: 'Soft',
-      wallpaperLabel: 'Live Wallpaper',
+      wallpaperLabel: 'Live Wallpapers',
       astrolabe: '02 · Orbital Astrolabe',
       silk: '00 · Kinetic Silk'
     },
@@ -626,7 +635,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       titleLead: 'Local IDE built for',
       titleAccent: 'autonomous agents',
       subtitle:
-        'A fast local IDE built on Rust and Tauri: parallel Spider Web worktrees, built-in IDEal Browser, Desktop Control, and Game Lounge while tasks build.',
+        'A fast local IDE built on Rust and Tauri: parallel Spider Web worktrees, built-in IDEal Browser, Desktop Control, and live Liquid Glass / Hole Mode.',
       downloadCta: 'Download for Windows',
       downloadMeta: 'Windows 10 / 11 · x64 · NSIS Installer',
       latestReleaseLabel: 'Release',
@@ -634,64 +643,68 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       copiedToast: 'Installer link copied to clipboard',
       mobileHint:
         'The installer is built for Windows 10/11 x64 — copy the link to open it on your desktop.',
-      tryMatrixHint: 'Try both visual surface modes live:',
-      switchGlass: 'Depth',
-      switchHole: 'Contour'
+      tryMatrixHint: 'Switch the live engine right on the page:',
+      switchGlass: 'Liquid Glass',
+      switchHole: 'Hole Mode'
     },
     preview: {
-      windowBadge: 'IDEal Workspace',
-      activeWorkspace: 'project/core-engine',
+      sessionTitle: 'IDEal · main',
+      sessionPath: 'd:/IDEal',
+      dockLoungeBadge: 'Game Lounge · Soon',
+      typingPlaceholder: 'Describe a task or press Tab for browser...',
+      typingContextPct: '24%',
+      widgetMediaTitle: 'Auto Media',
+      widgetMediaTrack: 'Focus Session',
+      widgetSystemTitle: 'System',
       tabs: {
         chat: {
-          label: 'Agent Chat',
+          label: 'Chat',
           shortLabel: 'Chat',
-          pillMeta: 'Combo Routing · Local-first',
           userPrompt:
-            'Sync the theme engine with contour surfaces and verify contrast on the light canvas.',
+            'Sync the Liquid Glass shader with Hole Mode and verify contrast on the light canvas.',
           assistantTitle: 'Done — updated 3 modules and verified contrast',
           assistantBody:
-            'Paired selectors for pure dark (#000000) and light (#FFFFFF) bases are aligned. Build and unit checks are green.',
-          diffFile: 'src/styles/surfaces.css',
-          diffAdded: '+42 / -6 lines',
+            'Paired Liquid Glass and Hole Mode matrices are aligned for pure dark (#000000) and light (#FFFFFF) bases.',
+          diffFile: 'src/components/LiquidGlassCanvas.tsx',
+          diffAdded: '+42 / -6',
           statusChip: 'Build green',
-          modelChip: 'Agent Stream'
+          modelChip: 'IDEal · Neon'
         },
         browser: {
-          label: 'IDEal Browser',
+          label: 'IDEal Browser · Tab',
           shortLabel: 'Browser',
-          pillMeta: 'Built-in WebView without MCP',
           address: 'localhost:5173/preview',
-          badge: 'Private Profile',
+          adguardBadge: 'AdGuard Shield',
+          youtubeBadge: 'YouTube Adblock',
+          profileBadge: 'Sandbox / Personal',
           agentNote:
-            'The agent inspects the live DOM, captures targeted frames, and validates clicks natively.',
-          actionOne: 'Native DOM inspection with zero plugins',
-          actionTwo: 'Floating mini-window over code',
-          actionThree: 'Isolated session profile'
+            'The agent inspects the live DOM, clicks elements, and validates layouts with zero MCP.',
+          cursorLabel: 'GlassCursor'
         },
         spiderweb: {
           label: 'Spider Web',
           shortLabel: 'Spider',
-          pillMeta: 'Auto-Git-Worktree · Parallel',
           rootBranch: 'main',
-          worktreeA: 'wt/ui-glass-tokens',
-          worktreeB: 'wt/browser-bridge',
-          worktreeC: 'wt/desktop-control',
-          stateReady: 'Ready to merge',
-          stateRunning: 'Agent running',
-          stateReview: 'Diff review'
+          nodeBackendTitle: 'Backend · Neon',
+          nodeBackendBranch: 'wt/backend-neon',
+          nodeBackendStatus: 'Ready',
+          nodeUiTitle: 'UI · Carbon',
+          nodeUiBranch: 'wt/ui-carbon',
+          nodeUiStatus: 'Running',
+          gateTitle: 'Junction Node (Gate)',
+          gateSubtitle: 'Clean diff convergence',
+          gateStatus: 'Syncing'
         },
-        gamelounge: {
-          label: 'Game Lounge · Soon',
-          shortLabel: 'Soon',
-          pillMeta: 'Coming soon',
-          heading: 'Short break while agents compile branches',
-          subtitle:
-            'Upcoming lounge right inside IDEal — a subtle cue returns you to chat the moment your run completes.',
-          cardOne: 'Neon Snake',
-          cardTwo: 'Prism 2048',
-          cardThree: 'Void Breaker',
-          cardFour: 'Orbit Pong',
-          readyTag: 'Soon'
+        desktop: {
+          label: 'Desktop Control · V',
+          shortLabel: 'Desktop',
+          pillStatus: 'Desktop Command Pill',
+          pillHotkey: 'Ctrl+Space',
+          reticleTarget: 'Target Lock Reticle · build-release.ps1',
+          cursorLabel: 'GlassCursor',
+          summaryTitle: 'Task Summary',
+          summaryBody: 'Build signed, target window verified, and control handed back to you.',
+          summaryBadge: 'Done'
         }
       }
     },
@@ -764,13 +777,13 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
         {
           id: 'lounge',
           kicker: '05 · Flow & Craft',
-          title: 'Live customization & Game Lounge (soon)',
-          tagline: 'Dual surface modes, 6 interactive wallpapers, and Borosilicate & Felt audio.',
+          title: 'Liquid Glass, Hole Mode & Game Lounge (soon)',
+          tagline: 'Live WebGL2 engine, 6 vector wallpapers, and Borosilicate & Felt audio.',
           clue: {
             title: 'An environment crafted for deep focus',
-            body: 'Fine-tune surface modes, accents, and tactile sound to fit your flow, with the built-in Game Lounge arriving soon.',
+            body: 'Authentic Liquid Glass refraction, spatial Hole Mode, and tactile sound tuned to your flow, with the built-in Game Lounge arriving soon.',
             bullets: [
-              'Two interface surface modes, 5 color accents, and Soft / Acid tone presets',
+              'Liquid Glass and Hole Mode surfaces, 5 color accents, and Soft / Acid tone presets',
               '6 live vector wallpaper scenes + Desktop / Wallpaper Engine sync in Pro',
               'Tactile Borosilicate & Felt sound design with fine volume controls (Game Lounge coming soon)'
             ]
@@ -791,7 +804,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
         desktopConfirmBadge: 'Approve click',
         modelsHubLabel: 'Combo Routing',
         loungeSoundLabel: 'Borosilicate & Felt',
-        loungeShortcutLabel: 'Break'
+        loungeShortcutLabel: 'Soon'
       }
     },
     pricing: {
@@ -878,10 +891,10 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             }
           },
           {
-            label: 'Contour mode, Desktop Sync & custom photo/video wallpapers',
+            label: 'Hole Mode, Desktop Sync & custom photo/video wallpapers',
             clue: {
               title: 'Advanced customization & wallpaper sync',
-              body: 'Unlocks the recessed contour visual mode, Desktop / Wallpaper Engine sync, and custom image or video wallpapers.'
+              body: 'Unlocks spatial Hole Mode, Desktop / Wallpaper Engine sync, and custom image or video wallpapers.'
             }
           },
           {
@@ -966,7 +979,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       mainNav: 'Main navigation',
       toggleLang: 'Switch interface language',
       toggleTheme: 'Toggle dark and light theme',
-      toggleSurface: 'Toggle interface surface mode',
+      toggleSurface: 'Toggle Liquid Glass and Hole Mode',
       openStylePanel: 'Open live style controls',
       closeStylePanel: 'Close live style controls',
       previewTabs: 'Interactive IDEal preview tabs',

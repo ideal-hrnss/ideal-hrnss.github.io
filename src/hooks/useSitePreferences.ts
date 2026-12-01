@@ -5,6 +5,7 @@ import {
   isThemeMode,
   isThemeTone,
   isWallpaperId,
+  WALLPAPER_IDS,
   type SiteLang,
   type SurfaceMode,
   type ThemeAccent,
@@ -12,6 +13,11 @@ import {
   type ThemeTone,
   type WallpaperId
 } from '../types/theme'
+import {
+  syncInitialHoleMorph,
+  triggerHoleModeMorph,
+  type MorphOrigin
+} from '../utils/surfaceMorphBus'
 
 const STORAGE_KEYS = {
   theme: 'ideal-site:theme',
@@ -32,8 +38,8 @@ export interface SitePreferences {
   readonly surfaceSwitching: boolean
   readonly setTheme: (next: ThemeMode) => void
   readonly toggleTheme: () => void
-  readonly setSurface: (next: SurfaceMode) => void
-  readonly toggleSurface: () => void
+  readonly setSurface: (next: SurfaceMode, origin?: MorphOrigin) => void
+  readonly toggleSurface: (origin?: MorphOrigin) => void
   readonly setAccent: (next: ThemeAccent) => void
   readonly setTone: (next: ThemeTone) => void
   readonly toggleTone: () => void
@@ -103,6 +109,9 @@ function readInitialTone(): ThemeTone {
 }
 
 function readInitialWallpaper(): WallpaperId {
+  if (typeof document !== 'undefined' && isWallpaperId(document.documentElement.dataset.wallpaper)) {
+    return document.documentElement.dataset.wallpaper
+  }
   const stored = safeReadStorage(STORAGE_KEYS.wallpaper)
   return isWallpaperId(stored) ? stored : 'orbital-astrolabe'
 }
@@ -119,6 +128,38 @@ function readInitialLang(): SiteLang {
   return 'ru'
 }
 
+const SPATIAL_DELAY_SELECTOR =
+  '.site-header, .hero-eyebrow, .hero-matrix-bar, .preview-window, .preview-side-widget, .chat-msg, .preview-typing-bar, .bento-card, .pricing-card, .donate-banner, .site-footer, .surface-popover'
+
+function applySpatialDelays(originX: number, originY: number, maxRadius: number): HTMLElement[] {
+  if (typeof document === 'undefined' || typeof window === 'undefined') return []
+  const vw = window.innerWidth
+  const vh = window.innerHeight
+  const nodes = document.querySelectorAll(SPATIAL_DELAY_SELECTOR)
+  const measured: { el: HTMLElement; delayMs: number }[] = []
+
+  // Phase 1: batch READ_LAYOUT
+  for (const node of nodes) {
+    if (!(node instanceof HTMLElement)) continue
+    const r = node.getBoundingClientRect()
+    if (r.width <= 0 || r.height <= 0) continue
+    if (r.bottom < -40 || r.top > vh + 40 || r.right < -40 || r.left > vw + 40) continue
+    const cx = r.left + r.width * 0.5
+    const cy = r.top + r.height * 0.5
+    const dist = Math.hypot(cx - originX, cy - originY)
+    const ratio = Math.max(0, Math.min(1, dist / Math.max(1, maxRadius)))
+    measured.push({ el: node, delayMs: Math.round(ratio * 165) })
+  }
+
+  // Phase 2: batch WRITE_DOM
+  const touched: HTMLElement[] = []
+  for (const item of measured) {
+    item.el.style.setProperty('--hole-delay', `${String(item.delayMs)}ms`)
+    touched.push(item.el)
+  }
+  return touched
+}
+
 export function useSitePreferences(): SitePreferences {
   const [theme, setThemeState] = useState<ThemeMode>(readInitialTheme)
   const [surface, setSurfaceState] = useState<SurfaceMode>(readInitialSurface)
@@ -128,27 +169,57 @@ export function useSitePreferences(): SitePreferences {
   const [lang, setLangState] = useState<SiteLang>(readInitialLang)
   const [surfaceSwitching, setSurfaceSwitching] = useState(false)
   const switchTimerRef = useRef<number | null>(null)
+  const touchedDelayElsRef = useRef<HTMLElement[]>([])
 
-  const triggerSurfaceFx = useCallback(() => {
-    setSurfaceSwitching(true)
-    if (switchTimerRef.current !== null && typeof window !== 'undefined') {
-      window.clearTimeout(switchTimerRef.current)
+  const clearTransitionArtifacts = useCallback(() => {
+    if (typeof document !== 'undefined') {
+      delete document.documentElement.dataset.holeTransition
     }
-    if (typeof window !== 'undefined') {
-      switchTimerRef.current = window.setTimeout(() => {
-        setSurfaceSwitching(false)
-        switchTimerRef.current = null
-      }, 380)
+    for (const el of touchedDelayElsRef.current) {
+      el.style.removeProperty('--hole-delay')
     }
+    touchedDelayElsRef.current = []
   }, [])
+
+  const triggerSurfaceFx = useCallback(
+    (nextSurface: SurfaceMode, origin?: MorphOrigin) => {
+      const targetHole = nextSurface === 'hole'
+      const info = triggerHoleModeMorph(targetHole, origin)
+      if (typeof document !== 'undefined') {
+        clearTransitionArtifacts()
+        touchedDelayElsRef.current = applySpatialDelays(info.originX, info.originY, info.maxRadius)
+        const root = document.documentElement
+        root.style.setProperty('--hole-origin-x', `${String(Math.round(info.originX))}px`)
+        root.style.setProperty('--hole-origin-y', `${String(Math.round(info.originY))}px`)
+        root.dataset.holeTransition = targetHole ? 'enter' : 'exit'
+      }
+      setSurfaceSwitching(true)
+      if (switchTimerRef.current !== null && typeof window !== 'undefined') {
+        window.clearTimeout(switchTimerRef.current)
+      }
+      if (typeof window !== 'undefined') {
+        switchTimerRef.current = window.setTimeout(() => {
+          setSurfaceSwitching(false)
+          clearTransitionArtifacts()
+          switchTimerRef.current = null
+        }, info.durationMs + 24)
+      }
+    },
+    [clearTransitionArtifacts]
+  )
+
+  useEffect(() => {
+    syncInitialHoleMorph(surface === 'hole')
+  }, [surface])
 
   useEffect(() => {
     return () => {
       if (switchTimerRef.current !== null && typeof window !== 'undefined') {
         window.clearTimeout(switchTimerRef.current)
       }
+      clearTransitionArtifacts()
     }
-  }, [])
+  }, [clearTransitionArtifacts])
 
   useEffect(() => {
     const root = document.documentElement
@@ -185,6 +256,13 @@ export function useSitePreferences(): SitePreferences {
 
   useEffect(() => {
     const root = document.documentElement
+    if (root.dataset.wallpaper !== wallpaper) {
+      root.dataset.wallpaper = wallpaper
+    }
+  }, [wallpaper])
+
+  useEffect(() => {
+    const root = document.documentElement
     if (root.lang !== lang) {
       root.lang = lang
     }
@@ -206,7 +284,12 @@ export function useSitePreferences(): SitePreferences {
       const attrHole = root.dataset.holeMode
       if (attrHole === '1' || attrHole === '0') {
         const nextSurface: SurfaceMode = attrHole === '1' ? 'hole' : 'glass'
-        setSurfaceState((prev) => (prev === nextSurface ? prev : nextSurface))
+        setSurfaceState((prev) => {
+          if (prev !== nextSurface) {
+            syncInitialHoleMorph(nextSurface === 'hole')
+          }
+          return prev === nextSurface ? prev : nextSurface
+        })
       }
       const attrAccent = root.dataset.accent
       if (isThemeAccent(attrAccent)) {
@@ -216,10 +299,14 @@ export function useSitePreferences(): SitePreferences {
       if (isThemeTone(attrTone)) {
         setToneState((prev) => (prev === attrTone ? prev : attrTone))
       }
+      const attrWallpaper = root.dataset.wallpaper
+      if (isWallpaperId(attrWallpaper)) {
+        setWallpaperState((prev) => (prev === attrWallpaper ? prev : attrWallpaper))
+      }
     })
     observer.observe(root, {
       attributes: true,
-      attributeFilter: ['data-theme', 'data-hole-mode', 'data-accent', 'data-tone']
+      attributeFilter: ['data-theme', 'data-hole-mode', 'data-accent', 'data-tone', 'data-wallpaper']
     })
     return () => observer.disconnect()
   }, [])
@@ -238,9 +325,11 @@ export function useSitePreferences(): SitePreferences {
   }, [])
 
   const setSurface = useCallback(
-    (next: SurfaceMode) => {
+    (next: SurfaceMode, origin?: MorphOrigin) => {
       setSurfaceState((prev) => {
-        if (prev !== next) triggerSurfaceFx()
+        if (prev !== next) {
+          triggerSurfaceFx(next, origin)
+        }
         return next
       })
       safeWriteStorage(STORAGE_KEYS.hole, next === 'hole' ? '1' : '0')
@@ -248,14 +337,17 @@ export function useSitePreferences(): SitePreferences {
     [triggerSurfaceFx]
   )
 
-  const toggleSurface = useCallback(() => {
-    triggerSurfaceFx()
-    setSurfaceState((prev) => {
-      const next: SurfaceMode = prev === 'glass' ? 'hole' : 'glass'
-      safeWriteStorage(STORAGE_KEYS.hole, next === 'hole' ? '1' : '0')
-      return next
-    })
-  }, [triggerSurfaceFx])
+  const toggleSurface = useCallback(
+    (origin?: MorphOrigin) => {
+      setSurfaceState((prev) => {
+        const next: SurfaceMode = prev === 'glass' ? 'hole' : 'glass'
+        triggerSurfaceFx(next, origin)
+        safeWriteStorage(STORAGE_KEYS.hole, next === 'hole' ? '1' : '0')
+        return next
+      })
+    },
+    [triggerSurfaceFx]
+  )
 
   const setAccent = useCallback((next: ThemeAccent) => {
     setAccentState(next)
@@ -282,8 +374,8 @@ export function useSitePreferences(): SitePreferences {
 
   const toggleWallpaper = useCallback(() => {
     setWallpaperState((prev) => {
-      const next: WallpaperId =
-        prev === 'orbital-astrolabe' ? 'kinetic-silk' : 'orbital-astrolabe'
+      const idx = WALLPAPER_IDS.indexOf(prev)
+      const next: WallpaperId = WALLPAPER_IDS[(idx + 1) % WALLPAPER_IDS.length] ?? 'orbital-astrolabe'
       safeWriteStorage(STORAGE_KEYS.wallpaper, next)
       return next
     })

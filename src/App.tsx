@@ -3,7 +3,9 @@ import { FeaturesShowcase } from './components/FeaturesShowcase'
 import { HeroSection } from './components/HeroSection'
 import { PricingSection } from './components/PricingSection'
 import { SiteFooter } from './components/SiteFooter'
+import { SiteGlassAndHoleCanvas } from './components/SiteGlassAndHoleCanvas'
 import { SiteHeader } from './components/SiteHeader'
+import { SiteHoleTransitionFx } from './components/SiteHoleTransitionFx'
 import { SiteWallpaperCanvas } from './components/SiteWallpaperCanvas'
 import { useLatestRelease } from './hooks/useLatestRelease'
 import { useSitePreferences } from './hooks/useSitePreferences'
@@ -119,6 +121,21 @@ export function App(): React.JSX.Element {
           holeMode={prefs.surface === 'hole'}
         />
       </div>
+
+      <SiteGlassAndHoleCanvas
+        themeMode={prefs.theme}
+        themeAccent={prefs.accent}
+        themeTone={prefs.tone}
+        wallpaperId={prefs.wallpaper}
+        holeMode={prefs.surface === 'hole'}
+      />
+
+      <SiteHoleTransitionFx
+        themeMode={prefs.theme}
+        themeAccent={prefs.accent}
+        themeTone={prefs.tone}
+        wallpaperId={prefs.wallpaper}
+      />
 
       <SiteHeader prefs={prefs} dict={dict} downloadUrl={release.downloadUrl} />
 
