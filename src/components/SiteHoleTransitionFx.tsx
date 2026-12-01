@@ -92,7 +92,7 @@ function sampleRoundedRectPerimeter(
 
     const n1 = hash01(box.seed * 19.3 + i * 7.13) - 0.5
     const n2 = Math.sin(i * 2.35 + box.seed * 5.7) * 0.5
-    const jagAmp = (n1 * 10.5 + n2 * 6.5) * (i % 2 === 0 ? 1.15 : -0.85)
+    const jagAmp = (n1 * 4.2 + n2 * 2.4) * (i % 2 === 0 ? 1.05 : -0.85)
     const len = Math.max(1, Math.hypot(sx, sy))
     outJaggedX[i] = px + (sx / len) * jagAmp
     outJaggedY[i] = py + (sy / len) * jagAmp

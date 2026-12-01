@@ -24,12 +24,15 @@ interface TrackedSurface {
   readonly kind: SiteSurfaceKind
   readonly seed: number
   readonly holeOnly: boolean
+  readonly featured: boolean
   x: number
   y: number
   w: number
   h: number
   radius: number
   alpha: number
+  hidden: boolean
+  styleDirty: boolean
   visible: boolean
 }
 
@@ -40,9 +43,11 @@ interface BlurTarget {
   readonly height: number
 }
 
-const HOLE_PAD_PX = 46
-const GLASS_PAD_PX = 20
+const HOLE_CARD_SPAN_PX = 12
+const HOLE_COMPACT_SPAN_PX = 7.5
+const GLASS_PAD_PX = 14
 const HOLE_NOISE_SIZE = 256
+const MAX_CAPTURE_WIDTH = 960
 
 const VERT_SRC = `#version 300 es
 precision highp float;
@@ -122,6 +127,8 @@ uniform float uSurfaceAlpha;
 uniform float uIsLight;
 uniform float uIsHoleCapable;
 uniform float uGlassCapable;
+uniform float uIsFeatured;
+uniform float uOuterSpan;
 uniform float uHoleSeed;
 uniform float uTime;
 uniform vec3 uAccentRgb;
@@ -225,142 +232,129 @@ vec3 adjustSaturation(vec3 c, float sat) {
 vec4 evalHoleSurface(vec2 fragCss, vec2 p, vec2 halfSize, float r, float d, float holeScale) {
   vec2 seedUv = vec2(uHoleSeed * 0.1731, uHoleSeed * 0.1173);
   vec2 rimDrift = vec2(
-    sin(uTime * 0.68 + uHoleSeed * 0.61),
-    cos(uTime * 0.56 - uHoleSeed * 0.43)
-  ) * 0.0095;
-  vec4 nCoarse = texture(uHoleNoise, p * 0.00205 + seedUv + rimDrift * 0.4);
-  vec4 nDetail = texture(uHoleNoise, p * 0.0068 + seedUv * 1.9 + vec2(0.37, -0.29) + rimDrift);
+    sin(uTime * 0.62 + uHoleSeed * 0.61),
+    cos(uTime * 0.51 - uHoleSeed * 0.43)
+  ) * 0.0075;
+  vec4 nCoarse = texture(uHoleNoise, p * 0.0022 + seedUv + rimDrift * 0.4);
+  vec4 nDetail = texture(uHoleNoise, p * 0.0072 + seedUv * 1.9 + vec2(0.37, -0.29) + rimDrift);
 
   float nLow = nCoarse.r - 0.5;
   float nMid = nCoarse.g - 0.5;
   float nFine = nDetail.g - 0.5;
-  float edgeBreath = sin(uTime * 1.05 + uHoleSeed * 0.9 + nLow * 6.2831853) * 0.65;
-  float edgeWarp = (nLow * 10.5 + nMid * 4.2 + nFine * 1.6 + edgeBreath) * holeScale;
+  float edgeBreath = sin(uTime * 0.95 + uHoleSeed * 0.9 + nLow * 6.2831853) * 0.24;
+  // Деликатная живая микро-фактура разлома (<= 2.2px): плашки остаются геометрически ровными и не налезают на соседей
+  float edgeWarp = (nLow * 1.95 + nMid * 0.78 + nFine * 0.28 + edgeBreath) * holeScale;
   float dHole = d + edgeWarp;
 
-  if (dHole > 44.0) return vec4(0.0);
+  float span = max(uOuterSpan, 4.0);
+  if (dHole > span) return vec4(0.0);
 
   float h0 = nDetail.r;
-  vec2 bumpGrad = (nDetail.ba - vec2(0.5)) * 3.8 * holeScale;
+  vec2 bumpGrad = (nDetail.ba - vec2(0.5)) * 1.65 * holeScale;
   vec2 baseGrad = sdRoundedBoxGrad(p, halfSize, r);
-  vec2 holeNormal = normalize(baseGrad + bumpGrad * 0.52);
+  vec2 holeNormal = normalize(baseGrad + bumpGrad * 0.35);
   vec2 tang = vec2(-holeNormal.y, holeNormal.x);
 
   float perimAng = atan(p.y, p.x);
-  float sway = sin(uTime * 0.92 + uHoleSeed * 0.37) * 1.9 + cos(uTime * 0.48 - uHoleSeed * 0.23) * 0.95;
-  float fallWave = sin(perimAng * 2.0 + sway + nLow * 4.8);
+  float sway = sin(uTime * 0.85 + uHoleSeed * 0.37) * 1.4 + cos(uTime * 0.45 - uHoleSeed * 0.23) * 0.7;
+  float fallWave = sin(perimAng * 2.0 + sway + nLow * 3.8);
   float grain = hash21(fragCss * 0.75 + seedUv * 97.0);
   float alphaBase = clamp(uSurfaceAlpha * holeScale, 0.0, 1.0);
 
-  float edgeBand = exp(-abs(dHole - 2.0) / 5.5);
+  float edgeBand = exp(-abs(dHole - 0.8) / 3.2);
   float rimSparkle = 0.0;
-  if (edgeBand > 0.08) {
-    vec2 spCoord = (p + holeNormal * (uTime * 3.2) + vec2(uHoleSeed * 13.7, -uHoleSeed * 9.3)) / 9.0;
+  if (edgeBand > 0.1) {
+    vec2 spCoord = (p + holeNormal * (uTime * 2.8) + vec2(uHoleSeed * 13.7, -uHoleSeed * 9.3)) / 9.0;
     vec2 spCell = floor(spCoord);
     vec2 spUv = fract(spCoord) - vec2(0.5);
     float cellRnd = hash21(spCell + vec2(uHoleSeed * 0.71, uHoleSeed * 0.31));
-    if (cellRnd > 0.87) {
+    if (cellRnd > 0.88) {
       float phase = cellRnd * 47.0 + uHoleSeed * 2.3;
       float freq = 1.25 + fract(cellRnd * 19.3) * 1.45;
       float twinkle = pow(0.5 + 0.5 * sin(uTime * freq + phase), 16.0);
       vec2 jitter = (vec2(hash21(spCell * 1.9 + 3.1), hash21(spCell * 2.7 + 7.4)) - 0.5) * 0.42;
-      float pinpoint = smoothstep(0.28, 0.04, length(spUv - jitter));
+      float pinpoint = smoothstep(0.26, 0.04, length(spUv - jitter));
       rimSparkle = pinpoint * twinkle * edgeBand;
     }
   }
 
   float lightMode = step(0.5, uIsLight);
-  vec3 darkAbyss = vec3(0.0) + vec3(max(0.0, (grain - 0.5) * 0.008));
-  vec3 lightFloor = vec3(0.955) + vec3((grain - 0.5) * 0.010);
+  vec3 darkAbyss = vec3(0.0) + vec3(max(0.0, (grain - 0.5) * 0.006));
+  vec3 lightFloor = vec3(0.978) + vec3((grain - 0.5) * 0.006);
   float wallShade = dot(-holeNormal, vec2(-0.70710678, -0.70710678));
   float wallShade01 = clamp(wallShade * 0.5 + 0.5, 0.0, 1.0);
   vec3 sparkCol = mix(
-    vec3(0.92),
-    mix(vec3(0.24), uAccentRgb, 0.35),
+    mix(vec3(0.92), uAccentRgb, uIsFeatured * 0.55),
+    mix(vec3(0.22), uAccentRgb, 0.45 + uIsFeatured * 0.35),
     lightMode
   );
 
+  // Компактный внешний склон затягивания обоев без грязного серого ореола вокруг карточки
   if (dHole > 0.0) {
-    float fallT = exp(-dHole / 15.0);
-    float outerFeather = smoothstep(43.0, 2.0, dHole);
-    float pullCurve = pow(fallT, 1.12);
-    float dispMag = pullCurve * (20.5 + (h0 - 0.45) * 10.5) * holeScale;
-    float swirlMag = pullCurve * fallWave * 3.6 * holeScale;
+    float normSpan = clamp(1.0 - dHole / span, 0.0, 1.0);
+    float pullCurve = normSpan * normSpan * (3.0 - 2.0 * normSpan);
+    float dispMag = pullCurve * (13.5 + (h0 - 0.45) * 4.5) * holeScale;
+    float swirlMag = pullCurve * fallWave * 2.0 * holeScale;
     vec2 samplePos = fragCss - holeNormal * dispMag + tang * swirlMag;
-    float outerBlur = pullCurve * 5.0 * holeScale;
+    float outerBlur = pullCurve * 3.5 * holeScale;
 
-    float chromaShift = pullCurve * 2.6 * holeScale;
+    float chromaShift = pullCurve * 1.8 * holeScale;
     vec3 colC = sampleDualKawase(samplePos, outerBlur);
     vec3 colR = sampleDualKawase(samplePos - holeNormal * chromaShift, outerBlur);
     vec3 colB = sampleDualKawase(samplePos + holeNormal * chromaShift, outerBlur);
     vec3 warpedWp = vec3(colR.r, colC.g, colB.b);
 
-    float slopeShadowDark = mix(1.0, 0.24, pow(fallT, 1.28));
-    float relief = clamp(0.92 + (h0 - 0.5) * 0.26, 0.72, 1.12);
-    vec3 slopeDark = mix(darkAbyss, warpedWp * relief, slopeShadowDark);
-
-    vec3 lightLipTint = mix(vec3(0.84), vec3(0.985), wallShade01);
-    vec3 lightRimCatch = vec3(1.0) * max(wallShade, 0.0) * exp(-abs(dHole - 3.5) / 4.5) * 0.18;
-    float slopeBlendLight = pow(fallT, 1.18);
-    vec3 slopeLight = mix(
-      warpedWp * clamp(0.97 + (h0 - 0.5) * 0.08, 0.90, 1.03),
-      lightLipTint,
-      slopeBlendLight * 0.72
-    ) + lightRimCatch;
+    float slopeShadowDark = mix(1.0, 0.32, pow(pullCurve, 1.25));
+    vec3 slopeDark = mix(darkAbyss, warpedWp, slopeShadowDark);
+    vec3 slopeLight = mix(warpedWp, vec3(0.945), pullCurve * 0.32);
 
     vec3 slopeCol = mix(slopeDark, slopeLight, lightMode);
-    slopeCol += sparkCol * rimSparkle * mix(0.34, 0.22, lightMode);
+    slopeCol += sparkCol * rimSparkle * mix(0.32, 0.18, lightMode);
 
-    float outA = clamp(max(pow(fallT, 0.92), rimSparkle * 0.45) * outerFeather * alphaBase, 0.0, 1.0);
+    float outA = clamp(pullCurve * 0.82 * alphaBase, 0.0, 1.0);
     if (outA < 0.004) return vec4(0.0);
     return vec4(slopeCol * outA, outA);
   }
 
   float depth = max(-dHole, 0.0);
-  if (depth >= 28.0) {
-    vec3 lightWallToneFast = mix(vec3(0.82), vec3(0.985), wallShade01);
-    float wallFalloffFast = exp(-depth / 11.5);
-    vec3 cavityLightFast = mix(
-      lightFloor,
-      mix(lightFloor, lightWallToneFast, 0.78 * wallFalloffFast),
-      0.12
-    );
-    vec3 cavityColFast = mix(darkAbyss, cavityLightFast, lightMode);
-    float cavityAFast = clamp(mix(0.992, 0.975, lightMode) * alphaBase, 0.0, 1.0);
+  // Аккуратная кромка разлома у периметра колодца (чёткая геометрия во всех 4 матрицах)
+  float innerLip = exp(-depth / 2.2);
+  vec3 lipTintDark = mix(vec3(0.14), uAccentRgb, 0.25 + uIsFeatured * 0.45) * innerLip * (0.38 + max(wallShade, 0.0) * 0.35);
+  vec3 lipTintLight = mix(vec3(0.78), uAccentRgb, 0.18 + uIsFeatured * 0.42);
+
+  if (depth >= 24.0) {
+    vec3 cavityColFast = mix(darkAbyss, lightFloor, lightMode);
+    float cavityAFast = clamp(mix(0.992, 0.985, lightMode) * alphaBase, 0.0, 1.0);
     return vec4(cavityColFast * cavityAFast, cavityAFast);
   }
 
-  float wallFalloff = exp(-depth / 11.5);
-  float wallPull = (20.5 + depth * 1.72 + pow(depth, 1.28) * 0.38 + (h0 - 0.45) * 8.5) * holeScale;
-  float wallSwirl = wallFalloff * fallWave * 3.6 * holeScale;
+  float wallFalloff = exp(-depth / 9.5);
+  float wallPull = (14.0 + depth * 1.45 + (h0 - 0.45) * 4.5) * holeScale;
+  float wallSwirl = wallFalloff * fallWave * 2.2 * holeScale;
   vec2 wallSamplePos = fragCss - holeNormal * wallPull + tang * wallSwirl;
-  float wallBlur = (5.0 + depth * 0.44) * holeScale;
+  float wallBlur = (4.0 + depth * 0.42) * holeScale;
 
-  float wallChroma = wallFalloff * 2.6 * holeScale;
+  float wallChroma = wallFalloff * 2.0 * holeScale;
   vec3 wC = sampleDualKawase(wallSamplePos, wallBlur);
   vec3 wR = sampleDualKawase(wallSamplePos - holeNormal * wallChroma, wallBlur);
   vec3 wB = sampleDualKawase(wallSamplePos + holeNormal * wallChroma, wallBlur);
   vec3 wallWp = vec3(wR.r, wC.g, wB.b);
 
-  float deepMask = smoothstep(0.0, 26.0, depth);
-  float wallTex = clamp(0.86 + (h0 - 0.5) * 0.28, 0.65, 1.08);
-
-  vec3 fallingDark = wallWp * wallTex * 0.26 * wallFalloff + sparkCol * rimSparkle * 0.28 * wallFalloff;
+  float deepMask = smoothstep(0.0, 22.0, depth);
+  vec3 fallingDark = wallWp * 0.24 * wallFalloff + lipTintDark + sparkCol * rimSparkle * 0.24 * wallFalloff;
   vec3 cavityDark = mix(darkAbyss + fallingDark, darkAbyss, deepMask);
 
-  vec3 lightWallTone = mix(vec3(0.82), vec3(0.985), wallShade01);
-  vec3 lightWallCol = mix(
-    lightWallTone,
-    wallWp * clamp(0.92 + (h0 - 0.5) * 0.12, 0.82, 1.02),
-    0.30 * wallFalloff
-  );
-  vec3 cavityLight = mix(lightFloor, lightWallCol, 0.78 * wallFalloff);
-  cavityLight = mix(cavityLight, lightFloor, deepMask * 0.88);
-  cavityLight += sparkCol * rimSparkle * 0.18 * wallFalloff;
+  // Направленная вогнутая светотень -45° в светлой чаше без серых пятен
+  vec3 lightWallShade = mix(vec3(0.895), vec3(0.992), wallShade01);
+  lightWallShade = mix(lightWallShade, lipTintLight, innerLip * (0.42 + uIsFeatured * 0.25));
+  vec3 lightWallCol = mix(lightWallShade, wallWp * 0.96, 0.22 * wallFalloff);
+  vec3 cavityLight = mix(lightFloor, lightWallCol, 0.76 * wallFalloff);
+  cavityLight = mix(cavityLight, lightFloor, deepMask * 0.9);
+  cavityLight += sparkCol * rimSparkle * 0.14 * wallFalloff;
 
   vec3 cavityCol = mix(cavityDark, cavityLight, lightMode);
   float cavityA = clamp(
-    mix(mix(0.95, 0.93, lightMode), mix(0.992, 0.975, lightMode), deepMask) * alphaBase,
+    mix(mix(0.965, 0.955, lightMode), mix(0.992, 0.985, lightMode), deepMask) * alphaBase,
     0.0,
     1.0
   );
@@ -377,18 +371,18 @@ vec4 evalGlassSurface(
   float crest
 ) {
   if (d > 1.0) {
-    float shadowOffsetD = sdRoundedBox(p - vec2(0.0, 6.0), halfSize, r);
-    float sh = exp(-max(shadowOffsetD, 0.0) * 0.15) * uShadowStrength;
+    float shadowOffsetD = sdRoundedBox(p - vec2(0.0, 4.5), halfSize, r);
+    float sh = exp(-max(shadowOffsetD, 0.0) * 0.24) * uShadowStrength;
 
     float outerGlowAlpha = 0.0;
     vec3 outerGlowRgb = vec3(0.0);
-    float outerEdgeMask = exp(-d * 0.22);
+    float outerEdgeMask = exp(-d * 0.28);
     if (uCursor.z > 0.01 && outerEdgeMask > 0.02) {
       float cd = length(fragCss - uCursor.xy);
       float cMask = exp(-cd / 120.0) * uCursor.z * outerEdgeMask;
       vec3 cursorOuterCol = mix(vec3(1.0), uAccentRgb, 0.55);
-      outerGlowRgb += cursorOuterCol * cMask * 0.34;
-      outerGlowAlpha = max(outerGlowAlpha, cMask * 0.24);
+      outerGlowRgb += cursorOuterCol * cMask * 0.32;
+      outerGlowAlpha = max(outerGlowAlpha, cMask * 0.22);
     }
 
     float combA = max(sh, outerGlowAlpha) * clamp(uSurfaceAlpha * glassScale, 0.0, 1.0);
@@ -397,7 +391,7 @@ vec4 evalGlassSurface(
     return vec4(finOutRgb * combA, combA);
   }
 
-  float mask = smoothstep(1.0, -0.75, d);
+  float mask = smoothstep(0.85, -0.75, d);
   float edgeDist = max(-d, 0.0);
   float bezel = max(uBezel, 4.0);
   float t = clamp(edgeDist / bezel, 0.0, 1.0);
@@ -407,8 +401,8 @@ vec4 evalGlassSurface(
   vec2 grad = sdRoundedBoxGrad(p, halfSize, r);
 
   float dispBoost = uDispersion * (1.0 + crest * 1.35);
-  vec2 refractShift = -grad * edgeCurve * bezel * 1.65 * uRefract;
-  vec2 centerDome = -(p / max(halfSize, vec2(1.0))) * 3.6 * uRefract;
+  vec2 refractShift = -grad * edgeCurve * bezel * 1.55 * uRefract;
+  vec2 centerDome = -(p / max(halfSize, vec2(1.0))) * 3.2 * uRefract;
   vec2 dispShift = -grad * edgeCurve * bezel * dispBoost * uRefract;
 
   float blurPx = (uFrostPx <= 0.001 && edgeCurve <= 0.03) ? 0.0 : (uFrostPx + edgeCurve * 2.2);
@@ -431,17 +425,17 @@ vec4 evalGlassSurface(
     glassCol = colG;
   }
 
-  float satBoost = mix(1.16, 1.48, edgeCurve);
+  float satBoost = mix(1.16, 1.46, edgeCurve);
   glassCol = adjustSaturation(glassCol, satBoost);
-  glassCol *= mix(1.0, 1.08, edgeCurve);
+  glassCol *= mix(1.0, 1.07, edgeCurve);
 
   vec3 deepSample = (uHasMipBlur > 0.5)
     ? texture(uBlurQuarter, cssToWallpaperUv(fragCss)).rgb
     : colG;
   float bgLuma = dot(deepSample, vec3(0.2126, 0.7152, 0.0722));
   float adaptiveTint = (uIsLight > 0.5)
-    ? clamp(uTintAlpha + (1.0 - bgLuma) * 0.14, 0.12, 0.88)
-    : clamp(uTintAlpha + bgLuma * 0.18, 0.14, 0.88);
+    ? clamp(uTintAlpha + (1.0 - bgLuma) * 0.14, 0.14, 0.90)
+    : clamp(uTintAlpha + bgLuma * 0.18, 0.16, 0.90);
 
   vec3 baseTintRgb = (uIsLight > 0.5) ? vec3(1.0) : vec3(0.0);
   glassCol = mix(glassCol, baseTintRgb, adaptiveTint);
@@ -451,15 +445,14 @@ vec4 evalGlassSurface(
 
   vec2 normP = p / max(halfSize, vec2(1.0));
   float sheenDiag = smoothstep(0.58, -0.86, dot(normP, FILL_LIGHT_45));
-  glassCol += vec3(1.0) * sheenDiag * (uIsLight > 0.5 ? 0.12 : 0.055) * uSheenBoost;
+  glassCol += vec3(1.0) * sheenDiag * (uIsLight > 0.5 ? 0.11 : 0.05) * uSheenBoost;
 
   float keyDot = max(dot(grad, KEY_LIGHT_45), 0.0);
   float fillDot = max(dot(grad, FILL_LIGHT_45), 0.0);
 
-  float bevelGlint = (pow(keyDot, 2.2) * 0.24 + pow(fillDot, 2.8) * 0.12) * (edgeCurve * 0.7 + innerBand * 0.5) * uRimBoost;
+  float bevelGlint = (pow(keyDot, 2.2) * 0.22 + pow(fillDot, 2.8) * 0.11) * (edgeCurve * 0.7 + innerBand * 0.5) * uRimBoost;
   glassCol += vec3(1.0) * bevelGlint;
 
-  // Гребень волны при переходе Liquid Glass <-> Hole Mode
   if (crest > 0.01) {
     vec3 crestCol = (uIsLight > 0.5)
       ? mix(vec3(0.18), uAccentRgb, 0.55)
@@ -467,26 +460,33 @@ vec4 evalGlassSurface(
     glassCol = mix(glassCol, crestCol, crest * (0.12 + edgeCurve * 0.24));
   }
 
-  float dynamicRimBoost = 0.0;
-  vec3 dynamicRimTint = vec3(0.0);
+  float dynamicRimBoost = uIsFeatured * 0.35;
+  vec3 dynamicRimTint = uAccentRgb * (uIsFeatured * (edgeCurve * 0.16 + 0.02));
   if (uCursor.z > 0.005) {
     float cDist = length(fragCss - uCursor.xy);
     float cProximity = exp(-cDist / 145.0) * uCursor.z;
     vec3 cursorRimCol = mix(vec3(1.0), uAccentRgb, 0.55);
-    dynamicRimBoost += cProximity * 0.65;
-    dynamicRimTint += cursorRimCol * cProximity * (edgeCurve * 0.26 + 0.055);
+    dynamicRimBoost += cProximity * 0.62;
+    dynamicRimTint += cursorRimCol * cProximity * (edgeCurve * 0.24 + 0.05);
   }
   glassCol += dynamicRimTint;
 
-  float hairline = 1.0 - smoothstep(0.0, 1.45, edgeDist);
-  float innerRim = (1.0 - smoothstep(0.9, 3.2, edgeDist)) * 0.22;
-  float rimDirectional = 0.34 + 0.66 * pow(keyDot, 1.2) + 0.42 * pow(fillDot, 1.5);
-  float rimIntensity = clamp((hairline * 0.86 + innerRim) * rimDirectional * (uRimBoost + dynamicRimBoost), 0.0, 1.0);
+  float hairline = 1.0 - smoothstep(0.0, 1.35, edgeDist);
+  float innerRim = (1.0 - smoothstep(0.85, 2.9, edgeDist)) * 0.20;
+  float rimDirectional = 0.36 + 0.64 * pow(keyDot, 1.2) + 0.40 * pow(fillDot, 1.5);
+  float rimIntensity = clamp((hairline * 0.88 + innerRim) * rimDirectional * (uRimBoost + dynamicRimBoost), 0.0, 1.0);
   vec3 rimBase = (uIsLight > 0.5) ? vec3(0.14) : vec3(1.0);
-  vec3 rimColor = clamp(mix(rimBase, vec3(1.0), (uIsLight > 0.5) ? pow(keyDot, 1.3) * 0.85 : 1.0) + dynamicRimTint * 0.55, vec3(0.0), vec3(1.0));
-  glassCol = mix(glassCol, rimColor, rimIntensity * (uIsLight > 0.5 ? 0.58 : 0.92));
+  vec3 rimColor = clamp(
+    mix(rimBase, vec3(1.0), (uIsLight > 0.5) ? pow(keyDot, 1.3) * 0.82 : 1.0) + dynamicRimTint * 0.55,
+    vec3(0.0),
+    vec3(1.0)
+  );
+  if (uIsFeatured > 0.5) {
+    rimColor = mix(rimColor, uAccentRgb, uIsLight > 0.5 ? 0.65 : 0.58);
+  }
+  glassCol = mix(glassCol, rimColor, rimIntensity * (uIsLight > 0.5 ? 0.56 : 0.88));
 
-  float outsideShadow = exp(-max(d, 0.0) * 0.18) * uShadowStrength;
+  float outsideShadow = exp(-max(d, 0.0) * 0.24) * uShadowStrength;
   vec3 finalRgb = mix(vec3(0.0), glassCol, mask);
   float finalAlpha = max(mask, outsideShadow) * clamp(uSurfaceAlpha * glassScale, 0.0, 1.0);
   return vec4(finalRgb * finalAlpha, finalAlpha);
@@ -520,7 +520,7 @@ void main() {
   if (glassWeight < 0.004 && holeWeight < 0.004) discard;
 
   vec4 glassCol = vec4(0.0);
-  if (glassWeight >= 0.004 && d <= 22.0) {
+  if (glassWeight >= 0.004 && d <= 14.0) {
     glassCol = evalGlassSurface(fragCss, p, halfSize, r, d, glassWeight, crest);
   }
 
@@ -706,6 +706,10 @@ function isTierBKind(kind: SiteSurfaceKind): boolean {
   return kind === 'card' || kind === 'bubble' || kind === 'bar'
 }
 
+function isCompactHoleKind(kind: SiteSurfaceKind): boolean {
+  return kind === 'bubble' || kind === 'bar'
+}
+
 function hashSeedString(str: string): number {
   let h = 2166136261
   for (let i = 0; i < str.length; i++) {
@@ -730,73 +734,73 @@ function getSurfaceStyleParams(
 } {
   if (kind === 'header') {
     return {
-      bezel: 14,
-      refract: 0.92,
-      dispersion: 0.24,
+      bezel: 13,
+      refract: 0.88,
+      dispersion: 0.22,
       frostPx: 14.0,
-      tintAlpha: isLight ? 0.62 : 0.46,
-      sheenBoost: 1.05,
-      shadow: isLight ? 0.12 : 0.34,
-      rimBoost: 1.12
+      tintAlpha: isLight ? 0.68 : 0.52,
+      sheenBoost: 1.0,
+      shadow: isLight ? 0.11 : 0.3,
+      rimBoost: 1.06
     }
   }
   if (kind === 'window') {
     return {
-      bezel: 20,
-      refract: 1.0,
-      dispersion: 0.26,
-      frostPx: 16.0,
-      tintAlpha: isLight ? 0.66 : 0.52,
-      sheenBoost: 1.05,
-      shadow: isLight ? 0.14 : 0.36,
-      rimBoost: 1.1
+      bezel: 18,
+      refract: 0.94,
+      dispersion: 0.24,
+      frostPx: 16.5,
+      tintAlpha: isLight ? 0.72 : 0.58,
+      sheenBoost: 1.02,
+      shadow: isLight ? 0.13 : 0.34,
+      rimBoost: 1.08
     }
   }
   if (kind === 'widget') {
     return {
-      bezel: 14,
-      refract: 0.88,
-      dispersion: 0.22,
+      bezel: 13,
+      refract: 0.84,
+      dispersion: 0.2,
       frostPx: 15.0,
-      tintAlpha: isLight ? 0.6 : 0.44,
+      tintAlpha: isLight ? 0.64 : 0.48,
       sheenBoost: 1.0,
-      shadow: isLight ? 0.1 : 0.24,
-      rimBoost: 1.05
+      shadow: isLight ? 0.09 : 0.22,
+      rimBoost: 1.02
     }
   }
   if (kind === 'bubble') {
     return {
-      bezel: 15,
-      refract: 0.9,
-      dispersion: 0.24,
-      frostPx: 17.5,
-      tintAlpha: isLight ? 0.68 : 0.54,
-      sheenBoost: 1.08,
-      shadow: isLight ? 0.11 : 0.28,
-      rimBoost: 1.14
+      bezel: 14,
+      refract: 0.88,
+      dispersion: 0.22,
+      frostPx: 17.0,
+      tintAlpha: isLight ? 0.72 : 0.58,
+      sheenBoost: 1.04,
+      shadow: isLight ? 0.1 : 0.26,
+      rimBoost: 1.08
     }
   }
   if (kind === 'bar') {
     return {
-      bezel: 13,
-      refract: 0.94,
-      dispersion: 0.26,
+      bezel: 12,
+      refract: 0.9,
+      dispersion: 0.22,
       frostPx: 17.0,
-      tintAlpha: isLight ? 0.72 : 0.58,
-      sheenBoost: 1.06,
-      shadow: isLight ? 0.12 : 0.3,
-      rimBoost: 1.18
+      tintAlpha: isLight ? 0.74 : 0.6,
+      sheenBoost: 1.04,
+      shadow: isLight ? 0.11 : 0.28,
+      rimBoost: 1.1
     }
   }
   return {
-    bezel: 17,
-    refract: 0.92,
-    dispersion: 0.24,
+    bezel: 16,
+    refract: 0.9,
+    dispersion: 0.22,
     frostPx: 17.5,
-    tintAlpha: isLight ? 0.68 : 0.54,
-    sheenBoost: 1.04,
-    shadow: isLight ? 0.13 : 0.32,
-    rimBoost: 1.1
+    tintAlpha: isLight ? 0.72 : 0.58,
+    sheenBoost: 1.02,
+    shadow: isLight ? 0.12 : 0.3,
+    rimBoost: 1.08
   }
 }
 
@@ -918,6 +922,10 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       getHoleNoisePixels()
     )
 
+    // Компактный промежуточный буфер захвата для мгновенного GPU->GPU даунскейла обоев перед Dual-Kawase
+    const captureCanvas = document.createElement('canvas')
+    const captureCtx = captureCanvas.getContext('2d', { alpha: false })
+
     const mainLoc = {
       uWallpaper: gl.getUniformLocation(mainProg, 'uWallpaper'),
       uBlurHalf: gl.getUniformLocation(mainProg, 'uBlurHalf'),
@@ -941,6 +949,8 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       uIsLight: gl.getUniformLocation(mainProg, 'uIsLight'),
       uIsHoleCapable: gl.getUniformLocation(mainProg, 'uIsHoleCapable'),
       uGlassCapable: gl.getUniformLocation(mainProg, 'uGlassCapable'),
+      uIsFeatured: gl.getUniformLocation(mainProg, 'uIsFeatured'),
+      uOuterSpan: gl.getUniformLocation(mainProg, 'uOuterSpan'),
       uHoleSeed: gl.getUniformLocation(mainProg, 'uHoleSeed'),
       uTime: gl.getUniformLocation(mainProg, 'uTime'),
       uAccentRgb: gl.getUniformLocation(mainProg, 'uAccentRgb'),
@@ -968,12 +978,35 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
     let blurQuarter: BlurTarget | null = null
     let contextLost = false
     let needsDraw = true
+    let rectsDirty = true
+    let stylesDirtyAll = true
+    let scrollUntilMs = 0
+    let motionUntilMs = 0
+    let canvasClearedEmpty = false
+    const movingTargets = new Map<HTMLElement, number>()
 
     const cursor = { x: cssW * 0.5, y: cssH * 0.5, active: 0, targetActive: 0 }
 
     const trackedMap = new Map<HTMLElement, TrackedSurface>()
     const visibleSet = new Set<HTMLElement>()
     const frameSurfaces: TrackedSurface[] = []
+    const activeDrawList: TrackedSurface[] = []
+
+    const getNow = (): number =>
+      typeof performance !== 'undefined' && typeof performance.now === 'function'
+        ? performance.now()
+        : Date.now()
+
+    const wakeLayout = (refreshStyles = false): void => {
+      rectsDirty = true
+      if (refreshStyles) {
+        stylesDirtyAll = true
+      }
+      needsDraw = true
+      if (!reducedMotion) {
+        readSub.setActive(true)
+      }
+    }
 
     const io =
       typeof IntersectionObserver !== 'undefined'
@@ -987,16 +1020,24 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
                   visibleSet.delete(entry.target)
                 }
               }
-              needsDraw = true
+              wakeLayout(false)
             },
-            { rootMargin: '80px 0px 80px 0px', threshold: 0.001 }
+            { rootMargin: '60px 0px 60px 0px', threshold: 0.001 }
           )
+        : null
+
+    const ro =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            wakeLayout(true)
+          })
         : null
 
     const syncTrackedElements = (): void => {
       const nodes = document.querySelectorAll('[data-lg-surface]')
       const seen = new Set<HTMLElement>()
       let idx = 0
+      let changed = false
       for (const node of nodes) {
         if (!(node instanceof HTMLElement)) continue
         const kind = parseSurfaceKind(node.dataset.lgSurface)
@@ -1009,20 +1050,26 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
             kind,
             seed: hashSeedString(seedKey),
             holeOnly: node.dataset.lgHoleOnly === '1',
+            featured:
+              node.dataset.lgFeatured === '1' || node.classList.contains('pricing-card--featured'),
             x: 0,
             y: 0,
             w: 0,
             h: 0,
             radius: 16,
             alpha: 1,
+            hidden: false,
+            styleDirty: true,
             visible: true
           }
           trackedMap.set(node, entry)
+          changed = true
           if (io) {
             io.observe(node)
           } else {
             visibleSet.add(node)
           }
+          ro?.observe(node)
         }
         idx += 1
       }
@@ -1031,15 +1078,44 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
           trackedMap.delete(el)
           visibleSet.delete(el)
           io?.unobserve(el)
+          ro?.unobserve(el)
+          changed = true
         }
       }
-      needsDraw = true
+      if (changed) {
+        wakeLayout(true)
+      }
     }
 
     const mo =
       typeof MutationObserver !== 'undefined'
-        ? new MutationObserver(() => {
-            syncTrackedElements()
+        ? new MutationObserver((records) => {
+            let relevant = false
+            for (const rec of records) {
+              for (const n of rec.addedNodes) {
+                if (
+                  n instanceof HTMLElement &&
+                  (n.hasAttribute('data-lg-surface') || n.querySelector('[data-lg-surface]'))
+                ) {
+                  relevant = true
+                  break
+                }
+              }
+              if (relevant) break
+              for (const n of rec.removedNodes) {
+                if (
+                  n instanceof HTMLElement &&
+                  (n.hasAttribute('data-lg-surface') || n.querySelector('[data-lg-surface]'))
+                ) {
+                  relevant = true
+                  break
+                }
+              }
+              if (relevant) break
+            }
+            if (relevant) {
+              syncTrackedElements()
+            }
           })
         : null
     mo?.observe(document.body, { childList: true, subtree: true })
@@ -1048,12 +1124,12 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       cssW = Math.max(1, window.innerWidth)
       cssH = Math.max(1, window.innerHeight)
       const isCoarse = coarsePointerQuery?.matches === true || cssW < 768
-      dpr = Math.min(window.devicePixelRatio || 1, isCoarse ? 1.15 : 1.3)
+      dpr = Math.min(window.devicePixelRatio || 1, isCoarse ? 1.05 : 1.2)
       const bw = Math.max(1, Math.round(cssW * dpr))
       const bh = Math.max(1, Math.round(cssH * dpr))
       if (canvas.width !== bw) canvas.width = bw
       if (canvas.height !== bh) canvas.height = bh
-      needsDraw = true
+      wakeLayout(true)
     }
 
     const ensureBlurTargets = (srcW: number, srcH: number): void => {
@@ -1075,19 +1151,32 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       const wpCanvas = getLiveWallpaperCanvas()
       if (!wpCanvas || wpCanvas.width < 2 || wpCanvas.height < 2) return false
       const seq = getWallpaperFrameSeq()
-      if (seq === lastUploadedSeq && wpTexW === wpCanvas.width && wpTexH === wpCanvas.height) {
+
+      const capScale = Math.min(1, MAX_CAPTURE_WIDTH / Math.max(1, wpCanvas.width))
+      const targetW = Math.max(2, Math.round(wpCanvas.width * capScale))
+      const targetH = Math.max(2, Math.round(wpCanvas.height * capScale))
+
+      if (seq === lastUploadedSeq && wpTexW === targetW && wpTexH === targetH) {
         return true
+      }
+
+      let uploadSource: HTMLCanvasElement = wpCanvas
+      if (captureCtx && capScale < 0.96) {
+        if (captureCanvas.width !== targetW) captureCanvas.width = targetW
+        if (captureCanvas.height !== targetH) captureCanvas.height = targetH
+        captureCtx.drawImage(wpCanvas, 0, 0, targetW, targetH)
+        uploadSource = captureCanvas
       }
 
       gl.activeTexture(gl.TEXTURE0)
       gl.bindTexture(gl.TEXTURE_2D, wpTex)
-      if (wpTexW !== wpCanvas.width || wpTexH !== wpCanvas.height) {
-        wpTexW = wpCanvas.width
-        wpTexH = wpCanvas.height
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, wpCanvas)
+      if (wpTexW !== uploadSource.width || wpTexH !== uploadSource.height) {
+        wpTexW = uploadSource.width
+        wpTexH = uploadSource.height
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, uploadSource)
         ensureBlurTargets(wpTexW, wpTexH)
       } else {
-        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, wpCanvas)
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, uploadSource)
       }
       lastUploadedSeq = seq
 
@@ -1097,11 +1186,11 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
         gl.bindVertexArray(quadVao)
         gl.uniform1i(kawaseLoc.uSource, 0)
 
-        // Pass 1: full -> half
+        // Pass 1: source -> half
         gl.bindFramebuffer(gl.FRAMEBUFFER, blurHalf.fbo)
         gl.viewport(0, 0, blurHalf.width, blurHalf.height)
         gl.uniform2f(kawaseLoc.uHalfPixel, 0.5 / wpTexW, 0.5 / wpTexH)
-        gl.uniform1f(kawaseLoc.uOffset, 1.5)
+        gl.uniform1f(kawaseLoc.uOffset, 1.45)
         gl.drawArrays(gl.TRIANGLES, 0, 6)
 
         // Pass 2: half -> quarter
@@ -1110,7 +1199,7 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
         gl.bindFramebuffer(gl.FRAMEBUFFER, blurQuarter.fbo)
         gl.viewport(0, 0, blurQuarter.width, blurQuarter.height)
         gl.uniform2f(kawaseLoc.uHalfPixel, 0.5 / blurHalf.width, 0.5 / blurHalf.height)
-        gl.uniform1f(kawaseLoc.uOffset, 2.5)
+        gl.uniform1f(kawaseLoc.uOffset, 2.35)
         gl.drawArrays(gl.TRIANGLES, 0, 6)
 
         gl.bindFramebuffer(gl.FRAMEBUFFER, null)
@@ -1118,62 +1207,136 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       return true
     }
 
-    const readLayout = (): void => {
+    const pruneMovingTargets = (now: number): boolean => {
+      if (movingTargets.size === 0) return false
+      for (const [el, exp] of movingTargets) {
+        if (!el.isConnected || exp <= now) {
+          movingTargets.delete(el)
+        }
+      }
+      return movingTargets.size > 0
+    }
+
+    const readLayout = (now: number): void => {
+      const morphActive = readHoleMorphSnapshot().active
+      const hasMoving = pruneMovingTargets(now)
+      const movingNow = hasMoving || now < scrollUntilMs || now < motionUntilMs || morphActive
+      if (!rectsDirty && !stylesDirtyAll && !movingNow) {
+        readSub.setActive(false)
+        return
+      }
+
+      const refreshStyles = stylesDirtyAll || hasMoving
+      stylesDirtyAll = false
+      rectsDirty = false
       frameSurfaces.length = 0
+
       const candidates = io ? visibleSet : trackedMap.keys()
       for (const el of candidates) {
         const entry = trackedMap.get(el)
-        if (!entry) continue
-        const style = window.getComputedStyle(el)
-        if (style.display === 'none' || style.visibility === 'hidden') continue
-        const op = Number.parseFloat(style.opacity)
-        const alpha = Number.isNaN(op) ? 1 : Math.max(0, Math.min(1, op))
-        if (alpha <= 0.01) continue
+        if (!entry || !el.isConnected) continue
+
+        // Пропускаем элементы внутри неактивных вкладок превью IDEal без вызовов getComputedStyle
+        if (el.closest('.preview-scene.is-inactive')) {
+          continue
+        }
+
+        if (entry.styleDirty || refreshStyles) {
+          const style = window.getComputedStyle(el)
+          entry.hidden = style.display === 'none' || style.visibility === 'hidden'
+          const op = Number.parseFloat(style.opacity)
+          entry.alpha = Number.isNaN(op) ? 1 : Math.max(0, Math.min(1, op))
+          const rad = Number.parseFloat(style.borderTopLeftRadius)
+          entry.radius = Number.isNaN(rad) ? 16 : Math.max(0, rad)
+          entry.styleDirty = false
+        }
+
+        if (entry.hidden || entry.alpha <= 0.01) continue
+
         const rect = el.getBoundingClientRect()
         if (rect.width < 8 || rect.height < 8) continue
         if (
-          rect.bottom < -HOLE_PAD_PX ||
-          rect.top > cssH + HOLE_PAD_PX ||
-          rect.right < -HOLE_PAD_PX ||
-          rect.left > cssW + HOLE_PAD_PX
+          rect.bottom < -GLASS_PAD_PX ||
+          rect.top > cssH + GLASS_PAD_PX ||
+          rect.right < -GLASS_PAD_PX ||
+          rect.left > cssW + GLASS_PAD_PX
         ) {
           continue
         }
-        const rad = Number.parseFloat(style.borderTopLeftRadius)
+
         entry.x = rect.left
         entry.y = rect.top
         entry.w = rect.width
         entry.h = rect.height
-        entry.radius = Number.isNaN(rad) ? 16 : Math.max(0, rad)
-        entry.alpha = alpha
         entry.visible = true
         frameSurfaces.push(entry)
+      }
+
+      needsDraw = true
+      if (!movingNow) {
+        readSub.setActive(false)
       }
     }
 
     const renderComposite = (elapsedSec: number, dtSec: number): void => {
       if (contextLost || reducedTransparency) return
       const morph = readHoleMorphSnapshot()
+      if (morph.active && !readSub.isActive) {
+        rectsDirty = true
+        readLayout(getNow())
+      }
+
       const current = propsRef.current
       const seq = getWallpaperFrameSeq()
 
-      const lerpCursor = 1 - Math.exp(-8 * dtSec)
-      cursor.active += (cursor.targetActive - cursor.active) * lerpCursor
+      if (Math.abs(cursor.targetActive - cursor.active) > 0.001) {
+        const lerpCursor = 1 - Math.exp(-8 * dtSec)
+        cursor.active += (cursor.targetActive - cursor.active) * lerpCursor
+      } else {
+        cursor.active = cursor.targetActive
+      }
 
       if (!needsDraw && seq === lastUploadedSeq && !morph.active && cursor.active < 0.01) {
         return
       }
       needsDraw = false
 
+      const isScrolled = document.documentElement.dataset.scrolled === '1'
+      activeDrawList.length = 0
+      for (let i = 0; i < frameSurfaces.length; i++) {
+        const s = frameSurfaces[i]
+        if (!s) continue
+        const holeCapable = isTierBKind(s.kind)
+        const glassCapable = !s.holeOnly && !(s.kind === 'header' && isScrolled)
+        if (!morph.active) {
+          if (current.holeMode && !holeCapable) continue
+          if (!current.holeMode && !glassCapable) continue
+        } else if (!holeCapable && !glassCapable) {
+          continue
+        }
+        activeDrawList.push(s)
+      }
+
+      // Ранний выход ДО загрузки текстуры обоев и Kawase Blur, если в кадре 0 активных WebGL-плашек
+      if (activeDrawList.length === 0) {
+        if (!canvasClearedEmpty) {
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+          gl.viewport(0, 0, canvas.width, canvas.height)
+          gl.clearColor(0, 0, 0, 0)
+          gl.clear(gl.COLOR_BUFFER_BIT)
+          canvasClearedEmpty = true
+        }
+        return
+      }
+
       const hasWp = uploadWallpaperAndBlur()
       if (!hasWp) return
 
+      canvasClearedEmpty = false
       gl.bindFramebuffer(gl.FRAMEBUFFER, null)
       gl.viewport(0, 0, canvas.width, canvas.height)
       gl.clearColor(0, 0, 0, 0)
       gl.clear(gl.COLOR_BUFFER_BIT)
-
-      if (frameSurfaces.length === 0) return
 
       const isLight = current.themeMode === 'light'
       const palette = getWallpaperPalette(
@@ -1225,19 +1388,17 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       gl.uniform2f(mainLoc.uHoleOrigin, morph.originX, morph.originY)
       gl.uniform1f(mainLoc.uHoleMaxRadius, morph.maxRadius)
 
-      for (let i = 0; i < frameSurfaces.length; i++) {
-        const s = frameSurfaces[i]
+      for (let i = 0; i < activeDrawList.length; i++) {
+        const s = activeDrawList[i]
         if (!s) continue
         const holeCapable = isTierBKind(s.kind)
-        const glassCapable = !s.holeOnly
-        // Пропускаем полностью невидимые в текущем стабильном режиме поверхности
-        if (!morph.active) {
-          if (current.holeMode && !holeCapable) continue
-          if (!current.holeMode && !glassCapable) continue
-        }
-
+        const glassCapable = !s.holeOnly && !(s.kind === 'header' && isScrolled)
+        const outerSpan = isCompactHoleKind(s.kind) ? HOLE_COMPACT_SPAN_PX : HOLE_CARD_SPAN_PX
+        const pad =
+          holeCapable && (current.holeMode || morph.active)
+            ? Math.ceil(outerSpan + 2)
+            : GLASS_PAD_PX
         const params = getSurfaceStyleParams(s.kind, isLight)
-        const pad = holeCapable && (current.holeMode || morph.active) ? HOLE_PAD_PX : GLASS_PAD_PX
 
         gl.uniform4f(mainLoc.uRect, s.x, s.y, s.w, s.h)
         gl.uniform1f(mainLoc.uPad, pad)
@@ -1253,21 +1414,36 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
         gl.uniform1f(mainLoc.uSurfaceAlpha, s.alpha)
         gl.uniform1f(mainLoc.uIsHoleCapable, holeCapable ? 1 : 0)
         gl.uniform1f(mainLoc.uGlassCapable, glassCapable ? 1 : 0)
+        gl.uniform1f(mainLoc.uIsFeatured, s.featured ? 1 : 0)
+        gl.uniform1f(mainLoc.uOuterSpan, outerSpan)
         gl.uniform1f(mainLoc.uHoleSeed, s.seed)
         gl.drawArrays(gl.TRIANGLES, 0, 6)
       }
       gl.bindVertexArray(null)
     }
 
-    const readSub = masterFrameScheduler.subscribe(
+    let readActiveFlag = true
+    const rawReadSub = masterFrameScheduler.subscribe(
       'READ_LAYOUT',
-      () => {
+      ({ now }) => {
         if (!reducedTransparency && !contextLost) {
-          readLayout()
+          readLayout(now)
         }
       },
-      !reducedMotion
+      true
     )
+    const readSub = {
+      get isActive(): boolean {
+        return readActiveFlag
+      },
+      setActive(next: boolean): void {
+        readActiveFlag = next
+        rawReadSub.setActive(next)
+      },
+      unsubscribe(): void {
+        rawReadSub.unsubscribe()
+      }
+    }
 
     const compositeSub = masterFrameScheduler.subscribe(
       'COMPOSITE_FX',
@@ -1277,33 +1453,58 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       !reducedMotion
     )
 
-    const paintOnce = (): void => {
-      needsDraw = true
+    const paintOnce = (refreshStyles = false): void => {
+      wakeLayout(refreshStyles)
       if (reducedMotion) {
-        readLayout()
+        readLayout(getNow())
         renderComposite(0, 1 / 60)
       }
     }
 
     wakeRef.current = () => {
       syncTrackedElements()
-      paintOnce()
+      paintOnce(true)
     }
 
     const unsubMorph = subscribeHoleMorphWake(() => {
-      needsDraw = true
+      wakeLayout(true)
       if (reducedMotion) {
-        paintOnce()
+        paintOnce(true)
       }
     })
 
     const onScroll = (): void => {
-      paintOnce()
+      scrollUntilMs = getNow() + 140
+      paintOnce(false)
     }
 
     const onResize = (): void => {
       resize()
-      paintOnce()
+      paintOnce(true)
+    }
+
+    const isRelevantMotionTarget = (target: EventTarget | null): HTMLElement | null => {
+      if (!(target instanceof HTMLElement)) return null
+      if (target.hasAttribute('data-lg-surface')) return target
+      if (target.querySelector('[data-lg-surface]') !== null) return target
+      return null
+    }
+
+    const onMotionStart = (e: Event): void => {
+      const rel = isRelevantMotionTarget(e.target)
+      if (!rel) return
+      const now = getNow()
+      movingTargets.set(rel, now + 680)
+      motionUntilMs = now + 340
+      wakeLayout(true)
+    }
+
+    const onMotionEnd = (e: Event): void => {
+      const rel = isRelevantMotionTarget(e.target)
+      if (!rel) return
+      movingTargets.delete(rel)
+      motionUntilMs = getNow() + 70
+      paintOnce(true)
     }
 
     const onPointerMove = (e: PointerEvent): void => {
@@ -1329,20 +1530,22 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       contextLost = false
       document.documentElement.dataset.lgWebgl = '1'
       lastUploadedSeq = -1
-      paintOnce()
+      paintOnce(true)
     }
 
     const onReducedMotionChange = (e: MediaQueryListEvent): void => {
       reducedMotion = e.matches
-      readSub.setActive(!reducedMotion)
       compositeSub.setActive(!reducedMotion)
-      paintOnce()
+      if (reducedMotion) {
+        readSub.setActive(false)
+      }
+      paintOnce(true)
     }
 
     const onReducedTransparencyChange = (e: MediaQueryListEvent): void => {
       reducedTransparency = e.matches
       document.documentElement.dataset.lgWebgl = reducedTransparency ? '0' : '1'
-      paintOnce()
+      paintOnce(true)
     }
 
     const onFinePointerChange = (e: MediaQueryListEvent): void => {
@@ -1352,12 +1555,20 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
 
     resize()
     syncTrackedElements()
-    paintOnce()
+    // Страхующий стартовый захват после завершения входной волны Hero (<= 320ms)
+    motionUntilMs = getNow() + 380
+    paintOnce(true)
 
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onResize, { passive: true })
     window.addEventListener('pointermove', onPointerMove, { passive: true })
     window.addEventListener('pointerleave', onPointerLeave, { passive: true })
+    document.addEventListener('transitionrun', onMotionStart, { passive: true })
+    document.addEventListener('transitionend', onMotionEnd, { passive: true })
+    document.addEventListener('transitioncancel', onMotionEnd, { passive: true })
+    document.addEventListener('animationstart', onMotionStart, { passive: true })
+    document.addEventListener('animationend', onMotionEnd, { passive: true })
+    document.addEventListener('animationcancel', onMotionEnd, { passive: true })
     canvas.addEventListener('webglcontextlost', onContextLost)
     canvas.addEventListener('webglcontextrestored', onContextRestored)
     reducedMotionQuery?.addEventListener('change', onReducedMotionChange)
@@ -1370,11 +1581,18 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       readSub.unsubscribe()
       compositeSub.unsubscribe()
       io?.disconnect()
+      ro?.disconnect()
       mo?.disconnect()
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('pointerleave', onPointerLeave)
+      document.removeEventListener('transitionrun', onMotionStart)
+      document.removeEventListener('transitionend', onMotionEnd)
+      document.removeEventListener('transitioncancel', onMotionEnd)
+      document.removeEventListener('animationstart', onMotionStart)
+      document.removeEventListener('animationend', onMotionEnd)
+      document.removeEventListener('animationcancel', onMotionEnd)
       canvas.removeEventListener('webglcontextlost', onContextLost)
       canvas.removeEventListener('webglcontextrestored', onContextRestored)
       reducedMotionQuery?.removeEventListener('change', onReducedMotionChange)

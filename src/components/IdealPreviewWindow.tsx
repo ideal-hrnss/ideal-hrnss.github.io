@@ -68,17 +68,17 @@ const PreviewTypingBar = memo(function PreviewTypingBar({
       data-testid={`preview-typing-bar-${activeKey}`}
     >
       <div className="typing-context-ring" aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-          <circle cx="12" cy="12" r="9.5" stroke="var(--rim-subtle)" strokeWidth="2" />
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="14" r="11.5" stroke="var(--rim-subtle)" strokeWidth="2" />
           <circle
-            cx="12"
-            cy="12"
-            r="9.5"
+            cx="14"
+            cy="14"
+            r="11.5"
             stroke="var(--accent)"
             strokeWidth="2"
-            strokeDasharray="15 60"
+            strokeDasharray="18 72"
             strokeLinecap="round"
-            transform="rotate(-90 12 12)"
+            transform="rotate(-90 14 14)"
           />
         </svg>
         <span className="typing-context-pct">{contextPct}</span>
@@ -402,7 +402,7 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
                 <div className="scene-chat">
                   <div className="scene-chat-workspace">
                     <aside className="preview-side-widgets" aria-hidden="true">
-                      <div className="preview-side-widget" data-lg-surface="widget">
+                      <div className="preview-side-widget">
                         <span className="side-widget-head">{t.widgetMediaTitle}</span>
                         <div className="side-media-row">
                           <span className="side-media-play">
@@ -418,7 +418,7 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
                         </div>
                       </div>
 
-                      <div className="preview-side-widget" data-lg-surface="widget">
+                      <div className="preview-side-widget">
                         <span className="side-widget-head">
                           <Cpu size={11} />
                           <span>{t.widgetSystemTitle}</span>
@@ -548,19 +548,19 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
                       aria-hidden="true"
                     >
                       <path
-                        d="M 254 46 C 276 46, 276 90, 294 90"
+                        d="M 250 45 C 268 45, 270 90, 286 90"
                         className="spider-edge-path"
                       />
                       <path
-                        d="M 254 134 C 276 134, 276 90, 294 90"
+                        d="M 250 135 C 268 135, 270 90, 286 90"
                         className="spider-edge-path spider-edge-path--accent"
                       />
                       <path
-                        d="M 254 46 C 276 46, 276 90, 294 90"
+                        d="M 250 45 C 268 45, 270 90, 286 90"
                         className="spider-edge-pulse"
                       />
                       <path
-                        d="M 254 134 C 276 134, 276 90, 294 90"
+                        d="M 250 135 C 268 135, 270 90, 286 90"
                         className="spider-edge-pulse spider-edge-pulse--delayed"
                       />
                     </svg>

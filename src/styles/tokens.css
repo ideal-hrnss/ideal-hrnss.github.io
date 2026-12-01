@@ -63,12 +63,12 @@ html[data-theme='dark'] {
   --bg-well: #000000;
 
   /* Стеклянные поверхности (Liquid Glass Dark) */
-  --glass-header: rgba(0, 0, 0, 0.62);
-  --glass-card: rgba(0, 0, 0, 0.68);
-  --glass-card-inner: rgba(255, 255, 255, 0.048);
-  --glass-pill: rgba(10, 10, 10, 0.56);
+  --glass-header: rgba(8, 8, 8, 0.86);
+  --glass-card: rgba(0, 0, 0, 0.72);
+  --glass-card-inner: rgba(255, 255, 255, 0.052);
+  --glass-pill: rgba(14, 14, 14, 0.82);
   --glass-pill-hover: rgba(255, 255, 255, 0.13);
-  --glass-popover: rgba(6, 6, 6, 0.78);
+  --glass-popover: rgba(6, 6, 6, 0.93);
 
   /* Фаски и блики под -45° (135deg) */
   --rim-glass: rgba(255, 255, 255, 0.24);
@@ -125,12 +125,12 @@ html[data-theme='light'] {
   --bg-well: #ffffff;
 
   /* Стеклянные поверхности (Liquid Glass Light) */
-  --glass-header: rgba(255, 255, 255, 0.8);
-  --glass-card: rgba(255, 255, 255, 0.82);
-  --glass-card-inner: rgba(0, 0, 0, 0.036);
-  --glass-pill: rgba(255, 255, 255, 0.84);
+  --glass-header: rgba(255, 255, 255, 0.9);
+  --glass-card: rgba(255, 255, 255, 0.86);
+  --glass-card-inner: rgba(0, 0, 0, 0.04);
+  --glass-pill: rgba(255, 255, 255, 0.9);
   --glass-pill-hover: rgba(0, 0, 0, 0.065);
-  --glass-popover: rgba(255, 255, 255, 0.84);
+  --glass-popover: rgba(255, 255, 255, 0.95);
 
   --rim-glass: rgba(0, 0, 0, 0.14);
   --rim-strong: rgba(0, 0, 0, 0.28);

@@ -279,12 +279,6 @@ const SUMI_PETALS: readonly PetalDef[] = (() => {
   return list
 })()
 
-interface BgCacheEntry {
-  readonly canvas: HTMLCanvasElement
-  key: string
-}
-
-const bgCacheByTarget = new WeakMap<HTMLCanvasElement, BgCacheEntry>()
 const gradCacheByCtx = new WeakMap<CanvasRenderingContext2D, Map<string, CanvasGradient>>()
 let neoTokyoStampCanvas: HTMLCanvasElement | null = null
 let neoTokyoStampKey = ''
@@ -309,6 +303,8 @@ function getCachedGradient(
 
 const ASTRO_RING_DASH: number[] = [4, 6]
 const EMPTY_DASH: number[] = []
+const DASH_2: [number, number] = [1, 1]
+const DASH_4: [number, number, number, number] = [1, 1, 1, 1]
 const SILK_PTS_X = new Float64Array(128)
 const SILK_PTS_Y = new Float64Array(128)
 const ASTRO_RX = new Float64Array(3)
@@ -325,7 +321,10 @@ const NEURAL_EDGE_A = new Int16Array(NEURAL_COUNT * NEURAL_COUNT)
 const NEURAL_EDGE_B = new Int16Array(NEURAL_COUNT * NEURAL_COUNT)
 const NEURAL_EDGE_ALPHA = new Float32Array(NEURAL_COUNT * NEURAL_COUNT)
 const NEURAL_EDGE_BOOST = new Float32Array(NEURAL_COUNT * NEURAL_COUNT)
+const NEURAL_EDGE_BUCKET = new Int8Array(NEURAL_COUNT * NEURAL_COUNT)
 const NEURAL_ADJ = new Uint8Array(NEURAL_COUNT * NEURAL_COUNT)
+const NEURAL_TRI_IDX = new Int16Array(42 * 3)
+const NEURAL_TRI_BUCKET = new Uint8Array(42)
 
 function fillBackground(
   ctx: CanvasRenderingContext2D,
@@ -335,33 +334,13 @@ function fillBackground(
 ): void {
   const cw = Math.max(1, Math.round(w))
   const ch = Math.max(1, Math.round(h))
-  const key = `${String(cw)}x${String(ch)}:${palette.bgStart}:${palette.bgEnd}`
-  if (typeof document !== 'undefined') {
-    const targetCanvas = ctx.canvas
-    let entry = bgCacheByTarget.get(targetCanvas)
-    if (!entry) {
-      entry = { canvas: document.createElement('canvas'), key: '' }
-      bgCacheByTarget.set(targetCanvas, entry)
-    }
-    if (entry.key !== key) {
-      entry.canvas.width = cw
-      entry.canvas.height = ch
-      const bctx = entry.canvas.getContext('2d', { alpha: false })
-      if (bctx) {
-        const grad = bctx.createLinearGradient(0, 0, cw, ch)
-        grad.addColorStop(0, palette.bgStart)
-        grad.addColorStop(1, palette.bgEnd)
-        bctx.fillStyle = grad
-        bctx.fillRect(0, 0, cw, ch)
-      }
-      entry.key = key
-    }
-    ctx.drawImage(entry.canvas, 0, 0, w, h)
-    return
-  }
-  const grad = ctx.createLinearGradient(0, 0, w, h)
-  grad.addColorStop(0, palette.bgStart)
-  grad.addColorStop(1, palette.bgEnd)
+  const key = `bg:${String(cw)}x${String(ch)}:${palette.bgStart}:${palette.bgEnd}`
+  const grad = getCachedGradient(ctx, key, () => {
+    const g = ctx.createLinearGradient(0, 0, cw, ch)
+    g.addColorStop(0, palette.bgStart)
+    g.addColorStop(1, palette.bgEnd)
+    return g
+  })
   ctx.fillStyle = grad
   ctx.fillRect(0, 0, w, h)
 }
@@ -470,11 +449,17 @@ function drawCybersigilismGothic(
     ctx.rotate(t * dir * (0.045 + idx * 0.015))
     ctx.beginPath()
     if (idx === 2) {
-      ctx.setLineDash([minDim * 0.018, minDim * 0.014])
+      DASH_2[0] = minDim * 0.018
+      DASH_2[1] = minDim * 0.014
+      ctx.setLineDash(DASH_2)
       ctx.strokeStyle = rgba(palette.secondaryRgb, isLight ? 0.48 : 0.44)
       ctx.lineWidth = lw * 1.15
     } else if (idx === 1) {
-      ctx.setLineDash([minDim * 0.055, minDim * 0.012, minDim * 0.01, minDim * 0.012])
+      DASH_4[0] = minDim * 0.055
+      DASH_4[1] = minDim * 0.012
+      DASH_4[2] = minDim * 0.01
+      DASH_4[3] = minDim * 0.012
+      ctx.setLineDash(DASH_4)
       ctx.strokeStyle = rgba(palette.primaryRgb, isLight ? 0.36 : 0.32)
       ctx.lineWidth = lw * 0.95
     } else {
@@ -521,7 +506,9 @@ function drawCybersigilismGothic(
 
     const dashLen = minDim * 0.14
     const gapLen = minDim * 0.46
-    ctx.setLineDash([dashLen, gapLen])
+    DASH_2[0] = dashLen
+    DASH_2[1] = gapLen
+    ctx.setLineDash(DASH_2)
     ctx.lineDashOffset = -t * minDim * 0.14 - i * minDim * 0.15
     ctx.strokeStyle = rgba(palette.primaryRgb, isLight ? 0.92 : 0.95)
     ctx.lineWidth = lw * 2.0
@@ -697,9 +684,13 @@ function drawOrbitalAstrolabe(
     ctx.rotate(rot)
     ctx.beginPath()
     if (idx === 1 || idx === 4) {
-      ctx.setLineDash([minDim * 0.01, minDim * 0.01])
+      DASH_2[0] = minDim * 0.01
+      DASH_2[1] = minDim * 0.01
+      ctx.setLineDash(DASH_2)
     } else if (idx === 5) {
-      ctx.setLineDash([minDim * 0.06, minDim * 0.018])
+      DASH_2[0] = minDim * 0.06
+      DASH_2[1] = minDim * 0.018
+      ctx.setLineDash(DASH_2)
     }
     ctx.strokeStyle =
       idx === 3 || idx === 0
@@ -975,10 +966,8 @@ function drawNeuralConstellation(
   ctx.save()
   let triCount = 0
   for (let i = 0; i < NEURAL_COUNT && triCount < 42; i++) {
-    const xi = NEURAL_PX[i] ?? 0
-    const yi = NEURAL_PY[i] ?? 0
-    const bi = NEURAL_BOOST[i] ?? 0
     const rowOff = i * NEURAL_COUNT
+    const bi = NEURAL_BOOST[i] ?? 0
     for (let j = i + 1; j < NEURAL_COUNT && triCount < 42; j++) {
       if (NEURAL_ADJ[rowOff + j] === 0) continue
       const xj = NEURAL_PX[j] ?? 0
@@ -992,143 +981,184 @@ function drawNeuralConstellation(
         if (djk <= maxLinkDist * 0.92) {
           const boost = Math.max(bi, bj, NEURAL_BOOST[k] ?? 0)
           const pulse = 0.5 + 0.5 * Math.sin(t * 0.45 + i * 0.7 + j * 0.3)
-          const fillAlpha = (isLight ? 0.032 : 0.042) * pulse + boost * (isLight ? 0.1 : 0.14)
-          ctx.beginPath()
-          ctx.moveTo(xi, yi)
-          ctx.lineTo(xj, yj)
-          ctx.lineTo(xk, yk)
-          ctx.closePath()
-          ctx.fillStyle = rgba(boost > 0.15 ? palette.primaryRgb : palette.secondaryRgb, fillAlpha)
-          ctx.fill()
+          NEURAL_TRI_IDX[triCount * 3] = i
+          NEURAL_TRI_IDX[triCount * 3 + 1] = j
+          NEURAL_TRI_IDX[triCount * 3 + 2] = k
+          NEURAL_TRI_BUCKET[triCount] = boost > 0.15 ? 2 : pulse > 0.5 ? 1 : 0
           triCount += 1
         }
       }
     }
   }
+  const triBucketAlphas = [
+    isLight ? 0.018 : 0.024,
+    isLight ? 0.032 : 0.042,
+    isLight ? 0.085 : 0.115
+  ] as const
+  for (let tb = 0; tb < 3; tb++) {
+    let hasAny = false
+    ctx.beginPath()
+    for (let tr = 0; tr < triCount; tr++) {
+      if (NEURAL_TRI_BUCKET[tr] !== tb) continue
+      const i = NEURAL_TRI_IDX[tr * 3] ?? 0
+      const j = NEURAL_TRI_IDX[tr * 3 + 1] ?? 0
+      const k = NEURAL_TRI_IDX[tr * 3 + 2] ?? 0
+      ctx.moveTo(NEURAL_PX[i] ?? 0, NEURAL_PY[i] ?? 0)
+      ctx.lineTo(NEURAL_PX[j] ?? 0, NEURAL_PY[j] ?? 0)
+      ctx.lineTo(NEURAL_PX[k] ?? 0, NEURAL_PY[k] ?? 0)
+      ctx.closePath()
+      hasAny = true
+    }
+    if (hasAny) {
+      ctx.fillStyle = rgba(
+        tb === 2 ? palette.primaryRgb : palette.secondaryRgb,
+        triBucketAlphas[tb] ?? 0.03
+      )
+      ctx.fill()
+    }
+  }
   ctx.restore()
 
   ctx.save()
-  const usePath2D = typeof Path2D !== 'undefined'
-  const secEdgePaths: Path2D[] = usePath2D
-    ? [new Path2D(), new Path2D(), new Path2D(), new Path2D()]
-    : []
-  const priEdgePaths: Path2D[] = usePath2D ? [new Path2D(), new Path2D(), new Path2D()] : []
-  const impulsePath = usePath2D ? new Path2D() : null
-
   for (let eIdx = 0; eIdx < edgeCount; eIdx++) {
-    const i = NEURAL_EDGE_A[eIdx] ?? 0
-    const j = NEURAL_EDGE_B[eIdx] ?? 0
-    const x1 = NEURAL_PX[i] ?? 0
-    const y1 = NEURAL_PY[i] ?? 0
-    const x2 = NEURAL_PX[j] ?? 0
-    const y2 = NEURAL_PY[j] ?? 0
     const edgeAlpha = NEURAL_EDGE_ALPHA[eIdx] ?? 0
     const edgeBoost = NEURAL_EDGE_BOOST[eIdx] ?? 0
     const strokeAlpha = Math.min(1, edgeAlpha * (isLight ? 0.48 : 0.44) + edgeBoost * 0.5)
-
-    if (usePath2D) {
-      if (edgeBoost > 0.2) {
-        const b = Math.min(2, Math.max(0, Math.floor(((strokeAlpha - 0.3) / 0.7) * 3)))
-        const path = priEdgePaths[b]
-        if (path) {
-          path.moveTo(x1, y1)
-          path.lineTo(x2, y2)
-        }
-      } else {
-        const b = Math.min(3, Math.max(0, Math.floor((strokeAlpha / 0.5) * 4)))
-        const path = secEdgePaths[b]
-        if (path) {
-          path.moveTo(x1, y1)
-          path.lineTo(x2, y2)
-        }
-      }
+    if (edgeBoost > 0.2) {
+      NEURAL_EDGE_BUCKET[eIdx] = 4 + Math.min(2, Math.max(0, Math.floor(((strokeAlpha - 0.3) / 0.7) * 3)))
     } else {
-      ctx.beginPath()
-      ctx.moveTo(x1, y1)
-      ctx.lineTo(x2, y2)
-      ctx.strokeStyle = rgba(edgeBoost > 0.2 ? palette.primaryRgb : palette.secondaryRgb, strokeAlpha)
-      ctx.lineWidth = lw * (0.9 + edgeBoost * 0.8)
-      ctx.stroke()
-    }
-
-    if (!preview && eIdx % 5 === 0 && edgeAlpha > 0.28) {
-      const prog = (((t * 0.22 + eIdx * 0.37) % 1) + 1) % 1
-      const ix = x1 + (x2 - x1) * prog
-      const iy = y1 + (y2 - y1) * prog
-      if (impulsePath) {
-        impulsePath.moveTo(ix + lw * 2.1, iy)
-        impulsePath.arc(ix, iy, lw * 2.1, 0, Math.PI * 2)
-      } else {
-        ctx.beginPath()
-        ctx.arc(ix, iy, lw * 2.1, 0, Math.PI * 2)
-        ctx.fillStyle = rgba(palette.primaryRgb, Math.min(1, edgeAlpha * 0.95))
-        ctx.fill()
-      }
+      NEURAL_EDGE_BUCKET[eIdx] = Math.min(3, Math.max(0, Math.floor((strokeAlpha / 0.5) * 4)))
     }
   }
 
-  if (usePath2D) {
-    ctx.lineWidth = lw * 0.95
-    for (let b = 0; b < secEdgePaths.length; b++) {
-      const path = secEdgePaths[b]
-      const alphaVal = SEC_BUCKET_ALPHAS[b] ?? 0.24
-      if (path) {
-        ctx.strokeStyle = rgba(palette.secondaryRgb, alphaVal)
-        ctx.stroke(path)
-      }
+  ctx.lineWidth = lw * 0.95
+  for (let b = 0; b < 4; b++) {
+    let hasEdge = false
+    ctx.beginPath()
+    for (let eIdx = 0; eIdx < edgeCount; eIdx++) {
+      if (NEURAL_EDGE_BUCKET[eIdx] !== b) continue
+      const i = NEURAL_EDGE_A[eIdx] ?? 0
+      const j = NEURAL_EDGE_B[eIdx] ?? 0
+      ctx.moveTo(NEURAL_PX[i] ?? 0, NEURAL_PY[i] ?? 0)
+      ctx.lineTo(NEURAL_PX[j] ?? 0, NEURAL_PY[j] ?? 0)
+      hasEdge = true
     }
-    ctx.lineWidth = lw * 1.45
-    for (let b = 0; b < priEdgePaths.length; b++) {
-      const path = priEdgePaths[b]
-      const alphaVal = PRI_BUCKET_ALPHAS[b] ?? 0.68
-      if (path) {
-        ctx.strokeStyle = rgba(palette.primaryRgb, alphaVal)
-        ctx.stroke(path)
-      }
+    if (hasEdge) {
+      ctx.strokeStyle = rgba(palette.secondaryRgb, SEC_BUCKET_ALPHAS[b] ?? 0.24)
+      ctx.stroke()
     }
-    if (impulsePath) {
+  }
+
+  ctx.lineWidth = lw * 1.45
+  for (let b = 0; b < 3; b++) {
+    const targetBucket = 4 + b
+    let hasEdge = false
+    ctx.beginPath()
+    for (let eIdx = 0; eIdx < edgeCount; eIdx++) {
+      if (NEURAL_EDGE_BUCKET[eIdx] !== targetBucket) continue
+      const i = NEURAL_EDGE_A[eIdx] ?? 0
+      const j = NEURAL_EDGE_B[eIdx] ?? 0
+      ctx.moveTo(NEURAL_PX[i] ?? 0, NEURAL_PY[i] ?? 0)
+      ctx.lineTo(NEURAL_PX[j] ?? 0, NEURAL_PY[j] ?? 0)
+      hasEdge = true
+    }
+    if (hasEdge) {
+      ctx.strokeStyle = rgba(palette.primaryRgb, PRI_BUCKET_ALPHAS[b] ?? 0.68)
+      ctx.stroke()
+    }
+  }
+
+  if (!preview) {
+    let hasImpulse = false
+    const impR = lw * 2.1
+    ctx.beginPath()
+    for (let eIdx = 0; eIdx < edgeCount; eIdx += 5) {
+      const edgeAlpha = NEURAL_EDGE_ALPHA[eIdx] ?? 0
+      if (edgeAlpha <= 0.28) continue
+      const i = NEURAL_EDGE_A[eIdx] ?? 0
+      const j = NEURAL_EDGE_B[eIdx] ?? 0
+      const x1 = NEURAL_PX[i] ?? 0
+      const y1 = NEURAL_PY[i] ?? 0
+      const x2 = NEURAL_PX[j] ?? 0
+      const y2 = NEURAL_PY[j] ?? 0
+      const prog = (((t * 0.22 + eIdx * 0.37) % 1) + 1) % 1
+      const ix = x1 + (x2 - x1) * prog
+      const iy = y1 + (y2 - y1) * prog
+      ctx.moveTo(ix + impR, iy)
+      ctx.arc(ix, iy, impR, 0, Math.PI * 2)
+      hasImpulse = true
+    }
+    if (hasImpulse) {
       ctx.fillStyle = rgba(palette.primaryRgb, 0.88)
-      ctx.fill(impulsePath)
+      ctx.fill()
     }
   }
 
   if (ptr.active > 0.03 && !preview) {
+    ctx.beginPath()
+    let hasRay = false
     for (let i = 0; i < NEURAL_COUNT; i++) {
       const nx = NEURAL_PX[i] ?? 0
       const ny = NEURAL_PY[i] ?? 0
       const d = Math.hypot(px - nx, py - ny)
       if (d < pullRadius) {
-        const a = (1 - d / pullRadius) * ptr.active
-        ctx.beginPath()
         ctx.moveTo(px, py)
         ctx.lineTo(nx, ny)
-        ctx.strokeStyle = rgba(palette.primaryRgb, a * 0.72)
-        ctx.lineWidth = lw * 1.25
-        ctx.stroke()
+        hasRay = true
       }
+    }
+    if (hasRay) {
+      ctx.strokeStyle = rgba(palette.primaryRgb, 0.44 * ptr.active)
+      ctx.lineWidth = lw * 1.2
+      ctx.stroke()
     }
   }
 
+  // Батчинг ореолов и ядер узлов (3 прохода вместо 70+)
+  ctx.beginPath()
+  let hasRings = false
   for (let i = 0; i < NEURAL_COUNT; i++) {
+    const nb = NEURAL_BOOST[i] ?? 0
+    if (nb > 0.1 || i % 4 === 0) {
+      const nx = NEURAL_PX[i] ?? 0
+      const ny = NEURAL_PY[i] ?? 0
+      const rr = (NEURAL_PR[i] ?? 2) * 2.15
+      ctx.moveTo(nx + rr, ny)
+      ctx.arc(nx, ny, rr, 0, Math.PI * 2)
+      hasRings = true
+    }
+  }
+  if (hasRings) {
+    ctx.strokeStyle = rgba(palette.primaryRgb, isLight ? 0.38 : 0.42)
+    ctx.lineWidth = lw * 0.9
+    ctx.stroke()
+  }
+
+  ctx.beginPath()
+  for (let i = 0; i < NEURAL_COUNT; i++) {
+    const nb = NEURAL_BOOST[i] ?? 0
+    if (nb > 0.15 || i % 3 === 0) continue
     const nx = NEURAL_PX[i] ?? 0
     const ny = NEURAL_PY[i] ?? 0
     const nr = NEURAL_PR[i] ?? 2
-    const nb = NEURAL_BOOST[i] ?? 0
-    if (nb > 0.1 || i % 4 === 0) {
-      ctx.beginPath()
-      ctx.arc(nx, ny, nr * 2.15, 0, Math.PI * 2)
-      ctx.strokeStyle = rgba(palette.primaryRgb, (isLight ? 0.34 : 0.38) + nb * 0.45)
-      ctx.lineWidth = lw * 0.9
-      ctx.stroke()
-    }
-    ctx.beginPath()
+    ctx.moveTo(nx + nr, ny)
     ctx.arc(nx, ny, nr, 0, Math.PI * 2)
-    ctx.fillStyle = rgba(
-      nb > 0.15 || i % 3 === 0 ? palette.primaryRgb : palette.secondaryRgb,
-      Math.min(1, (isLight ? 0.78 : 0.82) + nb * 0.18)
-    )
-    ctx.fill()
   }
+  ctx.fillStyle = rgba(palette.secondaryRgb, isLight ? 0.78 : 0.82)
+  ctx.fill()
+
+  ctx.beginPath()
+  for (let i = 0; i < NEURAL_COUNT; i++) {
+    const nb = NEURAL_BOOST[i] ?? 0
+    if (!(nb > 0.15 || i % 3 === 0)) continue
+    const nx = NEURAL_PX[i] ?? 0
+    const ny = NEURAL_PY[i] ?? 0
+    const nr = NEURAL_PR[i] ?? 2
+    ctx.moveTo(nx + nr, ny)
+    ctx.arc(nx, ny, nr, 0, Math.PI * 2)
+  }
+  ctx.fillStyle = rgba(palette.primaryRgb, isLight ? 0.86 : 0.9)
+  ctx.fill()
   ctx.restore()
 }
 
@@ -1603,7 +1633,7 @@ function drawKineticSilk(
   const cursorRadius = diag * 0.24
   const cursorRadiusSq = Math.max(1, cursorRadius * cursorRadius)
   const baseLw = preview ? 0.8 : Math.max(0.85, Math.min(1.45, minDim / 760))
-  const samples = preview ? 30 : 80
+  const samples = preview ? 26 : 48
 
   const traceSmoothPolyline = (xs: Float64Array, ys: Float64Array, n: number): void => {
     if (n < 2) return
@@ -1750,8 +1780,7 @@ function drawKineticSilk(
     })
 
     let maxBend = 0
-    let crestX = 0
-    let crestY = 0
+    let crestIdx = 0
 
     for (let s = 0; s <= samples; s++) {
       const u = s / samples
@@ -1775,8 +1804,7 @@ function drawKineticSilk(
           const bendMag = Math.abs(disp)
           if (bendMag > maxBend) {
             maxBend = bendMag
-            crestX = x
-            crestY = y
+            crestIdx = s
           }
         }
       }
@@ -1790,17 +1818,26 @@ function drawKineticSilk(
     ctx.lineWidth = strokeW
     ctx.stroke()
 
-    if (!preview && maxBend > 2.2 && samples > 3) {
+    if (!preview && maxBend > 2.2 && samples > 4) {
       const shimmerStrength = Math.min(1, maxBend / (minDim * 0.085)) * ptr.active
       const shimmerAlpha = (isSoft ? 0.34 : 0.52) * shimmerStrength
-      const sheenR = cursorRadius * 0.42
-      const sheenGrad = ctx.createRadialGradient(crestX, crestY, 0, crestX, crestY, sheenR)
-      sheenGrad.addColorStop(0, rgba(palette.primaryRgb, shimmerAlpha))
-      sheenGrad.addColorStop(1, rgba(palette.primaryRgb, 0))
-      traceSmoothPolyline(SILK_PTS_X, SILK_PTS_Y, samples + 1)
-      ctx.strokeStyle = sheenGrad
-      ctx.lineWidth = strokeW * 1.65
-      ctx.stroke()
+      const s0 = Math.max(0, crestIdx - 5)
+      const s1 = Math.min(samples, crestIdx + 5)
+      if (s1 - s0 >= 2) {
+        ctx.beginPath()
+        ctx.moveTo(SILK_PTS_X[s0] ?? 0, SILK_PTS_Y[s0] ?? 0)
+        for (let k = s0 + 1; k < s1; k++) {
+          const cx0 = SILK_PTS_X[k] ?? 0
+          const cy0 = SILK_PTS_Y[k] ?? 0
+          const nx0 = SILK_PTS_X[k + 1] ?? cx0
+          const ny0 = SILK_PTS_Y[k + 1] ?? cy0
+          ctx.quadraticCurveTo(cx0, cy0, (cx0 + nx0) * 0.5, (cy0 + ny0) * 0.5)
+        }
+        ctx.lineTo(SILK_PTS_X[s1] ?? 0, SILK_PTS_Y[s1] ?? 0)
+        ctx.strokeStyle = rgba(palette.primaryRgb, shimmerAlpha)
+        ctx.lineWidth = strokeW * 1.55
+        ctx.stroke()
+      }
     }
   }
   ctx.restore()

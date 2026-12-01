@@ -81,17 +81,21 @@ code {
   display: block;
 }
 
-/* Когда WebGL2 активен в Liquid Glass на первом экране, облегчаем подложку шапки для чистого преломления Снелла, а при скролле возвращаем плотный молочно-обсидиановый матовый слой над проезжающим текстом */
-html[data-lg-webgl='1'][data-hole-mode='0'] .site-header {
-  transition: background-color 180ms ease-out;
-}
-
+/* Когда WebGL2 активен в Liquid Glass на первом экране, шапку целиком рисует WebGL2-линза Снелла (0 двойных рамок и 0 двойного blur!), а при скролле включается плотная матовая защита над проезжающим текстом */
 html[data-lg-webgl='1'][data-hole-mode='0']:not([data-scrolled='1']) .site-header {
-  background: rgba(0, 0, 0, 0.24);
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-color: transparent;
+  box-shadow: none;
 }
 
-html[data-lg-webgl='1'][data-hole-mode='0'][data-theme='light']:not([data-scrolled='1']) .site-header {
-  background: rgba(255, 255, 255, 0.34);
+html[data-lg-webgl='1'][data-hole-mode='0'][data-scrolled='1'] .site-header {
+  background: var(--glass-header);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border-color: var(--rim-glass);
+  box-shadow: var(--glass-bevel);
 }
 
 html[data-lg-webgl='1'][data-hole-mode='0'] .preview-window,
@@ -119,17 +123,16 @@ html[data-lg-webgl='1'][data-hole-mode='0'] .site-footer::before {
 .glass-capsule {
   position: relative;
   background: var(--glass-header);
-  backdrop-filter: blur(18px) saturate(145%);
-  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
   border: 1px solid var(--rim-glass);
   box-shadow: var(--glass-bevel);
 }
 
 .surface-pill {
   position: relative;
-  background: var(--glass-pill);
-  backdrop-filter: blur(14px) saturate(135%);
-  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  background-color: var(--glass-pill);
+  background-image: var(--glass-sheen);
   border: 1px solid var(--rim-glass);
   box-shadow: var(--glass-pill-bevel);
 }
@@ -288,6 +291,18 @@ html[data-lg-webgl='1'][data-hole-mode='0'] .site-footer::before {
 .surface-popover.phase-open {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  animation: popover-meniscus-in 185ms cubic-bezier(0.2, 1.06, 0.32, 1) both;
+}
+
+@keyframes popover-meniscus-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0) scale3d(0.96, 0.92, 1);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
 }
 
 .surface-popover.phase-open::after {
@@ -323,12 +338,14 @@ html[data-lg-webgl='1'][data-hole-mode='0'] .site-footer::before {
   justify-content: center;
   gap: 10px;
   min-height: 52px;
-  padding: 0 26px;
+  padding: 10px 26px;
   border-radius: 12px;
   background-color: var(--accent);
   color: var(--accent-on);
   font-size: 15px;
   font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
   letter-spacing: -0.01em;
   text-decoration: none;
   border: 1px solid var(--accent-border);
@@ -340,6 +357,11 @@ html[data-lg-webgl='1'][data-hole-mode='0'] .site-footer::before {
     transform 115ms cubic-bezier(0.2, 1, 0.3, 1),
     opacity 160ms ease-out;
   animation: perimeter-rim-ignite 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero-download-btn svg {
+  display: block;
+  flex-shrink: 0;
 }
 
 .hero-download-btn:active {
@@ -399,6 +421,11 @@ html[data-lg-webgl='1'][data-hole-mode='0'] .site-footer::before {
   animation: none;
 }
 
+.preview-scene.is-inactive * {
+  animation: none !important;
+  transition: none !important;
+}
+
 @keyframes scene-morph-forward {
   from {
     opacity: 0;
@@ -454,6 +481,7 @@ html[data-lg-webgl='1'][data-hole-mode='0'] .site-footer::before {
   .hero-download-btn,
   .preview-scene.is-active,
   .preview-scene.is-active.dir-backward,
+  .surface-popover.phase-open,
   .surface-popover.phase-open::after {
     animation: fade-only 120ms ease-out both;
   }

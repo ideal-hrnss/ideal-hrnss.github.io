@@ -120,7 +120,6 @@ export const SiteHeader = memo(function SiteHeader({
   const triggerRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const exitTimerRef = useRef<number | null>(null)
-  const enterRafRef = useRef<number | null>(null)
 
   const syncPopoverPlacement = useCallback(() => {
     const shell = shellRef.current
@@ -149,20 +148,12 @@ export const SiteHeader = memo(function SiteHeader({
       window.clearTimeout(exitTimerRef.current)
       exitTimerRef.current = null
     }
-    if (enterRafRef.current !== null) {
-      window.cancelAnimationFrame(enterRafRef.current)
-      enterRafRef.current = null
-    }
   }, [])
 
   const openPopover = useCallback(() => {
     clearTimers()
     syncPopoverPlacement()
-    setPopoverPhase('entering')
-    enterRafRef.current = window.requestAnimationFrame(() => {
-      setPopoverPhase('open')
-      enterRafRef.current = null
-    })
+    setPopoverPhase('open')
   }, [clearTimers, syncPopoverPlacement])
 
   const closePopover = useCallback(() => {

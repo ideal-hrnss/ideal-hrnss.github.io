@@ -78,11 +78,11 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
       const cssW = Math.max(1, Math.round(rect.width || window.innerWidth))
       const cssH = Math.max(1, Math.round(rect.height || window.innerHeight))
       isTouchViewport = coarsePointerQuery?.matches === true || cssW < 768
-      const maxDpr = isTouchViewport ? 1.5 : 2
+      const maxDpr = isTouchViewport ? 1.25 : 1.5
       const rawDpr = Math.min(window.devicePixelRatio || 1, maxDpr)
       const scaleCap = Math.min(
         1,
-        Math.sqrt((1920 * 1080) / Math.max(1, cssW * rawDpr * cssH * rawDpr))
+        Math.sqrt((1600 * 900) / Math.max(1, cssW * rawDpr * cssH * rawDpr))
       )
       dpr = Math.max(1, rawDpr * scaleCap)
       width = cssW
@@ -109,8 +109,7 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
         current.holeMode,
         false
       )
-      const seq = notifyWallpaperFramePainted()
-      canvas.dataset.frameSeq = String(seq)
+      notifyWallpaperFramePainted()
     }
 
     const shouldAnimate = (): boolean => inViewport && !reducedMotion
@@ -118,14 +117,27 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
     const subscription = masterFrameScheduler.subscribe(
       'DRAW_BACKDROP',
       ({ dtSec, elapsedSec }) => {
-        const prevNx = smoothPtr.nx
-        const prevNy = smoothPtr.ny
-        const lerp = 1 - Math.exp(-5.5 * dtSec)
-        smoothPtr.nx += (targetPtr.nx - smoothPtr.nx) * lerp
-        smoothPtr.ny += (targetPtr.ny - smoothPtr.ny) * lerp
-        smoothPtr.active += (targetPtr.active - smoothPtr.active) * lerp
-        smoothPtr.vx = smoothPtr.nx - prevNx
-        smoothPtr.vy = smoothPtr.ny - prevNy
+        if (finePointer) {
+          const prevNx = smoothPtr.nx
+          const prevNy = smoothPtr.ny
+          const dx = targetPtr.nx - smoothPtr.nx
+          const dy = targetPtr.ny - smoothPtr.ny
+          const da = targetPtr.active - smoothPtr.active
+          if (Math.abs(dx) > 0.0002 || Math.abs(dy) > 0.0002 || Math.abs(da) > 0.0005) {
+            const lerp = 1 - Math.exp(-5.5 * dtSec)
+            smoothPtr.nx += dx * lerp
+            smoothPtr.ny += dy * lerp
+            smoothPtr.active += da * lerp
+            smoothPtr.vx = smoothPtr.nx - prevNx
+            smoothPtr.vy = smoothPtr.ny - prevNy
+          } else {
+            smoothPtr.nx = targetPtr.nx
+            smoothPtr.ny = targetPtr.ny
+            smoothPtr.active = targetPtr.active
+            smoothPtr.vx = 0
+            smoothPtr.vy = 0
+          }
+        }
         lastElapsedSec = elapsedSec
         paint(elapsedSec, finePointer ? smoothPtr : RESTING_POINTER)
       },
