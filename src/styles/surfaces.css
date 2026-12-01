@@ -64,7 +64,7 @@ code {
   height: 100%;
 }
 
-/* WebGL2 композитор Liquid Glass & Hole Mode (Dual-Kawase + Снелл + колодцы uIsHole=1) */
+/* WebGL2 композитор Liquid Glass (Dual-Kawase + преломление Снелла) */
 .site-glass-webgl-canvas {
   position: fixed;
   top: 0;
@@ -78,22 +78,8 @@ code {
   display: block;
 }
 
-/* HiDPI 2D VFX оверлей двухсторонней волны переключения Liquid Glass <-> Hole Mode */
-.site-hole-fx-canvas {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100vh;
-  height: 100lvh;
-  transform: translate3d(0, 0, 0);
-  z-index: 55;
-  pointer-events: none;
-  display: block;
-}
-
 /* Когда WebGL2 активен в Liquid Glass на первом экране, шапку целиком рисует WebGL2-линза Снелла (0 двойных рамок и 0 двойного blur!), а при скролле включается плотная матовая защита над проезжающим текстом */
-html[data-lg-webgl='1'][data-hole-mode='0']:not([data-scrolled='1']) .site-header {
+html[data-lg-webgl='1']:not([data-scrolled='1']) .site-header {
   background: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -101,7 +87,7 @@ html[data-lg-webgl='1'][data-hole-mode='0']:not([data-scrolled='1']) .site-heade
   box-shadow: none;
 }
 
-html[data-lg-webgl='1'][data-hole-mode='0'][data-scrolled='1'] .site-header {
+html[data-lg-webgl='1'][data-scrolled='1'] .site-header {
   background: var(--glass-header);
   backdrop-filter: blur(14px) saturate(140%);
   -webkit-backdrop-filter: blur(14px) saturate(140%);
@@ -109,11 +95,11 @@ html[data-lg-webgl='1'][data-hole-mode='0'][data-scrolled='1'] .site-header {
   box-shadow: var(--glass-bevel);
 }
 
-html[data-lg-webgl='1'][data-hole-mode='0'] .preview-window,
-html[data-lg-webgl='1'][data-hole-mode='0'] .bento-card,
-html[data-lg-webgl='1'][data-hole-mode='0'] .pricing-card,
-html[data-lg-webgl='1'][data-hole-mode='0'] .donate-banner,
-html[data-lg-webgl='1'][data-hole-mode='0'] .site-footer {
+html[data-lg-webgl='1'] .preview-window,
+html[data-lg-webgl='1'] .bento-card,
+html[data-lg-webgl='1'] .pricing-card,
+html[data-lg-webgl='1'] .donate-banner,
+html[data-lg-webgl='1'] .site-footer {
   background: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -121,11 +107,11 @@ html[data-lg-webgl='1'][data-hole-mode='0'] .site-footer {
   box-shadow: none;
 }
 
-html[data-lg-webgl='1'][data-hole-mode='0'] .preview-window::before,
-html[data-lg-webgl='1'][data-hole-mode='0'] .bento-card::before,
-html[data-lg-webgl='1'][data-hole-mode='0'] .pricing-card::before,
-html[data-lg-webgl='1'][data-hole-mode='0'] .donate-banner::before,
-html[data-lg-webgl='1'][data-hole-mode='0'] .site-footer::before {
+html[data-lg-webgl='1'] .preview-window::before,
+html[data-lg-webgl='1'] .bento-card::before,
+html[data-lg-webgl='1'] .pricing-card::before,
+html[data-lg-webgl='1'] .donate-banner::before,
+html[data-lg-webgl='1'] .site-footer::before {
   display: none;
 }
 

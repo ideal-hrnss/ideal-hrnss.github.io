@@ -13,7 +13,6 @@ export interface SiteWallpaperCanvasProps {
   themeMode: ThemeMode
   themeAccent: ThemeAccent
   themeTone: ThemeTone
-  holeMode: boolean
 }
 
 const RESTING_POINTER: WallpaperPointerState = {
@@ -28,17 +27,16 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
   wallpaperId,
   themeMode,
   themeAccent,
-  themeTone,
-  holeMode
+  themeTone
 }: SiteWallpaperCanvasProps): React.JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const propsRef = useRef({ wallpaperId, themeMode, themeAccent, themeTone, holeMode })
+  const propsRef = useRef({ wallpaperId, themeMode, themeAccent, themeTone })
   const redrawRef = useRef<() => void>(() => undefined)
 
   useEffect(() => {
-    propsRef.current = { wallpaperId, themeMode, themeAccent, themeTone, holeMode }
+    propsRef.current = { wallpaperId, themeMode, themeAccent, themeTone }
     redrawRef.current()
-  }, [wallpaperId, themeMode, themeAccent, themeTone, holeMode])
+  }, [wallpaperId, themeMode, themeAccent, themeTone])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -169,7 +167,6 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
         current.themeTone,
         timeSec,
         ptr,
-        current.holeMode,
         false
       )
       notifyWallpaperFramePainted()

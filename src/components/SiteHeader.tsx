@@ -7,7 +7,7 @@ import {
   useState,
   type CSSProperties
 } from 'react'
-import { Download, Layers, Moon, Palette, Sparkles, Sun, X } from 'lucide-react'
+import { Download, Moon, Palette, Sparkles, Sun, X } from 'lucide-react'
 import type { SitePreferences } from '../hooks/useSitePreferences'
 import type { SiteDictionary } from '../i18n/translations'
 import {
@@ -18,7 +18,6 @@ import {
   type ThemeTone,
   type WallpaperId
 } from '../types/theme'
-import { getElementCenterOrigin } from '../utils/surfaceMorphBus'
 import { renderWallpaperThumbnail, WALLPAPER_CATALOG } from '../utils/wallpapers'
 import { IdealLogoMark } from './IdealLogoMark'
 
@@ -238,7 +237,6 @@ export const SiteHeader = memo(function SiteHeader({
   }, [popoverPhase, closePopover, syncPopoverPlacement])
 
   const isPopoverVisible = popoverPhase !== 'closed'
-  const isHole = prefs.surface === 'hole'
   const isDark = prefs.theme === 'dark'
 
   return (
@@ -269,18 +267,6 @@ export const SiteHeader = memo(function SiteHeader({
           </nav>
 
           <div className="header-controls">
-            <button
-              type="button"
-              className={`header-chip header-surface-desktop ${isHole ? 'is-active' : ''}`}
-              onClick={(e) => prefs.toggleSurface(getElementCenterOrigin(e.currentTarget))}
-              aria-label={dict.a11y.toggleSurface}
-              aria-pressed={isHole}
-              data-testid="header-surface-toggle"
-            >
-              <Layers size={15} aria-hidden="true" />
-              <span>{isHole ? dict.stylePopover.hole : dict.stylePopover.glass}</span>
-            </button>
-
             <button
               type="button"
               className="header-icon-btn"
@@ -362,28 +348,6 @@ export const SiteHeader = memo(function SiteHeader({
               >
                 <X size={15} aria-hidden="true" />
               </button>
-            </div>
-
-            <div className="style-section">
-              <span className="style-section-label">{dict.stylePopover.surfaceLabel}</span>
-              <div className="segmented-pair">
-                <button
-                  type="button"
-                  className={`seg-btn ${prefs.surface === 'glass' ? 'is-active' : ''}`}
-                  onClick={(e) => prefs.setSurface('glass', getElementCenterOrigin(e.currentTarget))}
-                  data-testid="style-surface-glass"
-                >
-                  {dict.stylePopover.glass}
-                </button>
-                <button
-                  type="button"
-                  className={`seg-btn ${prefs.surface === 'hole' ? 'is-active' : ''}`}
-                  onClick={(e) => prefs.setSurface('hole', getElementCenterOrigin(e.currentTarget))}
-                  data-testid="style-surface-hole"
-                >
-                  {dict.stylePopover.hole}
-                </button>
-              </div>
             </div>
 
             <div className="style-section">

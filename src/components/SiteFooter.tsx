@@ -46,7 +46,7 @@ export const SiteFooter = memo(function SiteFooter({
             </a>
             <p className="footer-tagline">{f.tagline}</p>
 
-            <div className="footer-operator-card" data-lg-surface="card" data-lg-hole-only="1">
+            <div className="footer-operator-card">
               <span className="footer-meta-label">{f.operatorLabel}</span>
               <strong className="footer-operator-name">{f.operatorValue}</strong>
               <div className="footer-meta-chips">

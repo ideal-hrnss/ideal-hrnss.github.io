@@ -4,9 +4,7 @@ import { masterFrameScheduler } from '../utils/frameScheduler'
 import {
   getLiveWallpaperCanvas,
   getWallpaperCssSize,
-  getWallpaperFrameSeq,
-  readHoleMorphSnapshot,
-  subscribeHoleMorphWake
+  getWallpaperFrameSeq
 } from '../utils/surfaceMorphBus'
 import { getWallpaperPalette } from '../utils/wallpapers'
 
@@ -15,7 +13,6 @@ export interface SiteGlassAndHoleCanvasProps {
   readonly themeAccent: ThemeAccent
   readonly themeTone: ThemeTone
   readonly wallpaperId: WallpaperId
-  readonly holeMode: boolean
 }
 
 type SiteSurfaceKind = 'header' | 'window' | 'widget' | 'card' | 'bubble' | 'bar'
@@ -23,8 +20,6 @@ type SiteSurfaceKind = 'header' | 'window' | 'widget' | 'card' | 'bubble' | 'bar
 interface TrackedSurface {
   readonly el: HTMLElement
   readonly kind: SiteSurfaceKind
-  readonly seed: number
-  readonly holeOnly: boolean
   readonly featured: boolean
   x: number
   y: number
@@ -44,10 +39,7 @@ interface BlurTarget {
   readonly height: number
 }
 
-const HOLE_CARD_SPAN_PX = 12
-const HOLE_COMPACT_SPAN_PX = 7.5
 const GLASS_PAD_PX = 14
-const HOLE_NOISE_SIZE = 256
 const MAX_CAPTURE_WIDTH = 960
 
 const VERT_SRC = `#version 300 es
@@ -110,12 +102,10 @@ precision highp float;
 uniform sampler2D uWallpaper;
 uniform sampler2D uBlurHalf;
 uniform sampler2D uBlurQuarter;
-uniform sampler2D uHoleNoise;
 uniform float uHasMipBlur;
 uniform vec2 uResolution;
 uniform vec2 uBufferSize;
 uniform vec2 uWallpaperSize;
-uniform float uDpr;
 uniform vec4 uRect;
 uniform float uRadius;
 uniform float uBezel;
@@ -128,27 +118,11 @@ uniform float uShadowStrength;
 uniform float uRimBoost;
 uniform float uSurfaceAlpha;
 uniform float uIsLight;
-uniform float uIsHoleCapable;
-uniform float uGlassCapable;
 uniform float uIsFeatured;
-uniform float uOuterSpan;
-uniform float uHoleSeed;
-uniform float uTime;
 uniform vec3 uAccentRgb;
 uniform vec3 uCursor;
-uniform float uHoleMorph;
-uniform float uHoleMorphActive;
-uniform float uHoleMorphDir;
-uniform vec2 uHoleOrigin;
-uniform float uHoleMaxRadius;
 
 out vec4 outColor;
-
-float hash21(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
-}
 
 float sdRoundedBox(vec2 p, vec2 b, float r) {
   vec2 q = abs(p) - b + vec2(r);
@@ -232,147 +206,7 @@ vec3 adjustSaturation(vec3 c, float sat) {
   return mix(vec3(luma), c, sat);
 }
 
-vec4 evalHoleSurface(vec2 fragCss, vec2 p, vec2 halfSize, float r, float d, float holeScale) {
-  vec2 seedUv = vec2(uHoleSeed * 0.1731, uHoleSeed * 0.1173);
-  vec2 rimDrift = vec2(
-    sin(uTime * 0.62 + uHoleSeed * 0.61),
-    cos(uTime * 0.51 - uHoleSeed * 0.43)
-  ) * 0.0075;
-  vec4 nCoarse = texture(uHoleNoise, p * 0.0022 + seedUv + rimDrift * 0.4);
-  vec4 nDetail = texture(uHoleNoise, p * 0.0072 + seedUv * 1.9 + vec2(0.37, -0.29) + rimDrift);
-
-  float nLow = nCoarse.r - 0.5;
-  float nMid = nCoarse.g - 0.5;
-  float nFine = nDetail.g - 0.5;
-  float edgeBreath = sin(uTime * 0.95 + uHoleSeed * 0.9 + nLow * 6.2831853) * 0.24;
-  // Деликатная живая микро-фактура разлома (<= 2.2px): плашки остаются геометрически ровными и не налезают на соседей
-  float edgeWarp = (nLow * 1.95 + nMid * 0.78 + nFine * 0.28 + edgeBreath) * holeScale;
-  float dHole = d + edgeWarp;
-
-  float span = max(uOuterSpan, 4.0);
-  if (dHole > span) return vec4(0.0);
-
-  float h0 = nDetail.r;
-  vec2 bumpGrad = (nDetail.ba - vec2(0.5)) * 1.65 * holeScale;
-  vec2 baseGrad = sdRoundedBoxGrad(p, halfSize, r);
-  vec2 holeNormal = normalize(baseGrad + bumpGrad * 0.35);
-  vec2 tang = vec2(-holeNormal.y, holeNormal.x);
-
-  float perimAng = atan(p.y, p.x);
-  float sway = sin(uTime * 0.85 + uHoleSeed * 0.37) * 1.4 + cos(uTime * 0.45 - uHoleSeed * 0.23) * 0.7;
-  float fallWave = sin(perimAng * 2.0 + sway + nLow * 3.8);
-  float grain = hash21(fragCss * 0.75 + seedUv * 97.0);
-  float alphaBase = clamp(uSurfaceAlpha * holeScale, 0.0, 1.0);
-
-  float edgeBand = exp(-abs(dHole - 0.8) / 3.2);
-  float rimSparkle = 0.0;
-  if (edgeBand > 0.1) {
-    vec2 spCoord = (p + holeNormal * (uTime * 2.8) + vec2(uHoleSeed * 13.7, -uHoleSeed * 9.3)) / 9.0;
-    vec2 spCell = floor(spCoord);
-    vec2 spUv = fract(spCoord) - vec2(0.5);
-    float cellRnd = hash21(spCell + vec2(uHoleSeed * 0.71, uHoleSeed * 0.31));
-    if (cellRnd > 0.88) {
-      float phase = cellRnd * 47.0 + uHoleSeed * 2.3;
-      float freq = 1.25 + fract(cellRnd * 19.3) * 1.45;
-      float twinkle = pow(0.5 + 0.5 * sin(uTime * freq + phase), 16.0);
-      vec2 jitter = (vec2(hash21(spCell * 1.9 + 3.1), hash21(spCell * 2.7 + 7.4)) - 0.5) * 0.42;
-      float pinpoint = smoothstep(0.26, 0.04, length(spUv - jitter));
-      rimSparkle = pinpoint * twinkle * edgeBand;
-    }
-  }
-
-  float lightMode = step(0.5, uIsLight);
-  vec3 darkAbyss = vec3(0.0) + vec3(max(0.0, (grain - 0.5) * 0.006));
-  vec3 lightFloor = vec3(0.978) + vec3((grain - 0.5) * 0.006);
-  float wallShade = dot(-holeNormal, vec2(-0.70710678, -0.70710678));
-  float wallShade01 = clamp(wallShade * 0.5 + 0.5, 0.0, 1.0);
-  vec3 sparkCol = mix(
-    mix(vec3(0.92), uAccentRgb, uIsFeatured * 0.55),
-    mix(vec3(0.22), uAccentRgb, 0.45 + uIsFeatured * 0.35),
-    lightMode
-  );
-
-  // Компактный внешний склон затягивания обоев без грязного серого ореола вокруг карточки
-  if (dHole > 0.0) {
-    float normSpan = clamp(1.0 - dHole / span, 0.0, 1.0);
-    float pullCurve = normSpan * normSpan * (3.0 - 2.0 * normSpan);
-    float dispMag = pullCurve * (13.5 + (h0 - 0.45) * 4.5) * holeScale;
-    float swirlMag = pullCurve * fallWave * 2.0 * holeScale;
-    vec2 samplePos = fragCss - holeNormal * dispMag + tang * swirlMag;
-    float outerBlur = pullCurve * 3.5 * holeScale;
-
-    float chromaShift = pullCurve * 1.8 * holeScale;
-    vec3 colC = sampleDualKawase(samplePos, outerBlur);
-    vec3 colR = sampleDualKawase(samplePos - holeNormal * chromaShift, outerBlur);
-    vec3 colB = sampleDualKawase(samplePos + holeNormal * chromaShift, outerBlur);
-    vec3 warpedWp = vec3(colR.r, colC.g, colB.b);
-
-    float slopeShadowDark = mix(1.0, 0.32, pow(pullCurve, 1.25));
-    vec3 slopeDark = mix(darkAbyss, warpedWp, slopeShadowDark);
-    vec3 slopeLight = mix(warpedWp, vec3(0.945), pullCurve * 0.32);
-
-    vec3 slopeCol = mix(slopeDark, slopeLight, lightMode);
-    slopeCol += sparkCol * rimSparkle * mix(0.32, 0.18, lightMode);
-
-    float outA = clamp(pullCurve * 0.82 * alphaBase, 0.0, 1.0);
-    if (outA < 0.004) return vec4(0.0);
-    return vec4(slopeCol * outA, outA);
-  }
-
-  float depth = max(-dHole, 0.0);
-  // Аккуратная кромка разлома у периметра колодца (чёткая геометрия во всех 4 матрицах)
-  float innerLip = exp(-depth / 2.2);
-  vec3 lipTintDark = mix(vec3(0.14), uAccentRgb, 0.25 + uIsFeatured * 0.45) * innerLip * (0.38 + max(wallShade, 0.0) * 0.35);
-  vec3 lipTintLight = mix(vec3(0.78), uAccentRgb, 0.18 + uIsFeatured * 0.42);
-
-  if (depth >= 24.0) {
-    vec3 cavityColFast = mix(darkAbyss, lightFloor, lightMode);
-    float cavityAFast = clamp(mix(0.992, 0.985, lightMode) * alphaBase, 0.0, 1.0);
-    return vec4(cavityColFast * cavityAFast, cavityAFast);
-  }
-
-  float wallFalloff = exp(-depth / 9.5);
-  float wallPull = (14.0 + depth * 1.45 + (h0 - 0.45) * 4.5) * holeScale;
-  float wallSwirl = wallFalloff * fallWave * 2.2 * holeScale;
-  vec2 wallSamplePos = fragCss - holeNormal * wallPull + tang * wallSwirl;
-  float wallBlur = (4.0 + depth * 0.42) * holeScale;
-
-  float wallChroma = wallFalloff * 2.0 * holeScale;
-  vec3 wC = sampleDualKawase(wallSamplePos, wallBlur);
-  vec3 wR = sampleDualKawase(wallSamplePos - holeNormal * wallChroma, wallBlur);
-  vec3 wB = sampleDualKawase(wallSamplePos + holeNormal * wallChroma, wallBlur);
-  vec3 wallWp = vec3(wR.r, wC.g, wB.b);
-
-  float deepMask = smoothstep(0.0, 22.0, depth);
-  vec3 fallingDark = wallWp * 0.24 * wallFalloff + lipTintDark + sparkCol * rimSparkle * 0.24 * wallFalloff;
-  vec3 cavityDark = mix(darkAbyss + fallingDark, darkAbyss, deepMask);
-
-  // Направленная вогнутая светотень -45° в светлой чаше без серых пятен
-  vec3 lightWallShade = mix(vec3(0.895), vec3(0.992), wallShade01);
-  lightWallShade = mix(lightWallShade, lipTintLight, innerLip * (0.42 + uIsFeatured * 0.25));
-  vec3 lightWallCol = mix(lightWallShade, wallWp * 0.96, 0.22 * wallFalloff);
-  vec3 cavityLight = mix(lightFloor, lightWallCol, 0.76 * wallFalloff);
-  cavityLight = mix(cavityLight, lightFloor, deepMask * 0.9);
-  cavityLight += sparkCol * rimSparkle * 0.14 * wallFalloff;
-
-  vec3 cavityCol = mix(cavityDark, cavityLight, lightMode);
-  float cavityA = clamp(
-    mix(mix(0.965, 0.955, lightMode), mix(0.992, 0.985, lightMode), deepMask) * alphaBase,
-    0.0,
-    1.0
-  );
-  return vec4(cavityCol * cavityA, cavityA);
-}
-
-vec4 evalGlassSurface(
-  vec2 fragCss,
-  vec2 p,
-  vec2 halfSize,
-  float r,
-  float d,
-  float glassScale,
-  float crest
-) {
+vec4 evalGlassSurface(vec2 fragCss, vec2 p, vec2 halfSize, float r, float d) {
   if (d > 1.0) {
     float shadowOffsetD = sdRoundedBox(p - vec2(0.0, 4.5), halfSize, r);
     float sh = exp(-max(shadowOffsetD, 0.0) * 0.24) * uShadowStrength;
@@ -388,7 +222,7 @@ vec4 evalGlassSurface(
       outerGlowAlpha = max(outerGlowAlpha, cMask * 0.22);
     }
 
-    float combA = max(sh, outerGlowAlpha) * clamp(uSurfaceAlpha * glassScale, 0.0, 1.0);
+    float combA = max(sh, outerGlowAlpha) * clamp(uSurfaceAlpha, 0.0, 1.0);
     if (combA < 0.003) return vec4(0.0);
     vec3 finOutRgb = mix(vec3(0.0), outerGlowRgb, clamp(outerGlowAlpha / max(max(sh, outerGlowAlpha), 0.001), 0.0, 1.0));
     return vec4(finOutRgb * combA, combA);
@@ -403,10 +237,9 @@ vec4 evalGlassSurface(
   float innerBand = smoothstep(0.0, 0.24, t) * (1.0 - smoothstep(0.28, 0.92, t));
   vec2 grad = sdRoundedBoxGrad(p, halfSize, r);
 
-  float dispBoost = uDispersion * (1.0 + crest * 1.35);
   vec2 refractShift = -grad * edgeCurve * bezel * 1.55 * uRefract;
   vec2 centerDome = -(p / max(halfSize, vec2(1.0))) * 3.2 * uRefract;
-  vec2 dispShift = -grad * edgeCurve * bezel * dispBoost * uRefract;
+  vec2 dispShift = -grad * edgeCurve * bezel * uDispersion * uRefract;
 
   float blurPx = (uFrostPx <= 0.001 && edgeCurve <= 0.03) ? 0.0 : (uFrostPx + edgeCurve * 2.2);
   vec2 baseSample = fragCss + refractShift + centerDome;
@@ -456,13 +289,6 @@ vec4 evalGlassSurface(
   float bevelGlint = (pow(keyDot, 2.2) * 0.22 + pow(fillDot, 2.8) * 0.11) * (edgeCurve * 0.7 + innerBand * 0.5) * uRimBoost;
   glassCol += vec3(1.0) * bevelGlint;
 
-  if (crest > 0.01) {
-    vec3 crestCol = (uIsLight > 0.5)
-      ? mix(vec3(0.18), uAccentRgb, 0.55)
-      : mix(vec3(1.0), uAccentRgb, 0.6);
-    glassCol = mix(glassCol, crestCol, crest * (0.12 + edgeCurve * 0.24));
-  }
-
   float dynamicRimBoost = uIsFeatured * 0.35;
   vec3 dynamicRimTint = uAccentRgb * (uIsFeatured * (edgeCurve * 0.16 + 0.02));
   if (uCursor.z > 0.005) {
@@ -491,7 +317,7 @@ vec4 evalGlassSurface(
 
   float outsideShadow = exp(-max(d, 0.0) * 0.24) * uShadowStrength;
   vec3 finalRgb = mix(vec3(0.0), glassCol, mask);
-  float finalAlpha = max(mask, outsideShadow) * clamp(uSurfaceAlpha * glassScale, 0.0, 1.0);
+  float finalAlpha = max(mask, outsideShadow) * clamp(uSurfaceAlpha, 0.0, 1.0);
   return vec4(finalRgb * finalAlpha, finalAlpha);
 }
 
@@ -507,124 +333,13 @@ void main() {
   float r = min(uRadius, min(halfSize.x, halfSize.y));
   float d = sdRoundedBox(p, halfSize, r);
 
-  float localHole = clamp(uHoleMorph, 0.0, 1.0);
-  if (uHoleMorphActive > 0.5) {
-    float distOrig = length(fragCss - uHoleOrigin);
-    if (uHoleMorphDir > 0.0) {
-      float waveR = (1.0 - pow(1.0 - localHole, 3.1)) * uHoleMaxRadius;
-      localHole = 1.0 - smoothstep(waveR - 46.0, waveR + 46.0, distOrig);
-    } else {
-      float waveR = (1.0 - pow(localHole, 3.0)) * uHoleMaxRadius;
-      float localGlass = 1.0 - smoothstep(waveR - 62.0, waveR + 62.0, distOrig);
-      localHole = 1.0 - localGlass;
-    }
-  }
+  if (d > 14.0) discard;
 
-  float glassWeight = (1.0 - localHole) * uGlassCapable;
-  float holeWeight = localHole * uIsHoleCapable;
-  float crest = (uHoleMorphActive > 0.5) ? (4.0 * localHole * (1.0 - localHole)) : 0.0;
-
-  if (glassWeight < 0.004 && holeWeight < 0.004) discard;
-
-  vec4 glassCol = vec4(0.0);
-  if (glassWeight >= 0.004 && d <= 14.0) {
-    glassCol = evalGlassSurface(fragCss, p, halfSize, r, d, glassWeight, crest);
-  }
-
-  vec4 holeCol = vec4(0.0);
-  if (holeWeight >= 0.004) {
-    holeCol = evalHoleSurface(fragCss, p, halfSize, r, d, holeWeight);
-  }
-
-  vec4 combined = glassCol + holeCol;
-  if (combined.a < 0.003) discard;
-  outColor = combined;
+  vec4 glassCol = evalGlassSurface(fragCss, p, halfSize, r, d);
+  if (glassCol.a < 0.003) discard;
+  outColor = glassCol;
 }
 `
-
-function periodicHash(ix: number, iy: number, period: number, seed: number): number {
-  const x = ((ix % period) + period) % period
-  const y = ((iy % period) + period) % period
-  let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 1442695041)
-  h = (h ^ (h >>> 13)) >>> 0
-  h = Math.imul(h, 1274126177) >>> 0
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296
-}
-
-function periodicNoise(u: number, v: number, period: number, seed: number): number {
-  const x = u * period
-  const y = v * period
-  const ix = Math.floor(x)
-  const iy = Math.floor(y)
-  const fx = x - ix
-  const fy = y - iy
-  const ux = fx * fx * (3 - 2 * fx)
-  const uy = fy * fy * (3 - 2 * fy)
-  const a = periodicHash(ix, iy, period, seed)
-  const b = periodicHash(ix + 1, iy, period, seed)
-  const c = periodicHash(ix, iy + 1, period, seed)
-  const d = periodicHash(ix + 1, iy + 1, period, seed)
-  return (a + (b - a) * ux) * (1 - uy) + (c + (d - c) * ux) * uy
-}
-
-function periodicFbm(u: number, v: number, basePeriod: number, seed: number): number {
-  let sum = 0
-  let amp = 0.52
-  let norm = 0
-  let period = basePeriod
-  for (let oct = 0; oct < 4; oct++) {
-    sum += amp * periodicNoise(u, v, period, seed + oct * 31)
-    norm += amp
-    period *= 2
-    amp *= 0.48
-  }
-  return sum / norm
-}
-
-let cachedHoleNoiseBytes: Uint8Array | null = null
-
-function getHoleNoisePixels(): Uint8Array {
-  if (cachedHoleNoiseBytes) return cachedHoleNoiseBytes
-  const size = HOLE_NOISE_SIZE
-  const lowField = new Float32Array(size * size)
-  const midField = new Float32Array(size * size)
-  for (let y = 0; y < size; y++) {
-    const v = y / size
-    for (let x = 0; x < size; x++) {
-      const u = x / size
-      const idx = y * size + x
-      lowField[idx] = periodicFbm(u, v, 8, 17)
-      midField[idx] = periodicFbm(u + 0.37, v + 0.61, 20, 89)
-    }
-  }
-  const data = new Uint8Array(size * size * 4)
-  for (let y = 0; y < size; y++) {
-    const ym = (y - 1 + size) % size
-    const yp = (y + 1) % size
-    for (let x = 0; x < size; x++) {
-      const xm = (x - 1 + size) % size
-      const xp = (x + 1) % size
-      const idx = y * size + x
-      const rVal = lowField[idx] ?? 0.5
-      const gVal = midField[idx] ?? 0.5
-      const dx = ((lowField[y * size + xp] ?? 0.5) - (lowField[y * size + xm] ?? 0.5)) * 6.5
-      const dy = ((lowField[yp * size + x] ?? 0.5) - (lowField[ym * size + x] ?? 0.5)) * 6.5
-      const p = idx * 4
-      data[p] = Math.max(0, Math.min(255, Math.round(rVal * 255)))
-      data[p + 1] = Math.max(0, Math.min(255, Math.round(gVal * 255)))
-      data[p + 2] = Math.max(
-        0,
-        Math.min(255, Math.round((0.5 + Math.max(-0.5, Math.min(0.5, dx))) * 255))
-      )
-      data[p + 3] = Math.max(
-        0,
-        Math.min(255, Math.round((0.5 + Math.max(-0.5, Math.min(0.5, dy))) * 255))
-      )
-    }
-  }
-  cachedHoleNoiseBytes = data
-  return data
-}
 
 function compileShader(gl: WebGL2RenderingContext, type: number, src: string): WebGLShader | null {
   const shader = gl.createShader(type)
@@ -709,23 +424,6 @@ function parseSurfaceKind(value: string | undefined): SiteSurfaceKind | null {
   return null
 }
 
-function isTierBKind(kind: SiteSurfaceKind): boolean {
-  return kind === 'card' || kind === 'bubble' || kind === 'bar'
-}
-
-function isCompactHoleKind(kind: SiteSurfaceKind): boolean {
-  return kind === 'bubble' || kind === 'bar'
-}
-
-function hashSeedString(str: string): number {
-  let h = 2166136261
-  for (let i = 0; i < str.length; i++) {
-    h ^= str.charCodeAt(i)
-    h = Math.imul(h, 16777619)
-  }
-  return ((h >>> 0) % 1000) / 10
-}
-
 function getSurfaceStyleParams(
   kind: SiteSurfaceKind,
   isLight: boolean
@@ -753,7 +451,7 @@ function getSurfaceStyleParams(
   }
   if (kind === 'window') {
     return {
-      bezel: 18,
+      bezel: 16,
       refract: 0.94,
       dispersion: 0.24,
       frostPx: 16.5,
@@ -800,7 +498,7 @@ function getSurfaceStyleParams(
     }
   }
   return {
-    bezel: 16,
+    bezel: 14,
     refract: 0.9,
     dispersion: 0.22,
     frostPx: 17.5,
@@ -815,17 +513,16 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
   themeMode,
   themeAccent,
   themeTone,
-  wallpaperId,
-  holeMode
+  wallpaperId
 }: SiteGlassAndHoleCanvasProps): React.JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const propsRef = useRef({ themeMode, themeAccent, themeTone, wallpaperId, holeMode })
+  const propsRef = useRef({ themeMode, themeAccent, themeTone, wallpaperId })
   const wakeRef = useRef<() => void>(() => undefined)
 
   useEffect(() => {
-    propsRef.current = { themeMode, themeAccent, themeTone, wallpaperId, holeMode }
+    propsRef.current = { themeMode, themeAccent, themeTone, wallpaperId }
     wakeRef.current()
-  }, [themeMode, themeAccent, themeTone, wallpaperId, holeMode])
+  }, [themeMode, themeAccent, themeTone, wallpaperId])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -911,24 +608,6 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       new Uint8Array([0, 0, 0, 255])
     )
 
-    const noiseTex = gl.createTexture()
-    gl.bindTexture(gl.TEXTURE_2D, noiseTex)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-    gl.texImage2D(
-      gl.TEXTURE_2D,
-      0,
-      gl.RGBA,
-      HOLE_NOISE_SIZE,
-      HOLE_NOISE_SIZE,
-      0,
-      gl.RGBA,
-      gl.UNSIGNED_BYTE,
-      getHoleNoisePixels()
-    )
-
     // Компактный промежуточный буфер захвата для мгновенного GPU->GPU даунскейла обоев перед Dual-Kawase
     const captureCanvas = document.createElement('canvas')
     const captureCtx = captureCanvas.getContext('2d', { alpha: false })
@@ -937,12 +616,10 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       uWallpaper: gl.getUniformLocation(mainProg, 'uWallpaper'),
       uBlurHalf: gl.getUniformLocation(mainProg, 'uBlurHalf'),
       uBlurQuarter: gl.getUniformLocation(mainProg, 'uBlurQuarter'),
-      uHoleNoise: gl.getUniformLocation(mainProg, 'uHoleNoise'),
       uHasMipBlur: gl.getUniformLocation(mainProg, 'uHasMipBlur'),
       uResolution: gl.getUniformLocation(mainProg, 'uResolution'),
       uBufferSize: gl.getUniformLocation(mainProg, 'uBufferSize'),
       uWallpaperSize: gl.getUniformLocation(mainProg, 'uWallpaperSize'),
-      uDpr: gl.getUniformLocation(mainProg, 'uDpr'),
       uRect: gl.getUniformLocation(mainProg, 'uRect'),
       uPad: gl.getUniformLocation(mainProg, 'uPad'),
       uRadius: gl.getUniformLocation(mainProg, 'uRadius'),
@@ -956,19 +633,9 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       uRimBoost: gl.getUniformLocation(mainProg, 'uRimBoost'),
       uSurfaceAlpha: gl.getUniformLocation(mainProg, 'uSurfaceAlpha'),
       uIsLight: gl.getUniformLocation(mainProg, 'uIsLight'),
-      uIsHoleCapable: gl.getUniformLocation(mainProg, 'uIsHoleCapable'),
-      uGlassCapable: gl.getUniformLocation(mainProg, 'uGlassCapable'),
       uIsFeatured: gl.getUniformLocation(mainProg, 'uIsFeatured'),
-      uOuterSpan: gl.getUniformLocation(mainProg, 'uOuterSpan'),
-      uHoleSeed: gl.getUniformLocation(mainProg, 'uHoleSeed'),
-      uTime: gl.getUniformLocation(mainProg, 'uTime'),
       uAccentRgb: gl.getUniformLocation(mainProg, 'uAccentRgb'),
-      uCursor: gl.getUniformLocation(mainProg, 'uCursor'),
-      uHoleMorph: gl.getUniformLocation(mainProg, 'uHoleMorph'),
-      uHoleMorphActive: gl.getUniformLocation(mainProg, 'uHoleMorphActive'),
-      uHoleMorphDir: gl.getUniformLocation(mainProg, 'uHoleMorphDir'),
-      uHoleOrigin: gl.getUniformLocation(mainProg, 'uHoleOrigin'),
-      uHoleMaxRadius: gl.getUniformLocation(mainProg, 'uHoleMaxRadius')
+      uCursor: gl.getUniformLocation(mainProg, 'uCursor')
     }
 
     const kawaseLoc = {
@@ -1050,7 +717,6 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
     const syncTrackedElements = (): void => {
       const nodes = document.querySelectorAll('[data-lg-surface]')
       const seen = new Set<HTMLElement>()
-      let idx = 0
       let changed = false
       for (const node of nodes) {
         if (!(node instanceof HTMLElement)) continue
@@ -1058,12 +724,9 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
         if (!kind) continue
         seen.add(node)
         if (!trackedMap.has(node)) {
-          const seedKey = node.dataset.testid ?? `${kind}-${String(idx)}`
           const entry: TrackedSurface = {
             el: node,
             kind,
-            seed: hashSeedString(seedKey),
-            holeOnly: node.dataset.lgHoleOnly === '1',
             featured:
               node.dataset.lgFeatured === '1' || node.classList.contains('pricing-card--featured'),
             x: 0,
@@ -1085,7 +748,6 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
           }
           ro?.observe(node)
         }
-        idx += 1
       }
       for (const [el] of trackedMap) {
         if (!seen.has(el)) {
@@ -1298,9 +960,8 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
     }
 
     const readLayout = (now: number): void => {
-      const morphActive = readHoleMorphSnapshot().active
       const hasMoving = pruneMovingTargets(now)
-      const movingNow = hasMoving || now < scrollUntilMs || now < motionUntilMs || morphActive
+      const movingNow = hasMoving || now < scrollUntilMs || now < motionUntilMs
       if (!rectsDirty && !stylesDirtyAll && !movingNow) {
         readSub.setActive(false)
         return
@@ -1373,13 +1034,8 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       }
     }
 
-    const renderComposite = (elapsedSec: number, dtSec: number): void => {
+    const renderComposite = (dtSec: number): void => {
       if (contextLost || reducedTransparency) return
-      const morph = readHoleMorphSnapshot()
-      if (morph.active && !readSub.isActive) {
-        rectsDirty = true
-        readLayout(getNow())
-      }
 
       const current = propsRef.current
       const seq = getWallpaperFrameSeq()
@@ -1391,7 +1047,7 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
         cursor.active = cursor.targetActive
       }
 
-      if (!needsDraw && seq === lastUploadedSeq && !morph.active && cursor.active < 0.01) {
+      if (!needsDraw && seq === lastUploadedSeq && cursor.active < 0.01) {
         return
       }
       needsDraw = false
@@ -1401,14 +1057,7 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       for (let i = 0; i < frameSurfaces.length; i++) {
         const s = frameSurfaces[i]
         if (!s) continue
-        const holeCapable = isTierBKind(s.kind)
-        const glassCapable = !s.holeOnly && !(s.kind === 'header' && isScrolled)
-        if (!morph.active) {
-          if (current.holeMode && !holeCapable) continue
-          if (!current.holeMode && !glassCapable) continue
-        } else if (!holeCapable && !glassCapable) {
-          continue
-        }
+        if (s.kind === 'header' && isScrolled) continue
         activeDrawList.push(s)
       }
 
@@ -1464,18 +1113,12 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
         gl.uniform1i(mainLoc.uBlurQuarter, 2)
       }
 
-      gl.activeTexture(gl.TEXTURE3)
-      gl.bindTexture(gl.TEXTURE_2D, noiseTex)
-      gl.uniform1i(mainLoc.uHoleNoise, 3)
-
       const wpSize = getWallpaperCssSize()
       gl.uniform1f(mainLoc.uHasMipBlur, hasMip ? 1 : 0)
       gl.uniform2f(mainLoc.uResolution, cssW, cssH)
       gl.uniform2f(mainLoc.uBufferSize, canvas.width, canvas.height)
       gl.uniform2f(mainLoc.uWallpaperSize, wpSize.width, wpSize.height)
-      gl.uniform1f(mainLoc.uDpr, dpr)
       gl.uniform1f(mainLoc.uIsLight, isLight ? 1 : 0)
-      gl.uniform1f(mainLoc.uTime, elapsedSec)
       gl.uniform3f(mainLoc.uAccentRgb, accR, accG, accB)
       gl.uniform3f(
         mainLoc.uCursor,
@@ -1484,31 +1127,13 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
         finePointer ? cursor.active : 0
       )
 
-      const effectiveMorph = morph.active ? morph.morph : current.holeMode ? 1 : 0
-      gl.uniform1f(mainLoc.uHoleMorph, effectiveMorph)
-      gl.uniform1f(mainLoc.uHoleMorphActive, morph.active ? 1 : 0)
-      gl.uniform1f(mainLoc.uHoleMorphDir, morph.direction)
-      gl.uniform2f(
-        mainLoc.uHoleOrigin,
-        morph.originX - canvasOffsetX,
-        morph.originY - canvasOffsetY
-      )
-      gl.uniform1f(mainLoc.uHoleMaxRadius, morph.maxRadius)
-
       for (let i = 0; i < activeDrawList.length; i++) {
         const s = activeDrawList[i]
         if (!s) continue
-        const holeCapable = isTierBKind(s.kind)
-        const glassCapable = !s.holeOnly && !(s.kind === 'header' && isScrolled)
-        const outerSpan = isCompactHoleKind(s.kind) ? HOLE_COMPACT_SPAN_PX : HOLE_CARD_SPAN_PX
-        const pad =
-          holeCapable && (current.holeMode || morph.active)
-            ? Math.ceil(outerSpan + 2)
-            : GLASS_PAD_PX
         const params = getSurfaceStyleParams(s.kind, isLight)
 
         gl.uniform4f(mainLoc.uRect, s.x, s.y, s.w, s.h)
-        gl.uniform1f(mainLoc.uPad, pad)
+        gl.uniform1f(mainLoc.uPad, GLASS_PAD_PX)
         gl.uniform1f(mainLoc.uRadius, s.radius)
         gl.uniform1f(mainLoc.uBezel, params.bezel)
         gl.uniform1f(mainLoc.uRefract, params.refract)
@@ -1519,11 +1144,7 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
         gl.uniform1f(mainLoc.uShadowStrength, params.shadow)
         gl.uniform1f(mainLoc.uRimBoost, params.rimBoost)
         gl.uniform1f(mainLoc.uSurfaceAlpha, s.alpha)
-        gl.uniform1f(mainLoc.uIsHoleCapable, holeCapable ? 1 : 0)
-        gl.uniform1f(mainLoc.uGlassCapable, glassCapable ? 1 : 0)
         gl.uniform1f(mainLoc.uIsFeatured, s.featured ? 1 : 0)
-        gl.uniform1f(mainLoc.uOuterSpan, outerSpan)
-        gl.uniform1f(mainLoc.uHoleSeed, s.seed)
         gl.drawArrays(gl.TRIANGLES, 0, 6)
       }
       gl.bindVertexArray(null)
@@ -1554,8 +1175,8 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
 
     const compositeSub = masterFrameScheduler.subscribe(
       'COMPOSITE_FX',
-      ({ elapsedSec, dtSec }) => {
-        renderComposite(elapsedSec, dtSec)
+      ({ dtSec }) => {
+        renderComposite(dtSec)
       },
       !reducedMotion
     )
@@ -1564,7 +1185,7 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       wakeLayout(refreshStyles)
       if (reducedMotion) {
         readLayout(getNow())
-        renderComposite(0, 1 / 60)
+        renderComposite(1 / 60)
       }
     }
 
@@ -1572,13 +1193,6 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       syncTrackedElements()
       paintOnce(true)
     }
-
-    const unsubMorph = subscribeHoleMorphWake(() => {
-      wakeLayout(true)
-      if (reducedMotion) {
-        paintOnce(true)
-      }
-    })
 
     const onScroll = (): void => {
       scrollUntilMs = getNow() + 260
@@ -1696,7 +1310,6 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
 
     return () => {
       wakeRef.current = () => undefined
-      unsubMorph()
       readSub.unsubscribe()
       compositeSub.unsubscribe()
       io?.disconnect()
@@ -1724,7 +1337,6 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       deleteBlurTarget(gl, blurHalf)
       deleteBlurTarget(gl, blurQuarter)
       gl.deleteTexture(wpTex)
-      gl.deleteTexture(noiseTex)
       gl.deleteBuffer(quadBuf)
       gl.deleteVertexArray(quadVao)
       gl.deleteProgram(mainProg)

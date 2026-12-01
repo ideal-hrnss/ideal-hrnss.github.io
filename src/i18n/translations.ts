@@ -34,9 +34,6 @@ export interface SiteDictionary {
   }
   readonly stylePopover: {
     readonly title: string
-    readonly surfaceLabel: string
-    readonly glass: string
-    readonly hole: string
     readonly themeLabel: string
     readonly dark: string
     readonly light: string
@@ -59,9 +56,6 @@ export interface SiteDictionary {
     readonly copyForPc: string
     readonly copiedToast: string
     readonly mobileHint: string
-    readonly tryMatrixHint: string
-    readonly switchGlass: string
-    readonly switchHole: string
   }
   readonly preview: {
     readonly sessionTitle: string
@@ -212,7 +206,6 @@ export interface SiteDictionary {
     readonly mainNav: string
     readonly toggleLang: string
     readonly toggleTheme: string
-    readonly toggleSurface: string
     readonly openStylePanel: string
     readonly closeStylePanel: string
     readonly previewTabs: string
@@ -235,9 +228,6 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
     },
     stylePopover: {
       title: 'Живая эстетика IDEal',
-      surfaceLabel: 'Режим интерфейса',
-      glass: 'Liquid Glass',
-      hole: 'Hole Mode',
       themeLabel: 'Тема',
       dark: 'Тёмная',
       light: 'Светлая',
@@ -261,10 +251,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       copyForPc: 'Скопировать ссылку для ПК',
       copiedToast: 'Ссылка на установщик скопирована',
       mobileHint:
-        'Установщик предназначен для Windows 10/11 x64 — скопируйте ссылку, чтобы открыть на компьютере.',
-      tryMatrixHint: 'Переключите живой движок прямо на сайте:',
-      switchGlass: 'Liquid Glass',
-      switchHole: 'Hole Mode'
+        'Установщик предназначен для Windows 10/11 x64 — скопируйте ссылку, чтобы открыть на компьютере.'
     },
     preview: {
       sessionTitle: 'IDEal · main',
@@ -603,7 +590,6 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       mainNav: 'Основная навигация',
       toggleLang: 'Переключить язык интерфейса',
       toggleTheme: 'Переключить тёмную и светлую тему',
-      toggleSurface: 'Переключить режим Liquid Glass и Hole Mode',
       openStylePanel: 'Настройки визуального стиля сайта',
       closeStylePanel: 'Закрыть панель стиля',
       previewTabs: 'Режимы живого превью IDEal',
@@ -624,9 +610,6 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
     },
     stylePopover: {
       title: 'Live IDEal Aesthetics',
-      surfaceLabel: 'Interface Mode',
-      glass: 'Liquid Glass',
-      hole: 'Hole Mode',
       themeLabel: 'Theme',
       dark: 'Dark',
       light: 'Light',
@@ -650,10 +633,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       copyForPc: 'Copy link for PC',
       copiedToast: 'Installer link copied to clipboard',
       mobileHint:
-        'The installer is built for Windows 10/11 x64 — copy the link to open it on your desktop.',
-      tryMatrixHint: 'Switch the live engine right on the page:',
-      switchGlass: 'Liquid Glass',
-      switchHole: 'Hole Mode'
+        'The installer is built for Windows 10/11 x64 — copy the link to open it on your desktop.'
     },
     preview: {
       sessionTitle: 'IDEal · main',
@@ -994,7 +974,6 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       mainNav: 'Main navigation',
       toggleLang: 'Switch interface language',
       toggleTheme: 'Toggle dark and light theme',
-      toggleSurface: 'Toggle Liquid Glass and Hole Mode',
       openStylePanel: 'Open live style controls',
       closeStylePanel: 'Close live style controls',
       previewTabs: 'Interactive IDEal preview tabs',

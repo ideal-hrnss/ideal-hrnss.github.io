@@ -1,5 +1,4 @@
 export type ThemeMode = 'dark' | 'light'
-export type SurfaceMode = 'glass' | 'hole'
 export type ThemeAccent = 'standard' | 'lime' | 'teal' | 'purple' | 'red'
 export type ThemeTone = 'acid' | 'soft'
 export type WallpaperId =

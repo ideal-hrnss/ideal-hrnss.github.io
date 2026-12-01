@@ -1,19 +1,15 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
-import { Check, Copy, Download, Layers, Sparkles } from 'lucide-react'
+import { Check, Copy, Download, Sparkles } from 'lucide-react'
 import type { LatestReleaseInfo } from '../hooks/useLatestRelease'
-import type { SitePreferences } from '../hooks/useSitePreferences'
 import type { SiteDictionary } from '../i18n/translations'
-import { getElementCenterOrigin } from '../utils/surfaceMorphBus'
 import { IdealPreviewWindow } from './IdealPreviewWindow'
 
 export interface HeroSectionProps {
-  prefs: SitePreferences
   dict: SiteDictionary
   release: LatestReleaseInfo
 }
 
 export const HeroSection = memo(function HeroSection({
-  prefs,
   dict,
   release
 }: HeroSectionProps): React.JSX.Element {
@@ -108,31 +104,6 @@ export const HeroSection = memo(function HeroSection({
           <div className="hero-meta-strip">
             <span className="hero-download-meta">{h.downloadMeta}</span>
             <p className="hero-mobile-hint">{h.mobileHint}</p>
-          </div>
-
-          <div className="hero-matrix-bar surface-pill">
-            <span className="hero-matrix-label">
-              <Layers size={14} aria-hidden="true" />
-              <span>{h.tryMatrixHint}</span>
-            </span>
-            <div className="hero-matrix-switch" role="group" aria-label={dict.a11y.toggleSurface}>
-              <button
-                type="button"
-                className={`matrix-pill-btn ${prefs.surface === 'glass' ? 'is-active' : ''}`}
-                onClick={(e) => prefs.setSurface('glass', getElementCenterOrigin(e.currentTarget))}
-                data-testid="hero-mode-glass"
-              >
-                {h.switchGlass}
-              </button>
-              <button
-                type="button"
-                className={`matrix-pill-btn ${prefs.surface === 'hole' ? 'is-active' : ''}`}
-                onClick={(e) => prefs.setSurface('hole', getElementCenterOrigin(e.currentTarget))}
-                data-testid="hero-mode-hole"
-              >
-                {h.switchHole}
-              </button>
-            </div>
           </div>
         </div>
 

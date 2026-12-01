@@ -1853,7 +1853,6 @@ export function drawSiteWallpaper(
   tone: ThemeTone,
   timeSec: number,
   pointer: WallpaperPointerState,
-  _holeMode = false,
   preview = false
 ): void {
   const palette = getWallpaperPalette(mode, accent, tone, wallpaperId)
@@ -1900,7 +1899,6 @@ export function renderWallpaperThumbnail(
     tone,
     2.4,
     { nx: 0.5, ny: 0.5, active: 0, vx: 0, vy: 0 },
-    false,
     true
   )
 }

@@ -8,8 +8,6 @@
         : window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
           ? 'light'
           : 'dark'
-    const savedHole = localStorage.getItem('ideal-site:hole')
-    const hole = savedHole === '1' ? '1' : '0'
     const savedAccent = localStorage.getItem('ideal-site:accent')
     const accents = ['standard', 'lime', 'teal', 'purple', 'red']
     const accent = savedAccent && accents.includes(savedAccent) ? savedAccent : 'standard'
@@ -35,7 +33,6 @@
           ? 'ru'
           : 'en'
     root.dataset.theme = theme
-    root.dataset.holeMode = hole
     root.dataset.accent = accent
     root.dataset.tone = tone
     root.dataset.wallpaper = wallpaper

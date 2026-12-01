@@ -63,8 +63,6 @@ const PreviewTypingBar = memo(function PreviewTypingBar({
   return (
     <div
       className="preview-typing-bar"
-      data-lg-surface="bar"
-      data-lg-hole-only="1"
       data-testid={`preview-typing-bar-${activeKey}`}
     >
       <div className="typing-context-ring" aria-hidden="true">
@@ -450,20 +448,12 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
                     </aside>
 
                     <div className="scene-chat-stream">
-                      <div
-                        className="chat-msg chat-msg--user"
-                        data-lg-surface="bubble"
-                        data-lg-hole-only="1"
-                      >
+                      <div className="chat-msg chat-msg--user">
                         <span className="chat-msg-role">You</span>
                         <p>{t.tabs.chat.userPrompt}</p>
                       </div>
 
-                      <div
-                        className="chat-msg chat-msg--assistant"
-                        data-lg-surface="bubble"
-                        data-lg-hole-only="1"
-                      >
+                      <div className="chat-msg chat-msg--assistant">
                         <div className="chat-assistant-head">
                           <span className="chat-msg-role chat-msg-role--accent">
                             {t.tabs.chat.modelChip}
@@ -507,11 +497,7 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
                     <span className="scene-chip">{t.tabs.browser.profileBadge}</span>
                   </div>
 
-                  <div
-                    className="browser-viewport-mock"
-                    data-lg-surface="bubble"
-                    data-lg-hole-only="1"
-                  >
+                  <div className="browser-viewport-mock">
                     <div className="browser-mock-top">
                       <span className="browser-mock-pill" />
                       <span className="browser-mock-pill browser-mock-pill--short" />
@@ -566,11 +552,7 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
                     </svg>
 
                     <div className="spider-nodes-col">
-                      <div
-                        className="worktree-node"
-                        data-lg-surface="bubble"
-                        data-lg-hole-only="1"
-                      >
+                      <div className="worktree-node">
                         <div className="worktree-node-head">
                           <strong>{t.tabs.spiderweb.nodeBackendTitle}</strong>
                           <span className="wt-status wt-status--done">
@@ -585,11 +567,7 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
                         </div>
                       </div>
 
-                      <div
-                        className="worktree-node"
-                        data-lg-surface="bubble"
-                        data-lg-hole-only="1"
-                      >
+                      <div className="worktree-node">
                         <div className="worktree-node-head">
                           <strong>{t.tabs.spiderweb.nodeUiTitle}</strong>
                           <span className="wt-status wt-status--active">
@@ -604,11 +582,7 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
                     </div>
 
                     <div className="spider-gate-col">
-                      <div
-                        className="worktree-node worktree-node--gate"
-                        data-lg-surface="bubble"
-                        data-lg-hole-only="1"
-                      >
+                      <div className="worktree-node worktree-node--gate">
                         <div className="gate-head-row">
                           <span className="scene-chip scene-chip--accent">
                             <GitBranch size={12} aria-hidden="true" />
@@ -639,11 +613,7 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
 
               {tabId === 'desktop' ? (
                 <div className="scene-desktop">
-                  <div
-                    className="desktop-pill-mock"
-                    data-lg-surface="bubble"
-                    data-lg-hole-only="1"
-                  >
+                  <div className="desktop-pill-mock">
                     <span className="desktop-pill-dot" aria-hidden="true" />
                     <span className="desktop-pill-label">{t.tabs.desktop.pillStatus}</span>
                     <kbd className="desktop-pill-kbd">{t.tabs.desktop.pillHotkey}</kbd>
@@ -662,11 +632,7 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
                     </div>
                   </div>
 
-                  <div
-                    className="desktop-result-mock"
-                    data-lg-surface="bubble"
-                    data-lg-hole-only="1"
-                  >
+                  <div className="desktop-result-mock">
                     <div className="desktop-result-head">
                       <strong>{t.tabs.desktop.summaryTitle}</strong>
                       <span className="wt-status wt-status--done">
