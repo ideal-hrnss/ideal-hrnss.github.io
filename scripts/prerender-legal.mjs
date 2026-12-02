@@ -60,7 +60,7 @@ function escapeHtml(text) {
 function linkifyHtml(rawText) {
   const escaped = escapeHtml(rawText)
   return escaped
-    .replace(/(https?:\/\/[^\s),&lt;]+)/g, (match) => {
+    .replace(/https?:\/\/(?:(?!&lt;|&gt;|&quot;|&#39;)[^\s)])+/g, (match) => {
       const cleaned = match.replace(/[.;,]+$/, '')
       const trailing = match.slice(cleaned.length)
       return `<a href="${cleaned}" rel="noopener noreferrer">${cleaned}</a>${trailing}`
