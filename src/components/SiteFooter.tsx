@@ -138,6 +138,10 @@ export const SiteFooter = memo(function SiteFooter({
           </div>
         </div>
 
+        <p className="footer-compliance-note" data-testid="footer-compliance-note">
+          {f.complianceNote}
+        </p>
+
         <div className="footer-bottom-bar">
           <span>{f.copyright}</span>
           <span className="footer-bottom-route">

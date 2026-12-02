@@ -186,6 +186,12 @@ ${sectionsHtml}
 </article>`
 }
 
+function stripSpaBundleScriptsForStandaloneDoc(html) {
+  return html
+    .replace(/<script\s+type="module"[^>]*><\/script>\s*/gi, '')
+    .replace(/<link\s+rel="modulepreload"[^>]*>\s*/gi, '')
+}
+
 function rewriteRelativePathsOneLevelUp(html) {
   return html
     .replace(/(href|src|content)="\.\/([^"]+)"/g, '$1="../$2"')
@@ -419,7 +425,9 @@ function main() {
     syncSeoFilesForSiteUrl(siteUrl || 'https://ideal-hrnss.github.io/', noIndex)
   }
 
-  const nestedTemplate = rewriteRelativePathsOneLevelUp(rawBaseTemplate)
+  const nestedTemplate = stripSpaBundleScriptsForStandaloneDoc(
+    rewriteRelativePathsOneLevelUp(rawBaseTemplate)
+  )
 
   for (const slug of LEGAL_SLUGS) {
     const ruPath = path.join(LEGAL_SRC_DIR, `${slug}-ru.md`)

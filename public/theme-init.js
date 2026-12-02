@@ -25,7 +25,7 @@
     const wallpaper =
       savedWallpaper && wallpapers.includes(savedWallpaper) ? savedWallpaper : 'orbital-astrolabe'
     const savedLang = localStorage.getItem('ideal-site:lang')
-    const navLang = (navigator.language || 'ru').toLowerCase()
+    const navLang = (navigator.language || 'en').toLowerCase()
     const lang =
       savedLang === 'ru' || savedLang === 'en'
         ? savedLang

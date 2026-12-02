@@ -99,13 +99,13 @@ function readInitialWallpaper(): WallpaperId {
 function readInitialLang(): SiteLang {
   const stored = safeReadStorage(STORAGE_KEYS.lang)
   if (isSiteLang(stored)) return stored
+  if (typeof navigator !== 'undefined' && typeof navigator.language === 'string' && navigator.language.length > 0) {
+    return navigator.language.toLowerCase().startsWith('ru') ? 'ru' : 'en'
+  }
   if (typeof document !== 'undefined' && isSiteLang(document.documentElement.lang)) {
     return document.documentElement.lang
   }
-  if (typeof navigator !== 'undefined' && typeof navigator.language === 'string') {
-    return navigator.language.toLowerCase().startsWith('ru') ? 'ru' : 'en'
-  }
-  return 'ru'
+  return 'en'
 }
 
 export function useSitePreferences(): SitePreferences {

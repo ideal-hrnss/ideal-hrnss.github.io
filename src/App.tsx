@@ -127,7 +127,13 @@ export function App(): React.JSX.Element {
       <SiteHeader prefs={prefs} dict={dict} downloadUrl={release.downloadUrl} />
 
       <main className="site-main">
-        <HeroSection dict={dict} release={release} />
+        <HeroSection
+          dict={dict}
+          release={release}
+          basePath={basePath}
+          onOpenLegal={handleOpenLegal}
+          onPrefetchLegal={prefetchLegalModal}
+        />
         <FeaturesShowcase dict={dict} />
         <PricingSection lang={prefs.lang} dict={dict} downloadUrl={release.downloadUrl} />
         <SiteFooter

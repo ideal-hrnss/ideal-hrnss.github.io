@@ -2,16 +2,23 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { Check, Copy, Download, Sparkles } from 'lucide-react'
 import type { LatestReleaseInfo } from '../hooks/useLatestRelease'
 import type { SiteDictionary } from '../i18n/translations'
+import { buildLegalPath, type LegalSlug } from '../utils/legalRouting'
 import { IdealPreviewWindow } from './IdealPreviewWindow'
 
 export interface HeroSectionProps {
   dict: SiteDictionary
   release: LatestReleaseInfo
+  basePath: string
+  onOpenLegal: (slug: LegalSlug) => void
+  onPrefetchLegal?: () => void
 }
 
 export const HeroSection = memo(function HeroSection({
   dict,
-  release
+  release,
+  basePath,
+  onOpenLegal,
+  onPrefetchLegal
 }: HeroSectionProps): React.JSX.Element {
   const [copied, setCopied] = useState(false)
   const toastTimerRef = useRef<number | null>(null)
@@ -102,7 +109,39 @@ export const HeroSection = memo(function HeroSection({
           </div>
 
           <div className="hero-meta-strip">
-            <span className="hero-download-meta">{h.downloadMeta}</span>
+            <span className="hero-download-meta">
+              {h.downloadMeta}
+              {' · '}
+              <a
+                href={buildLegalPath(basePath, 'privacy')}
+                className="hero-inline-legal-link"
+                onPointerEnter={onPrefetchLegal}
+                onFocus={onPrefetchLegal}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+                  e.preventDefault()
+                  onOpenLegal('privacy')
+                }}
+                data-testid="hero-privacy-link"
+              >
+                {dict.footer.legalLinks.privacy}
+              </a>
+              {' · '}
+              <a
+                href={buildLegalPath(basePath, 'terms')}
+                className="hero-inline-legal-link"
+                onPointerEnter={onPrefetchLegal}
+                onFocus={onPrefetchLegal}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+                  e.preventDefault()
+                  onOpenLegal('terms')
+                }}
+                data-testid="hero-terms-link"
+              >
+                {dict.footer.legalLinks.terms}
+              </a>
+            </span>
             <p className="hero-mobile-hint">{h.mobileHint}</p>
           </div>
         </div>

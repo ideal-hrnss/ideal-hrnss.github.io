@@ -1189,10 +1189,32 @@
   overflow: hidden;
 }
 
+.hero-inline-legal-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  opacity: 0.88;
+  transition: opacity 150ms ease;
+}
+
+.hero-inline-legal-link:hover {
+  opacity: 1;
+}
+
 .footer-grid,
+.footer-compliance-note,
 .footer-bottom-bar {
   position: relative;
   z-index: 2;
+}
+
+.footer-compliance-note {
+  margin: 14px 0 0;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rim-subtle);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-dim);
 }
 
 .footer-grid {

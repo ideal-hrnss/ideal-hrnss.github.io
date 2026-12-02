@@ -200,6 +200,7 @@ export interface SiteDictionary {
     readonly donateLink: string
     readonly legalTitle: string
     readonly legalLinks: Readonly<Record<LegalSlug, string>>
+    readonly complianceNote: string
     readonly copyright: string
   }
   readonly a11y: {
@@ -241,8 +242,8 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
     },
     hero: {
       eyebrow: 'Rust + Tauri · Windows 10 / 11 · x64',
-      titleLead: 'Локальная IDE для работы',
-      titleAccent: 'с агентами',
+      titleLead: 'IDEal — локальная IDE',
+      titleAccent: 'для работы с агентами',
       subtitle:
         'Быстрая IDE без лишнего веса: параллельные ветки Spider Web, встроенный IDEal Browser, управление рабочим столом и движок Liquid Glass / Hole Mode.',
       downloadCta: 'Скачать для Windows',
@@ -584,6 +585,8 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
         eula: 'Лицензионное соглашение (EULA)',
         cookies: 'Политика Cookie'
       },
+      complianceNote:
+        'IDEal — открытая десктопная среда разработки программного обеспечения для Windows (просмотр сайта и загрузка установщика доступны публично без входа в аккаунт). Опциональный вход через Google внутри ПК-приложения используется исключительно по инициативе пользователя для отображения профиля, привязки лицензии и резервного копирования настроек в личный Google Диск в соответствии с Google API Services User Data Policy (Limited Use). IDEal соблюдает Google APIs Terms of Service и не создаёт и не обрабатывает контент Non-Consensual Intimate Imagery (NCII).',
       copyright: '© 2026 IDEal · Батраков Илья Антонович'
     },
     a11y: {
@@ -623,7 +626,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
     },
     hero: {
       eyebrow: 'Rust + Tauri · Windows 10 / 11 · x64',
-      titleLead: 'Local IDE built for',
+      titleLead: 'IDEal — local IDE built for',
       titleAccent: 'autonomous agents',
       subtitle:
         'A fast local IDE built on Rust and Tauri: parallel Spider Web worktrees, built-in IDEal Browser, Desktop Control, and live Liquid Glass / Hole Mode.',
@@ -968,6 +971,8 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
         eula: 'End User License Agreement (EULA)',
         cookies: 'Cookie Policy'
       },
+      complianceNote:
+        'IDEal is a publicly accessible desktop software development environment (IDE) for Windows — no login is required to browse this site or download the installer. Optional user-initiated Google Sign-In inside the desktop app is used strictly for profile identification, license synchronization, and optional Google Drive settings backup in compliance with the Google API Services User Data Policy (including Limited Use requirements). IDEal adheres to the Google APIs Terms of Service and never generates or processes Non-Consensual Intimate Imagery (NCII).',
       copyright: '© 2026 IDEal · Batrakov Ilya Antonovich'
     },
     a11y: {
