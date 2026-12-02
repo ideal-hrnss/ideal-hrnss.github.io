@@ -261,9 +261,44 @@ function syncSeoFilesForSiteUrl(siteUrl, noIndex) {
   fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), sitemapXml, 'utf8')
 }
 
+function buildStaticHomeFallback(baseUrl) {
+  const cleanBase = baseUrl || './'
+  return `<main class="ideal-static-home" style="max-width:920px;margin:0 auto;padding:40px 20px 64px;font-family:Inter,system-ui,sans-serif;line-height:1.65">
+  <header>
+    <h1>IDEal</h1>
+    <p><strong>IDEal — Local-First Desktop Integrated Development Environment (IDE) for Windows 10 / 11 (Rust + Tauri)</strong></p>
+    <p>Publicly accessible product homepage — no account registration or login is required to view product documentation or download the IDEal Windows installer.</p>
+  </header>
+  <section aria-labelledby="ideal-purpose-heading">
+    <h2 id="ideal-purpose-heading">Purpose of the IDEal Application</h2>
+    <p><strong>IDEal</strong> is a native desktop software development environment for Windows engineers. Its core purpose is writing, editing, debugging, and testing source code locally on the developer&#39;s PC, combining a code editor, integrated terminal, multi-branch Spider Web task orchestration, a built-in development browser (IDEal Browser), local Desktop Control automation, and the Liquid Glass / Hole Mode rendering engine.</p>
+    <ul>
+      <li><strong>Free Download for Windows 10 / 11 (x64):</strong> <a href="https://github.com/ideal-hrnss/IDEal-releases/releases/latest">Download IDEal Installer on GitHub Releases</a></li>
+      <li><strong>Local-First Privacy &amp; Google Sign-In Usage:</strong> IDEal stores project files, chat sessions, and Windows DPAPI-encrypted credentials strictly on the user&#39;s local computer. Optional user-initiated Google OAuth 2.0 sign-in inside the desktop app is used solely to display the user&#39;s profile, synchronize the user&#39;s IDEal license, optionally back up IDEal preferences to an app-scoped Google Drive folder (<code>drive.file</code>), optionally display a local read-only Gmail inbox widget (<code>gmail.readonly</code>), or authorize the user&#39;s own Google plan quota. IDEal adheres strictly to the <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener noreferrer">Google API Services User Data Policy</a>, including the Limited Use requirements.</li>
+      <li><strong>Google APIs Terms of Service &amp; Safety Compliance:</strong> IDEal complies with the <a href="https://developers.google.com/terms" rel="noopener noreferrer">Google APIs Terms of Service</a> and Generative AI Prohibited Use Policy. IDEal is strictly a software engineering and code development tool and does not generate, process, or distribute Non-Consensual Intimate Imagery (NCII) or unlawful content.</li>
+    </ul>
+  </section>
+  <section lang="ru" aria-labelledby="ideal-purpose-ru-heading">
+    <h2 id="ideal-purpose-ru-heading">О приложении IDEal (Назначение продукта)</h2>
+    <p><strong>IDEal</strong> — нативная локальная среда разработки программного обеспечения (IDE) для Windows 10 / 11 на базе Rust и Tauri: редактирование кода, терминал, параллельные ветки задач Spider Web, встроенный браузер для проверки веб-приложений, управление рабочим столом Desktop Control и движок интерфейса Liquid Glass / Hole Mode. Доступ к сайту и скачиванию открыт публично без входа в аккаунт.</p>
+  </section>
+  <footer aria-label="IDEal Official Legal Links and Support">
+    <h2>Official Legal Policies &amp; Customer Support</h2>
+    <nav aria-label="Legal Documents">
+      <a href="${escapeHtml(cleanBase)}privacy/">IDEal Privacy Policy (Политика конфиденциальности)</a> ·
+      <a href="${escapeHtml(cleanBase)}terms/">IDEal Terms of Service (Пользовательское соглашение)</a> ·
+      <a href="${escapeHtml(cleanBase)}refund/">IDEal Refund Policy (Политика возвратов)</a> ·
+      <a href="${escapeHtml(cleanBase)}eula/">End User License Agreement (EULA)</a> ·
+      <a href="${escapeHtml(cleanBase)}cookies/">Cookie &amp; Local Storage Policy</a>
+    </nav>
+    <p>Publisher: Batrakov Ilya Antonovich (UNP: BE9308509, Republic of Belarus) · Customer Support: <a href="mailto:ideal.hrnss@gmail.com">ideal.hrnss@gmail.com</a> · Telegram: <a href="https://t.me/IDEal_harness" rel="noopener noreferrer">https://t.me/IDEal_harness</a></p>
+  </footer>
+</main>`
+}
+
 function buildStaticLegalFallback(slug, ruDoc, enDoc) {
   const navLinks = LEGAL_SLUGS.map((itemSlug) => {
-    const label = `${DOC_META[itemSlug].ruLabel} / ${DOC_META[itemSlug].enLabel}`
+    const label = `${DOC_META[itemSlug].enLabel} / ${DOC_META[itemSlug].ruLabel}`
     const current = itemSlug === slug ? ' aria-current="page"' : ''
     return `<a href="../${itemSlug}/"${current}>${escapeHtml(label)}</a>`
   }).join(' · ')
@@ -283,9 +318,9 @@ html[data-theme='light'] .legal-static-shell{color:#000;background:#fff}
 </style>
 <main class="legal-static-shell">
 <nav class="legal-static-nav" aria-label="IDEal Legal Navigation"><a href="../">← IDEal</a> · ${navLinks}</nav>
-${renderArticleHtml(slug, 'ru', ruDoc)}
-<hr />
 ${renderArticleHtml(slug, 'en', enDoc)}
+<hr />
+${renderArticleHtml(slug, 'ru', ruDoc)}
 </main>`
 }
 
@@ -368,15 +403,19 @@ function main() {
     String(process.env.VITE_NOINDEX || '').toLowerCase() === 'true'
   const siteUrl = normalizeSiteUrl(process.env.VITE_SITE_URL)
   const rawBaseTemplate = fs.readFileSync(indexHtmlPath, 'utf8')
-  let homeHtml = rawBaseTemplate
+  const homeStaticHtml = buildStaticHomeFallback(siteUrl || './')
+  let homeHtml = rawBaseTemplate.replace(
+    /<div id="root"><\/div>/,
+    `<div id="root">${homeStaticHtml}</div>`
+  )
   if (siteUrl) {
     homeHtml = applyAbsoluteSeoUrls(homeHtml, siteUrl, '')
   }
   if (noIndex) {
     homeHtml = applyNoIndexMeta(homeHtml)
   }
+  fs.writeFileSync(indexHtmlPath, homeHtml, 'utf8')
   if (siteUrl || noIndex) {
-    fs.writeFileSync(indexHtmlPath, homeHtml, 'utf8')
     syncSeoFilesForSiteUrl(siteUrl || 'https://ideal-hrnss.github.io/', noIndex)
   }
 
