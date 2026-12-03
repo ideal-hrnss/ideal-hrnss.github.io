@@ -422,7 +422,7 @@ function main() {
   }
   fs.writeFileSync(indexHtmlPath, homeHtml, 'utf8')
   if (siteUrl || noIndex) {
-    syncSeoFilesForSiteUrl(siteUrl || 'https://ideal-hrnss.github.io/', noIndex)
+    syncSeoFilesForSiteUrl(siteUrl || 'https://getideal.space/', noIndex)
   }
 
   const nestedTemplate = stripSpaBundleScriptsForStandaloneDoc(

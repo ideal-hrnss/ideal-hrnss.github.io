@@ -1,7 +1,7 @@
 # IDEal Terms of Service and Public Offer
 
 Effective Date: December 1, 2026
-Product & Service: IDEal (Windows desktop application and official website https://ideal-hrnss.github.io/)
+Product & Service: IDEal (Windows desktop application and official website https://getideal.space/)
 Publisher / Service Provider: Self-employed individual Batrakov Ilya Antonovich (Professional Income Tax payer, Republic of Belarus, UNP: BE9308509)
 Customer Support Email: ideal.hrnss@gmail.com
 Official Telegram Channel & Contact: https://t.me/IDEal_harness
@@ -54,12 +54,12 @@ Official Telegram Channel & Contact: https://t.me/IDEal_harness
 8.3. These provisions apply to the maximum extent permitted by applicable law and do not limit mandatory consumer rights that cannot be excluded or restricted by agreement under the laws of the consumer's country of residence.
 
 ## 9. Privacy
-9.1. Collection, storage, and processing of User personal data are governed by the separate IDEal Privacy Policy (https://ideal-hrnss.github.io/privacy/).
+9.1. Collection, storage, and processing of User personal data are governed by the separate IDEal Privacy Policy (https://getideal.space/privacy/).
 9.2. The Service Provider implements reasonable technical and organizational safeguards to protect User information (including local Windows DPAPI encryption and cryptographic token signing).
 
 ## 10. Final Provisions, Governing Law, and Customer Support Contacts
 10.1. This Agreement is governed by and construed in accordance with the laws of the Republic of Belarus. Disputes are first addressed via pre-trial resolution through Customer Support (response time within 10 business days).
-10.2. The current version of this Agreement is permanently available at https://ideal-hrnss.github.io/terms/ and inside the IDEal application. Continued use of the Service after publication of an updated version constitutes acceptance to the extent permitted by applicable law.
+10.2. The current version of this Agreement is permanently available at https://getideal.space/terms/ and inside the IDEal application. Continued use of the Service after publication of an updated version constitutes acceptance to the extent permitted by applicable law.
 10.3. For any questions regarding the Service, billing, access recovery, or feedback, please contact Customer Support:
 - Customer Support Email: ideal.hrnss@gmail.com
 - Official Telegram Channel & Contact: https://t.me/IDEal_harness

@@ -1,7 +1,7 @@
 # IDEal Refund Policy
 
 Effective Date: December 1, 2026
-Product & Service: IDEal (Windows desktop application and official website https://ideal-hrnss.github.io/)
+Product & Service: IDEal (Windows desktop application and official website https://getideal.space/)
 Publisher / Operator: Self-employed individual Batrakov Ilya Antonovich (Professional Income Tax payer, Republic of Belarus, UNP: BE9308509)
 Customer Support & Refund Requests: ideal.hrnss@gmail.com
 Official Telegram Channel: https://t.me/IDEal_harness

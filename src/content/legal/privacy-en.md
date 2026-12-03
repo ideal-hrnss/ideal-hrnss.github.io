@@ -1,7 +1,7 @@
 # IDEal Privacy Policy
 
 Effective Date: December 1, 2026
-Product & Service: IDEal (Windows desktop application and official website https://ideal-hrnss.github.io/)
+Product & Service: IDEal (Windows desktop application and official website https://getideal.space/)
 Data Controller: Self-employed individual Batrakov Ilya Antonovich (Professional Income Tax payer, Republic of Belarus, UNP: BE9308509)
 Customer Support & Privacy Contact: ideal.hrnss@gmail.com
 Official Telegram Channel: https://t.me/IDEal_harness
@@ -70,7 +70,7 @@ Official Telegram Channel: https://t.me/IDEal_harness
 9.2. Self-service deletion is available directly inside IDEal (Settings -> About IDEal -> Data Deletion and Profile -> Data Deletion) via a 6-digit Email OTP code (automatically canceling active Lava.top auto-renewal and erasing server records), or by contacting Customer Support at ideal.hrnss@gmail.com (processed within 10 business days).
 
 ## 10. Policy Changes and Contact Information
-10.1. The Data Controller may update this Privacy Policy to reflect legal, functional, or provider changes. The current version is permanently published at https://ideal-hrnss.github.io/privacy/ and inside the IDEal application.
+10.1. The Data Controller may update this Privacy Policy to reflect legal, functional, or provider changes. The current version is permanently published at https://getideal.space/privacy/ and inside the IDEal application.
 10.2. Customer Support contacts for inquiries and privacy requests:
 - Customer Support Email: ideal.hrnss@gmail.com
 - Official Telegram Channel: https://t.me/IDEal_harness

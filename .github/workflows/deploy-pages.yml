@@ -46,8 +46,8 @@ jobs:
 
       - name: Build static site
         env:
-          VITE_BASE_PATH: ${{ steps.pages.outputs.base_path }}/
-          VITE_SITE_URL: ${{ steps.pages.outputs.origin }}${{ steps.pages.outputs.base_path }}/
+          VITE_BASE_PATH: /
+          VITE_SITE_URL: https://getideal.space/
           VITE_NOINDEX: ${{ vars.SITE_NOINDEX }}
         run: npm run build
 
