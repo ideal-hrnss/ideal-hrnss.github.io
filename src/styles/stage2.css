@@ -1684,6 +1684,19 @@ html[data-theme='light'] .legal-modal-backdrop {
     margin: -10px -10px -10px -4px;
   }
 
+  .pricing-list {
+    gap: 4px;
+  }
+
+  .pricing-list-item {
+    min-height: 44px;
+  }
+
+  .pricing-list-item .info-clue-trigger {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
   .currency-btn,
   .bv-profile-btn,
   .legal-tab-btn,

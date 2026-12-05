@@ -1969,6 +1969,23 @@ html[data-theme='light'] .wallpaper-tile-name {
     padding: 0 9px;
   }
 
+  .style-popover {
+    padding: 12px;
+  }
+
+  .accent-swatch-row {
+    gap: 4px;
+  }
+
+  .accent-swatch-btn {
+    padding: 6px 2px;
+  }
+
+  .accent-swatch-name {
+    font-size: 9px;
+    letter-spacing: -0.02em;
+  }
+
   .preview-tab-btn svg {
     display: none;
   }

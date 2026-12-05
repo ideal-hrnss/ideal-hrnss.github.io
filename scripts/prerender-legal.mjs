@@ -269,7 +269,7 @@ function syncSeoFilesForSiteUrl(siteUrl, noIndex) {
 
 function buildStaticHomeFallback(baseUrl) {
   const cleanBase = baseUrl || './'
-  return `<main class="ideal-static-home" style="max-width:920px;margin:0 auto;padding:40px 20px 64px;font-family:Inter,system-ui,sans-serif;line-height:1.65">
+  return `<style>html[data-js="1"] .ideal-static-home{display:none}</style><main class="ideal-static-home" style="box-sizing:border-box;max-width:920px;margin:0 auto;padding:40px 20px 64px;font-family:Inter,system-ui,sans-serif;line-height:1.65">
   <header>
     <h1>IDEal</h1>
     <p><strong>IDEal — Local-First Desktop Integrated Development Environment (IDE) for Windows 10 / 11 (Rust + Tauri)</strong></p>

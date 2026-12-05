@@ -1,6 +1,7 @@
 ;(() => {
   try {
     const root = document.documentElement
+    root.dataset.js = '1'
     const savedTheme = localStorage.getItem('ideal-site:theme')
     const theme =
       savedTheme === 'light' || savedTheme === 'dark'
