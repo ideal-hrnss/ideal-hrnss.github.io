@@ -146,12 +146,6 @@
   flex-shrink: 0;
 }
 
-.header-quick-matrix {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
 .header-chip,
 .header-icon-btn,
 .header-lang-btn {
@@ -306,13 +300,6 @@
   margin-bottom: 0;
 }
 
-.style-section-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
 .style-section-label {
   font-size: 11px;
   font-weight: 600;
@@ -325,10 +312,6 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6px;
-}
-
-.segmented-pair--stack {
-  grid-template-columns: 1fr;
 }
 
 .seg-btn {
@@ -1111,14 +1094,6 @@ html[data-theme='light'] .wallpaper-tile-name {
   min-width: 0;
   display: flex;
   flex-direction: column;
-}
-
-.scene-meta-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
 }
 
 .scene-chip {
@@ -2102,51 +2077,6 @@ html[data-theme='light'] .wallpaper-tile-name {
   border-color: var(--accent-border);
 }
 
-/* ── Stage Anchor Band (smooth anchor targets for Features / Pricing / Legal) ── */
-
-.anchor-band-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 28px;
-}
-
-.anchor-band {
-  border-radius: var(--radius-card);
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  scroll-margin-top: 96px;
-}
-
-.anchor-band > * {
-  position: relative;
-  z-index: 2;
-}
-
-.anchor-band-kicker {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 650;
-  color: var(--accent-ink);
-}
-
-.anchor-band h2 {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 680;
-  letter-spacing: -0.02em;
-  color: var(--text);
-}
-
-.anchor-band p {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--text-dim);
-}
-
 /* ── Responsive Breakpoints (Tablet <= 1099px, Mobile <= 767px, Small Mobile <= 479px) ── */
 
 @media (pointer: coarse), (max-width: 1099px) {
@@ -2213,10 +2143,6 @@ html[data-theme='light'] .wallpaper-tile-name {
 
   .hero-mobile-hint {
     display: block;
-  }
-
-  .anchor-band-grid {
-    grid-template-columns: 1fr;
   }
 }
 
@@ -2385,10 +2311,6 @@ html[data-theme='light'] .wallpaper-tile-name {
   .desktop-pill-kbd {
     font-size: 10px;
     padding: 3px 6px;
-  }
-
-  .lounge-card {
-    padding: 10px;
   }
 }
 

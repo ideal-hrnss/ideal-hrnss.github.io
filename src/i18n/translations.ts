@@ -134,17 +134,25 @@ export interface SiteDictionary {
     readonly clueHint: string
     readonly items: readonly FeatureCardCopy[]
     readonly visuals: {
+      readonly browserAdguardSub: string
       readonly browserSandbox: string
       readonly browserPersonal: string
       readonly browserMiniWin: string
-      readonly browserCursorLabel: string
+      readonly browserSwarmLabel: string
+      readonly browserProfileModeSandbox: string
+      readonly browserProfileModePersonal: string
+      readonly browserProfileModeMiniWin: string
+      readonly browserCdpBadge: string
+      readonly browserBrakeBadge: string
       readonly spiderRoot: string
       readonly spiderNodeUi: string
       readonly spiderNodeApi: string
       readonly spiderNodeQa: string
       readonly spiderJunction: string
+      readonly desktopIndexBadge: string
+      readonly desktopLatencyBadge: string
+      readonly desktopFocusBadge: string
       readonly desktopStopLabel: string
-      readonly desktopConfirmBadge: string
       readonly modelsHubLabel: string
       readonly loungeSoundLabel: string
       readonly loungeShortcutLabel: string
@@ -349,14 +357,14 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           id: 'browser',
           kicker: '01 · WebView2',
           title: 'Встроенный IDEal Browser без настройки MCP',
-          tagline: 'Живой курсор агента, песочный и личный профили, мини-окно поверх кода.',
+          tagline: 'Единый AdGuard, рой Swarm на 50 вкладок и прямой CDP-клик < 5 мс.',
           clue: {
             title: 'IDEal Browser без MCP-серверов',
             body: 'Агент работает с реальным браузером прямо внутри окна IDEal — без расширений, внешних портов и хрупких мостов.',
             bullets: [
-              'Профиль Sandbox + нативный AdGuard Shield и Adblock for YouTube в бесплатном тарифе',
-              'Личный профиль Personal, плавающее мини-окно Mini-Win и автоподтверждение в Pro',
-              'Прямая инспекция DOM, клики, ввод и визуальная проверка вёрстки'
+              'Профиль Sandbox + единый нативный AdGuard (сеть + YouTube JSON < 0.8 мс) бесплатно',
+              'Роевой пул Swarm 10×5 (до 50 вкладок параллельно), Personal и Mini-Win в Pro',
+              'Прямые CDP-действия за < 5 мс с защитой Semantic Brake без внешних портов'
             ]
           }
         },
@@ -379,14 +387,14 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           id: 'desktop',
           kicker: '03 · Автоматизация Windows',
           title: 'Desktop Control',
-          tagline: 'Управление окнами Windows с компактной капсулой Ctrl+Space и подтверждением.',
+          tagline: 'Индекс 50+ окон ОС за < 15 мс, капсула Ctrl+Space и стоп Ctrl+Shift+Space.',
           clue: {
             title: 'Безопасный контроль рабочего стола',
-            body: 'Агент может кликать, печатать и переключаться между приложениями Windows под вашим полным надзором.',
+            body: 'Агент работает с открытыми приложениями Windows через прямой ввод без касания буфера обмена под вашим надзором.',
             bullets: [
-              'Мгновенная аварийная остановка по глобальной комбинации Ctrl+Space',
-              '5 пробных запусков бесплатно — безлимит и автоподтверждение в IDEal in deal',
-              'Локальное исполнение без передачи экрана на серверы IDEal'
+              'Мгновенный O(1) индекс 50+ окон Windows (< 15 мс) и защита активного фокуса',
+              'Капсула управления Ctrl+Space и мгновенный аварийный стоп по Ctrl+Shift+Space',
+              '5 пробных запусков бесплатно — безлимит и автоподтверждение в IDEal in deal'
             ]
           }
         },
@@ -414,7 +422,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             title: 'Среда, в которой приятно находиться часами',
             body: 'Настоящее преломление Liquid Glass, пространственный Hole Mode и тактильный звук под ваш ритм работы, а в ближайшем обновлении — встроенный Game Lounge.',
             bullets: [
-              'Режимы Liquid Glass и Hole Mode, 5 цветовых акцентов и мягкие/кислотные тона',
+              'Liquid Glass и Pro-режим Hole Mode, 5 слотов акцентов и открытый спектр Custom sRGB',
               '6 живых векторных сцен обоев + синхронизация с рабочим столом в Pro',
               'Тактильный саунд-дизайн Borosilicate & Felt с тонкой настройкой громкости (Game Lounge — скоро)'
             ]
@@ -422,17 +430,25 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
         }
       ],
       visuals: {
+        browserAdguardSub: 'YT < 0.8 мс',
         browserSandbox: 'Sandbox',
         browserPersonal: 'Personal',
         browserMiniWin: 'Mini-Win',
-        browserCursorLabel: 'Агент',
+        browserSwarmLabel: 'Swarm 10×5 · 50 tabs',
+        browserProfileModeSandbox: 'Изоляция',
+        browserProfileModePersonal: 'Сессии',
+        browserProfileModeMiniWin: 'Поверх кода',
+        browserCdpBadge: 'Direct CDP · < 5 мс',
+        browserBrakeBadge: 'Semantic Brake',
         spiderRoot: 'main',
         spiderNodeUi: 'UI-агент',
         spiderNodeApi: 'API-агент',
         spiderNodeQa: 'QA-агент',
         spiderJunction: 'Узел стыка',
+        desktopIndexBadge: 'O(1) · 50+ окон ОС',
+        desktopLatencyBadge: '< 15 мс',
+        desktopFocusBadge: 'Чистый ввод · 0 буфера',
         desktopStopLabel: 'Стоп',
-        desktopConfirmBadge: 'Подтвердить клик',
         modelsHubLabel: 'Combo Routing',
         loungeSoundLabel: 'Borosilicate & Felt',
         loungeShortcutLabel: 'Скоро'
@@ -748,14 +764,14 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           id: 'browser',
           kicker: '01 · WebView2',
           title: 'Built-in IDEal Browser with zero MCP setup',
-          tagline: 'Live agent cursor, Sandbox and Personal profiles, floating Mini-Win over code.',
+          tagline: 'Unified AdGuard, 50-tab Swarm pool, and direct < 5 ms CDP actions.',
           clue: {
             title: 'IDEal Browser without MCP servers',
             body: 'Agents work with a real embedded browser directly inside IDEal — no extensions, external ports, or fragile bridges.',
             bullets: [
-              'Sandbox profile + native AdGuard Shield & Adblock for YouTube included for free',
-              'Personal profile, floating Mini-Win, and browser auto-approve in Pro',
-              'Direct DOM inspection, clicks, input, and visual layout checks'
+              'Sandbox profile + unified native AdGuard (network + YouTube JSON < 0.8 ms) for free',
+              'Swarm 10×5 pool (up to 50 parallel tabs), Personal profile, and Mini-Win in Pro',
+              'Direct < 5 ms CDP actions guarded by Semantic Brake with zero external ports'
             ]
           }
         },
@@ -778,14 +794,14 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           id: 'desktop',
           kicker: '03 · Windows Automation',
           title: 'Desktop Control',
-          tagline: 'Native Windows app control with a compact Ctrl+Space capsule and approvals.',
+          tagline: '50+ OS windows indexed in < 15 ms, Ctrl+Space capsule, and Ctrl+Shift+Space stop.',
           clue: {
             title: 'Supervised desktop automation',
-            body: 'Agents can click, type, and navigate Windows applications under your direct control.',
+            body: 'Agents interact with open Windows apps via direct input without touching your clipboard under full supervision.',
             bullets: [
-              'Instant global emergency stop via Ctrl+Space at any moment',
-              '5 free trial runs included — unlimited runs & auto-approve in IDEal in deal',
-              'Runs locally on your PC with zero screen streaming to IDEal servers'
+              'Instant O(1) index of 50+ Windows apps (< 15 ms) with active focus protection',
+              'Summon Command Pill via Ctrl+Space and instant emergency stop via Ctrl+Shift+Space',
+              '5 free trial runs included — unlimited runs & auto-approve in IDEal in deal'
             ]
           }
         },
@@ -813,7 +829,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             title: 'An environment crafted for deep focus',
             body: 'Authentic Liquid Glass refraction, spatial Hole Mode, and tactile sound tuned to your flow, with the built-in Game Lounge arriving soon.',
             bullets: [
-              'Liquid Glass and Hole Mode surfaces, 5 color accents, and Soft / Acid tone presets',
+              'Liquid Glass and Pro Hole Mode, 5 accent slots, and full-spectrum Custom sRGB',
               '6 live vector wallpaper scenes + Desktop / Wallpaper Engine sync in Pro',
               'Tactile Borosilicate & Felt sound design with fine volume controls (Game Lounge coming soon)'
             ]
@@ -821,17 +837,25 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
         }
       ],
       visuals: {
+        browserAdguardSub: 'YT < 0.8 ms',
         browserSandbox: 'Sandbox',
         browserPersonal: 'Personal',
         browserMiniWin: 'Mini-Win',
-        browserCursorLabel: 'Agent',
+        browserSwarmLabel: 'Swarm 10×5 · 50 tabs',
+        browserProfileModeSandbox: 'Isolated',
+        browserProfileModePersonal: 'Sessions',
+        browserProfileModeMiniWin: 'Pin Top',
+        browserCdpBadge: 'Direct CDP · < 5 ms',
+        browserBrakeBadge: 'Semantic Brake',
         spiderRoot: 'main',
         spiderNodeUi: 'UI agent',
         spiderNodeApi: 'API agent',
         spiderNodeQa: 'QA agent',
         spiderJunction: 'Junction Node',
+        desktopIndexBadge: 'O(1) · 50+ Windows',
+        desktopLatencyBadge: '< 15 ms',
+        desktopFocusBadge: 'Zero Clipboard Touch',
         desktopStopLabel: 'Stop',
-        desktopConfirmBadge: 'Approve click',
         modelsHubLabel: 'Combo Routing',
         loungeSoundLabel: 'Borosilicate & Felt',
         loungeShortcutLabel: 'Soon'

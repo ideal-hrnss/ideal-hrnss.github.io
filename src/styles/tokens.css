@@ -60,7 +60,6 @@ html[data-theme='dark'] {
 
   /* Чистая ахроматическая тёмная база */
   --bg-canvas: #000000;
-  --bg-well: #000000;
 
   /* Стеклянные поверхности (Liquid Glass Dark) */
   --glass-header: rgba(8, 8, 8, 0.86);
@@ -123,7 +122,6 @@ html[data-theme='light'] {
 
   /* Чистая ахроматическая светлая база */
   --bg-canvas: #ffffff;
-  --bg-well: #ffffff;
 
   /* Стеклянные поверхности (Liquid Glass Light) */
   --glass-header: rgba(255, 255, 255, 0.9);

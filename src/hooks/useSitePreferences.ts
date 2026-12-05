@@ -20,6 +20,7 @@ export const SITE_STORAGE_KEYS = {
   accent: 'ideal-site:accent',
   customAccentHex: 'ideal-site:custom-accent-hex',
   legacyTone: 'ideal-site:tone',
+  legacyHole: 'ideal-site:hole',
   wallpaper: 'ideal-site:wallpaper',
   lang: 'ideal-site:lang'
 }
@@ -102,6 +103,9 @@ export function migrateSiteAccentStorage(
     if (target.getItem(SITE_STORAGE_KEYS.legacyTone) !== null) {
       target.removeItem(SITE_STORAGE_KEYS.legacyTone)
     }
+    if (target.getItem(SITE_STORAGE_KEYS.legacyHole) !== null) {
+      target.removeItem(SITE_STORAGE_KEYS.legacyHole)
+    }
     if (migrated.migratedFromLegacy) {
       target.setItem(SITE_STORAGE_KEYS.accent, migrated.accent)
       target.setItem(SITE_STORAGE_KEYS.customAccentHex, migrated.customAccentHex)
@@ -149,6 +153,8 @@ function readInitialAccentBundle(): {
         safeWriteStorage(SITE_STORAGE_KEYS.customAccentHex, migratedAttr.customAccentHex)
       }
       safeRemoveStorage(SITE_STORAGE_KEYS.legacyTone)
+      safeRemoveStorage(SITE_STORAGE_KEYS.legacyHole)
+      delete document.documentElement.dataset.holeMode
       return {
         accent: migratedAttr.accent,
         customAccentHex: migratedAttr.customAccentHex
@@ -201,6 +207,7 @@ export function useSitePreferences(): SitePreferences {
 
   useIsomorphicLayoutEffect(() => {
     const root = document.documentElement
+    delete root.dataset.holeMode
     applySiteAccentTokens(root, theme, accent, customAccentHex)
     const metaTheme = document.querySelector('meta[name="theme-color"]')
     if (metaTheme) {

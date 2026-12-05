@@ -13,6 +13,11 @@ import { computeInfoCluePlacement } from '../utils/infoCluePosition'
 
 type CluePhase = 'closed' | 'entering' | 'open' | 'exiting'
 
+interface ClueAnchorInlineStyle extends CSSProperties {
+  readonly width?: string
+  readonly transform?: string
+}
+
 interface ClueCardInlineStyle extends CSSProperties {
   readonly '--clue-origin-x'?: string
   readonly '--clue-origin-y'?: string
@@ -93,6 +98,7 @@ export const InfoClue = memo(function InfoClue({
   const [phase, setPhase] = useState<CluePhase>('closed')
   const [isInstant, setIsInstant] = useState(false)
   const [placement, setPlacement] = useState<'top' | 'bottom'>('bottom')
+  const [anchorStyle, setAnchorStyle] = useState<ClueAnchorInlineStyle>({})
   const [cardStyle, setCardStyle] = useState<ClueCardInlineStyle>({})
 
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -132,10 +138,11 @@ export const InfoClue = memo(function InfoClue({
       gap: 10
     })
     setPlacement(computed.placement)
-    setCardStyle({
-      left: `${String(computed.left)}px`,
-      top: `${String(computed.top)}px`,
+    setAnchorStyle({
       width: `${String(computed.width)}px`,
+      transform: `translate3d(${String(computed.left)}px, ${String(computed.top)}px, 0)`
+    })
+    setCardStyle({
       '--clue-origin-x': `${String(computed.originX)}px`,
       '--clue-origin-y': computed.originY
     })
@@ -308,28 +315,30 @@ export const InfoClue = memo(function InfoClue({
 
       {isVisible && typeof document !== 'undefined'
         ? createPortal(
-            <div
-              ref={cardRef}
-              id={cardId}
-              role="dialog"
-              aria-label={title}
-              className={`info-clue-card phase-${phase} placement-${placement}`}
-              data-instant={isInstant ? '1' : '0'}
-              data-placement={placement}
-              data-testid="info-clue-card"
-              style={cardStyle}
-              onMouseEnter={cancelHoverClose}
-              onMouseLeave={scheduleHoverClose}
-            >
-              <strong className="info-clue-title">{title}</strong>
-              <p className="info-clue-body">{body}</p>
-              {bullets && bullets.length > 0 ? (
-                <ul className="info-clue-list">
-                  {bullets.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              ) : null}
+            <div className="info-clue-anchor" style={anchorStyle}>
+              <div
+                ref={cardRef}
+                id={cardId}
+                role="dialog"
+                aria-label={title}
+                className={`info-clue-card phase-${phase} placement-${placement}`}
+                data-instant={isInstant ? '1' : '0'}
+                data-placement={placement}
+                data-testid="info-clue-card"
+                style={cardStyle}
+                onMouseEnter={cancelHoverClose}
+                onMouseLeave={scheduleHoverClose}
+              >
+                <strong className="info-clue-title">{title}</strong>
+                <p className="info-clue-body">{body}</p>
+                {bullets && bullets.length > 0 ? (
+                  <ul className="info-clue-list">
+                    {bullets.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
             </div>,
             document.body
           )

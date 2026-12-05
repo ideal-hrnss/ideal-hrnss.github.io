@@ -38,7 +38,11 @@
     if (localStorage.getItem('ideal-site:tone') !== null) {
       localStorage.removeItem('ideal-site:tone')
     }
+    if (localStorage.getItem('ideal-site:hole') !== null) {
+      localStorage.removeItem('ideal-site:hole')
+    }
     delete root.dataset.tone
+    delete root.dataset.holeMode
 
     const rawAccent = localStorage.getItem('ideal-site:accent')
     const rawCustom = localStorage.getItem('ideal-site:custom-accent-hex')

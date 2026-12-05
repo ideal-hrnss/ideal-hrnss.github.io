@@ -4,10 +4,13 @@ import {
   Gamepad2,
   GitBranch,
   Globe,
+  Layers,
+  Lock,
   Monitor,
   ShieldCheck,
   Sparkles,
-  Volume2
+  Volume2,
+  Zap
 } from 'lucide-react'
 import { useScrollReveal } from '../hooks/useScrollReveal'
 import type { FeatureCardCopy, SiteDictionary } from '../i18n/translations'
@@ -19,6 +22,12 @@ export interface FeaturesShowcaseProps {
 
 type BrowserProfilePreview = 'sandbox' | 'personal' | 'miniwin'
 
+const SWARM_SLOT_PATTERNS: Readonly<Record<BrowserProfilePreview, readonly number[]>> = {
+  sandbox: [100, 88, 100, 76, 94, 90, 100, 82, 96, 100],
+  personal: [92, 100, 84, 100, 90, 100, 78, 96, 100, 88],
+  miniwin: [100, 96, 92, 86, 100, 84, 94, 100, 90, 96]
+}
+
 const BrowserMiniPreview = memo(function BrowserMiniPreview({
   v
 }: {
@@ -26,19 +35,22 @@ const BrowserMiniPreview = memo(function BrowserMiniPreview({
 }): React.JSX.Element {
   const [profile, setProfile] = useState<BrowserProfilePreview>('sandbox')
 
-  const cursorPos: Readonly<Record<BrowserProfilePreview, { x: string; y: string }>> = {
-    sandbox: { x: '66%', y: '56%' },
-    personal: { x: '34%', y: '44%' },
-    miniwin: { x: '76%', y: '34%' }
-  }
-  const activePos = cursorPos[profile]
+  const profileModeLabel =
+    profile === 'sandbox'
+      ? v.browserProfileModeSandbox
+      : profile === 'personal'
+        ? v.browserProfileModePersonal
+        : v.browserProfileModeMiniWin
+
+  const slotWidths = SWARM_SLOT_PATTERNS[profile]
 
   return (
     <div className="bento-visual bento-visual--browser">
       <div className="bv-browser-bar">
-        <span className="bv-shield-pill">
+        <span className="bv-shield-pill" data-testid="bento-browser-adguard">
           <ShieldCheck size={12} aria-hidden="true" />
           <code>AdGuard</code>
+          <span className="bv-shield-sub">{v.browserAdguardSub}</span>
         </span>
         <div className="bv-profile-pills" role="group" aria-label="IDEal Browser profiles">
           {(
@@ -52,7 +64,9 @@ const BrowserMiniPreview = memo(function BrowserMiniPreview({
               key={id}
               type="button"
               className={`bv-profile-btn ${profile === id ? 'is-active' : ''}`}
+              aria-pressed={profile === id}
               onClick={() => setProfile(id)}
+              data-testid={`bento-browser-profile-${id}`}
             >
               {label}
             </button>
@@ -61,35 +75,32 @@ const BrowserMiniPreview = memo(function BrowserMiniPreview({
       </div>
 
       <div className="bv-browser-stage" aria-hidden="true">
-        <div className="bv-browser-wireframe">
-          <div className="bv-wire-block bv-wire-block--left">
-            <span className="bv-wire-line bv-wire-line--accent" />
-            <span className="bv-wire-line" />
-            <span className="bv-wire-line bv-wire-line--short" />
+        <div className="bv-swarm-panel" data-testid="bento-browser-swarm">
+          <div className="bv-swarm-head">
+            <span className="bv-swarm-title">
+              <Layers size={12} aria-hidden="true" />
+              <code>{v.browserSwarmLabel}</code>
+            </span>
+            <span className="bv-swarm-mode-tag">{profileModeLabel}</span>
           </div>
-          <div className="bv-wire-block bv-wire-block--right">
-            <span className="bv-wire-pill" />
-            <span className="bv-wire-card" />
+          <div className="bv-swarm-matrix">
+            {slotWidths.map((pct, idx) => (
+              <span
+                key={`swarm-cell-${String(idx)}`}
+                className={`bv-swarm-cell ${pct >= 96 ? 'is-hot' : ''}`}
+              >
+                <span className="bv-swarm-cell-fill" style={{ width: `${String(pct)}%` }} />
+              </span>
+            ))}
           </div>
         </div>
 
-        <div
-          className="bv-agent-cursor"
-          style={{
-            transform: `translate3d(${activePos.x}, ${activePos.y}, 0)`
-          }}
-        >
-          <span className="bv-cursor-ring" />
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <path
-              d="M2.5 2L13 6.8L8.4 8.4L6.8 13L2.5 2Z"
-              fill="var(--accent)"
-              stroke="var(--bg-canvas)"
-              strokeWidth="1.2"
-              strokeLinejoin="round"
-            />
-          </svg>
-          <span className="bv-cursor-tag">{v.browserCursorLabel}</span>
+        <div className="bv-cdp-bar" data-testid="bento-browser-cdp">
+          <span className="bv-cdp-pill">
+            <Zap size={11} aria-hidden="true" />
+            <code>{v.browserCdpBadge}</code>
+          </span>
+          <span className="bv-cdp-brake">{v.browserBrakeBadge}</span>
         </div>
       </div>
     </div>
@@ -120,7 +131,14 @@ const SpiderWebMiniPreview = memo(function SpiderWebMiniPreview({
         <circle cx="44" cy="60" r="4" className="bv-spider-dot" />
 
         <rect x="116" y="9" width="88" height="24" rx="12" className="bv-spider-pill" />
-        <rect x="116" y="48" width="88" height="24" rx="12" className="bv-spider-pill bv-spider-pill--accent" />
+        <rect
+          x="116"
+          y="48"
+          width="88"
+          height="24"
+          rx="12"
+          className="bv-spider-pill bv-spider-pill--accent"
+        />
         <rect x="116" y="87" width="88" height="24" rx="12" className="bv-spider-pill" />
 
         <circle cx="274" cy="60" r="16" className="bv-spider-junction" />
@@ -153,20 +171,38 @@ const DesktopMiniPreview = memo(function DesktopMiniPreview({
 }): React.JSX.Element {
   return (
     <div className="bento-visual bento-visual--desktop" aria-hidden="true">
-      <div className="bv-desktop-windows">
-        <div className="bv-win-pane">
-          <span className="bv-win-bar" />
-          <span className="bv-win-body" />
+      <div className="bv-desktop-windows" data-testid="bento-desktop-index">
+        <div className="bv-desktop-index-row">
+          <span className="bv-desktop-index-badge">
+            <Monitor size={11} aria-hidden="true" />
+            <code>{v.desktopIndexBadge}</code>
+          </span>
+          <code className="bv-desktop-latency">{v.desktopLatencyBadge}</code>
         </div>
-        <div className="bv-win-pane bv-win-pane--focused">
-          <span className="bv-win-bar bv-win-bar--accent" />
-          <span className="bv-win-confirm">{v.desktopConfirmBadge}</span>
+        <div className="bv-desktop-panes">
+          <div className="bv-win-pane">
+            <span className="bv-win-bar" />
+            <code className="bv-win-hwnd">HWND #08</code>
+          </div>
+          <div className="bv-win-pane bv-win-pane--focused">
+            <span className="bv-win-bar bv-win-bar--accent" />
+            <span className="bv-win-confirm">
+              <Lock size={10} aria-hidden="true" />
+              <span>{v.desktopFocusBadge}</span>
+            </span>
+          </div>
         </div>
       </div>
-      <div className="bv-hotkey-capsule">
-        <span className="bv-stop-dot" />
-        <kbd>Ctrl+Space</kbd>
-        <span className="bv-hotkey-note">{v.desktopStopLabel}</span>
+
+      <div className="bv-hotkey-capsule" data-testid="bento-desktop-hotkeys">
+        <span className="bv-hotkey-main">
+          <span className="bv-stop-dot" />
+          <kbd>Ctrl+Space</kbd>
+        </span>
+        <span className="bv-hotkey-stop">
+          <span className="bv-hotkey-note">{v.desktopStopLabel}</span>
+          <kbd className="bv-kbd-stop">Ctrl+Shift+Space</kbd>
+        </span>
       </div>
     </div>
   )
@@ -205,7 +241,7 @@ const LoungeMiniPreview = memo(function LoungeMiniPreview({
       <div className="bv-lounge-top">
         <span className="bv-lounge-key">
           <kbd>6× 16:9</kbd>
-          <span>Liquid Glass / Hole Mode</span>
+          <span>Liquid Glass · Hole Mode (Pro)</span>
         </span>
         <span className="bv-sound-badge">
           <Volume2 size={12} />
