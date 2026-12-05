@@ -91,6 +91,18 @@
   transform: scale3d(0.92, 0.92, 1);
 }
 
+.info-clue-trigger:focus,
+.info-clue-trigger:focus-visible {
+  outline: none;
+}
+
+.info-clue-trigger:focus-visible .info-clue-circle {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-color: var(--accent-border);
+  color: var(--accent-ink);
+}
+
 .info-clue-circle {
   display: inline-flex;
   align-items: center;
@@ -1019,6 +1031,10 @@
   .pricing-tagline {
     min-height: 40px;
   }
+
+  .pricing-honest-note {
+    min-height: 76px;
+  }
 }
 
 .pricing-list {
@@ -1138,6 +1154,33 @@
 .pricing-honest-note svg {
   flex-shrink: 0;
   margin-top: 1px;
+  color: var(--accent-ink);
+}
+
+.pricing-pay-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+}
+
+.pricing-pay-methods {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 680;
+  line-height: 1.25;
+  color: var(--accent-ink);
+}
+
+.pricing-pay-methods svg {
+  flex-shrink: 0;
   color: var(--accent-ink);
 }
 
@@ -1778,11 +1821,13 @@ html[data-theme='light'] .legal-modal-backdrop {
     gap: 4px;
   }
 
-  .pricing-list-item {
+  .pricing-list-item,
+  .pricing-pay-strip {
     min-height: 44px;
   }
 
-  .pricing-list-item .info-clue-trigger {
+  .pricing-list-item .info-clue-trigger,
+  .pricing-pay-strip .info-clue-trigger {
     margin-top: 0;
     margin-bottom: 0;
   }

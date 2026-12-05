@@ -181,6 +181,8 @@ export interface SiteDictionary {
       readonly devicesBadge: string
       readonly tagline: string
       readonly cta: string
+      readonly paymentMethodsLabel: string
+      readonly paymentClue: InfoClueCopy
       readonly items: readonly PricingFeatureItem[]
     }
     readonly future: {
@@ -268,7 +270,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       titleLead: 'IDEal — локальная IDE',
       titleAccent: 'для работы с агентами',
       subtitle:
-        'Быстрая IDE без лишнего веса: параллельные ветки Spider Web, встроенный IDEal Browser, управление рабочим столом и движок Liquid Glass / Hole Mode.',
+        'Быстрая локальная IDE на Rust и Tauri: параллельные ветки Spider Web, роевой IDEal Browser с единым AdGuard, Desktop Control и движок Liquid Glass / Hole Mode.',
       downloadCta: 'Скачать для Windows',
       downloadMeta: 'Windows 10 / 11 · x64 · NSIS Installer',
       latestReleaseLabel: 'Релиз',
@@ -362,7 +364,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             title: 'IDEal Browser без MCP-серверов',
             body: 'Агент работает с реальным браузером прямо внутри окна IDEal — без расширений, внешних портов и хрупких мостов.',
             bullets: [
-              'Профиль Sandbox + единый нативный AdGuard (сеть + YouTube JSON < 0.8 мс) бесплатно',
+              'Профиль Sandbox и единый нативный AdGuard (сеть + скриптлеты + YouTube JSON < 0.8 мс) бесплатно',
               'Роевой пул Swarm 10×5 (до 50 вкладок параллельно), Personal и Mini-Win в Pro',
               'Прямые CDP-действия за < 5 мс с защитой Semantic Brake без внешних портов'
             ]
@@ -423,7 +425,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             body: 'Настоящее преломление Liquid Glass, пространственный Hole Mode и тактильный звук под ваш ритм работы, а в ближайшем обновлении — встроенный Game Lounge.',
             bullets: [
               'Liquid Glass и Pro-режим Hole Mode, 5 слотов акцентов и открытый спектр Custom sRGB',
-              '6 живых векторных сцен обоев + синхронизация с рабочим столом в Pro',
+              '6 живых векторных обоев 00..05, режим Vibe + синхронизация со столом в Pro',
               'Тактильный саунд-дизайн Borosilicate & Felt с тонкой настройкой громкости (Game Lounge — скоро)'
             ]
           }
@@ -463,7 +465,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       forever: 'Навсегда',
       comingSoon: 'Скоро',
       noSignupNotice:
-        'Без регистрации на сайте: покупка, промокоды и вход по одноразовому коду работают напрямую внутри приложения IDEal.',
+        'Без регистрации на сайте: покупка, промокоды и одноразовый код работают внутри IDEal (Lava.top + RollyPay).',
       free: {
         name: 'IDEal but free',
         badge: 'Базовый',
@@ -473,31 +475,31 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           'Windows 10 / 11 (x64): работает локально сразу после установки без регистрации и привязки карты.',
         items: [
           {
-            label: 'Локальная IDE (Rust + Tauri) и 10 виджетов',
+            label: 'Локальная IDE (Rust + Tauri), Liquid Glass и 10 виджетов',
             clue: {
-              title: 'Сверхлёгкое ядро без лишнего веса',
-              body: 'Редактор кода, терминал, локальные MCP/Skills/Plugins, 6 векторных обоев и хранение секретов под Windows DPAPI.'
+              title: 'Сверхлёгкое ядро и движок Liquid Glass',
+              body: 'Редактор кода, терминал, 10 боковых виджетов, Liquid Glass с 5 слотами акцентов (открытый спектр Custom sRGB) и шифрование секретов Windows DPAPI.'
             }
           },
           {
             label: 'IDEal Free Pool, OpenRouter Free и Мини-модель',
             clue: {
               title: 'Бесплатный пул без банковской карты',
-              body: 'Встроенные бесплатные модели и вспомогательная «Мини-модель» для быстрой разведки и сжатия диалога без расхода основной квоты.'
+              body: 'Встроенные бесплатные провайдеры и вспомогательная «Мини-модель» для быстрой разведки и сжатия диалога без расхода основной квоты.'
             }
           },
           {
-            label: 'По 1 слоту Antigravity, Claude Code, Codex + 1 BYOK',
+            label: 'По 1 аккаунту Google Antigravity, Claude Code, Codex + 1 BYOK',
             clue: {
               title: 'Подключение ваших подписок и API',
-              body: 'Официальные локальные CLI подключаются без расхода слота пользовательского API (BYOK).'
+              body: 'По 1 официальному локальному слоту Google Antigravity CLI, Claude Code CLI и Codex CLI без расхода пользовательского слота BYOK.'
             }
           },
           {
-            label: 'IDEal Browser (Sandbox), 5 запусков Desktop Control',
+            label: 'IDEal Browser (Sandbox + AdGuard) и 5 запусков Desktop Control',
             clue: {
-              title: 'Встроенный браузер и проба автоматизации',
-              body: 'Песочный профиль IDEal Browser с AdGuard Shield и 5 полноценных пробных запусков локального Desktop Control.'
+              title: 'Единый AdGuard и 5 триал-запусков Desktop Control',
+              body: 'Песочный профиль IDEal Browser с единым нативным AdGuard (сеть + скриптлеты + YouTube JSON < 0.8 мс) и 5 бесплатных пробных запусков Desktop Control (O(1) индекс 50+ окон ОС < 15 мс, Ctrl+Space / стоп Ctrl+Shift+Space).'
             }
           },
           {
@@ -508,10 +510,10 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             }
           },
           {
-            label: '6 живых векторных обоев, звук и Game Lounge (скоро)',
+            label: 'Все 6 живых обоев 00..05, Vibe, звук и Game Lounge (скоро)',
             clue: {
-              title: 'Фирменная атмосфера IDEal с первого дня',
-              body: '6 интерактивных векторных обоев, атмосфера вайбов, вход в профиль Google и грядущий экран отдыха Game Lounge.'
+              title: 'Фирменная эстетика IDEal с первого дня',
+              body: 'Все 6 интерактивных векторных обоев 00..05, атмосфера Vibe, тактильный звук Borosilicate & Felt, вход в профиль Google и грядущий Game Lounge (скоро).'
             }
           }
         ]
@@ -522,47 +524,57 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
         devicesBadge: 'До 3 устройств',
         tagline: 'Полная мощь мультиагентности, автоматизации и персонализации.',
         cta: 'Скачать и активировать в IDEal',
+        paymentMethodsLabel: 'СБП · RUB · USD · Crypto',
+        paymentClue: {
+          title: 'Оплата и активация внутри IDEal',
+          body: 'На сайте нет личного кабинета и привязки карт — покупка, ввод промокодов и вход по одноразовому коду работают напрямую в десктопном IDEal.',
+          bullets: [
+            'Карты РФ и СБП в RUB, международные карты в USD через Lava.top',
+            'Криптовалюта (USDT, TON и др.) на 30 дней без автосписаний через RollyPay',
+            'Одна подписка работает одновременно на 3 устройствах Windows'
+          ]
+        },
         items: [
           {
             label: 'Desktop Control без лимитов + автоподтверждение',
             clue: {
               title: 'Неограниченная автоматизация Windows',
-              body: 'Снимает лимит 5 пробных запусков и открывает режим автоподтверждения действий с мгновенной остановкой по Ctrl+Space.'
+              body: 'Снимает лимит 5 пробных запусков и открывает автоподтверждение действий: O(1) индекс 50+ окон ОС (< 15 мс), капсула Ctrl+Space и мгновенный стоп Ctrl+Shift+Space.'
             }
           },
           {
-            label: 'Spider Web + Auto-Worktree и рой субагентов 2+',
+            label: 'Spider Web + Auto-Git-Worktree и роевые субагенты 2+',
             clue: {
-              title: 'Параллельная оркестрация веток',
-              body: 'Визуальный мультиагентный граф Spider Web с изолированными git worktree, Узлами стыка и запуском 2+ субагентов одновременно.'
+              title: 'Параллельная оркестрация веток и роя',
+              body: 'Визуальный мультиагентный граф Spider Web с изолированными git worktree, Узлами стыка и параллельным запуском 2+ субагентов.'
             }
           },
           {
-            label: 'Hole Mode, Desktop Sync и свои фото/видео обои',
+            label: 'Pro-режим Hole Mode, Desktop Sync и свои фото/видео обои',
             clue: {
-              title: 'Расширенная кастомизация и синхронизация стола',
-              body: 'Открывает пространственный режим Hole Mode, синхронизацию с рабочим столом / Wallpaper Engine и загрузку собственных обоев.'
+              title: 'Hole Mode в десктопном IDEal и свои обои',
+              body: 'Открывает в десктопном приложении IDEal пространственный режим Hole Mode, синхронизацию с рабочим столом / Wallpaper Engine и свои фото или видео обои.'
             }
           },
           {
-            label: 'Мультиаккаунт CLI 2+, MultiAPI и Combo Routing',
+            label: 'Swarm Browser (10×5 · 50 tabs), Personal и Mini-Win',
+            clue: {
+              title: 'Роевой Swarm Browser и постоянные сессии',
+              body: 'Параллельное чтение до 50 вкладок (10×5) субагентами с прямым CDP < 5 мс и единым AdGuard, личный профиль Personal, плавающее окно Mini-Win и автоподтверждение.'
+            }
+          },
+          {
+            label: 'Мультиаккаунт CLI с автосменой, MultiAPI и Combo Routing',
             clue: {
               title: 'Непрерывная работа без упора в лимиты',
-              body: 'Автоматическая смена аккаунтов официальных CLI при исчерпании квоты, 2+ пользовательских API с ротацией ключей и умная маршрутизация.'
+              body: 'Автоматическая смена 2+ аккаунтов Google Antigravity, Claude Code и Codex при исчерпании квоты, пул 2+ ключей MultiAPI и умный Combo Routing.'
             }
           },
           {
-            label: 'IDEal Browser Pro, Google Drive Sync, Gmail и YouTube',
+            label: 'Google Drive Sync, Gmail/YouTube, Telegram Sync и MCP API',
             clue: {
-              title: 'Личный профиль браузера и облачные интеграции',
-              body: 'Профиль Personal, плавающее мини-окно Mini-Win, автоподтверждение браузера, бэкап настроек в Google Drive и встроенные виджеты Gmail/YouTube.'
-            }
-          },
-          {
-            label: 'MCP API шлюз, Telegram Sync и Game Lounge Pro (скоро)',
-            clue: {
-              title: 'Внешние интеграции и удалённое управление',
-              body: 'Внешний локальный шлюз MCP API, удалённое управление сессиями через Telegram Sync и расширенные функции грядущего Game Lounge.'
+              title: 'Облачный бэкап, виджеты и удалённый доступ',
+              body: 'Бэкап настроек в Google Drive, встроенные виджеты Gmail и YouTube, локальный шлюз MCP API, управление через Telegram Sync и Game Lounge Pro (скоро).'
             }
           }
         ]
@@ -674,7 +686,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       titleLead: 'IDEal — local IDE built for',
       titleAccent: 'autonomous agents',
       subtitle:
-        'A fast local IDE built on Rust and Tauri: parallel Spider Web worktrees, built-in IDEal Browser, Desktop Control, and live Liquid Glass / Hole Mode.',
+        'A fast local IDE built on Rust and Tauri: parallel Spider Web worktrees, Swarm IDEal Browser with unified AdGuard, Desktop Control, and live Liquid Glass / Hole Mode.',
       downloadCta: 'Download for Windows',
       downloadMeta: 'Windows 10 / 11 · x64 · NSIS Installer',
       latestReleaseLabel: 'Release',
@@ -769,7 +781,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             title: 'IDEal Browser without MCP servers',
             body: 'Agents work with a real embedded browser directly inside IDEal — no extensions, external ports, or fragile bridges.',
             bullets: [
-              'Sandbox profile + unified native AdGuard (network + YouTube JSON < 0.8 ms) for free',
+              'Sandbox profile + unified native AdGuard (network, scriptlets & YouTube JSON < 0.8 ms) for free',
               'Swarm 10×5 pool (up to 50 parallel tabs), Personal profile, and Mini-Win in Pro',
               'Direct < 5 ms CDP actions guarded by Semantic Brake with zero external ports'
             ]
@@ -823,14 +835,14 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
         {
           id: 'lounge',
           kicker: '05 · Flow & Craft',
-          title: 'Liquid Glass, Hole Mode & Game Lounge (soon)',
+          title: 'Liquid Glass, Hole Mode & Game Lounge (coming soon)',
           tagline: 'Live WebGL2 engine, 6 vector wallpapers, and Borosilicate & Felt audio.',
           clue: {
             title: 'An environment crafted for deep focus',
-            body: 'Authentic Liquid Glass refraction, spatial Hole Mode, and tactile sound tuned to your flow, with the built-in Game Lounge arriving soon.',
+            body: 'Authentic Liquid Glass refraction, spatial Hole Mode, and tactile sound tuned to your flow, with the built-in Game Lounge coming soon.',
             bullets: [
               'Liquid Glass and Pro Hole Mode, 5 accent slots, and full-spectrum Custom sRGB',
-              '6 live vector wallpaper scenes + Desktop / Wallpaper Engine sync in Pro',
+              '6 live vector wallpapers 00..05, Vibe mode + Desktop / Wallpaper Engine sync in Pro',
               'Tactile Borosilicate & Felt sound design with fine volume controls (Game Lounge coming soon)'
             ]
           }
@@ -870,7 +882,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       forever: 'Forever',
       comingSoon: 'Coming soon',
       noSignupNotice:
-        'No website sign-up: checkout, promo codes, and one-time email code sign-in work directly inside the IDEal app.',
+        'No website sign-up: in-app checkout, promo codes & one-time code sign-in via Lava.top + RollyPay.',
       free: {
         name: 'IDEal but free',
         badge: 'Core',
@@ -880,10 +892,10 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           'Windows 10 / 11 (x64): runs locally right after install with no sign-up or payment card required.',
         items: [
           {
-            label: 'Local IDE (Rust + Tauri) & 10 side widgets',
+            label: 'Local IDE (Rust + Tauri), Liquid Glass & 10 widgets',
             clue: {
-              title: 'Lightweight local-first core',
-              body: 'Code editor, terminal, local MCP/Skills/Plugins, 6 interactive vector wallpapers, and Windows DPAPI secret encryption.'
+              title: 'Lightweight core & Liquid Glass engine',
+              body: 'Code editor, terminal, 10 side widgets, Liquid Glass with 5 accent slots (full-spectrum Custom sRGB), and Windows DPAPI secret encryption.'
             }
           },
           {
@@ -894,17 +906,17 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             }
           },
           {
-            label: '1 slot each: Antigravity, Claude Code, Codex + 1 BYOK',
+            label: '1 account each: Google Antigravity, Claude Code, Codex + 1 BYOK',
             clue: {
               title: 'Bring your CLI subscriptions & API key',
-              body: 'Official local CLI slots are included separately without consuming your custom BYOK provider slot.'
+              body: 'Includes 1 official local slot each for Google Antigravity CLI, Claude Code CLI, and Codex CLI without consuming your 1 custom BYOK slot.'
             }
           },
           {
-            label: 'IDEal Browser (Sandbox), 5 Desktop Control runs',
+            label: 'IDEal Browser (Sandbox + AdGuard) & 5 Desktop Control trial runs',
             clue: {
-              title: 'Built-in browser & automation trial',
-              body: 'Sandbox IDEal Browser with AdGuard Shield and 5 full trial runs of local Desktop Control.'
+              title: 'Unified AdGuard & 5 free Desktop Control trial runs',
+              body: 'Sandbox IDEal Browser with unified native AdGuard (network, scriptlets & YouTube JSON < 0.8 ms) and 5 free trial runs of local Desktop Control (O(1) index of 50+ OS windows < 15 ms, Ctrl+Space / stop Ctrl+Shift+Space).'
             }
           },
           {
@@ -915,10 +927,10 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             }
           },
           {
-            label: '6 live vector wallpapers, audio & Game Lounge (soon)',
+            label: 'All 6 live wallpapers 00..05, Vibe, audio & Game Lounge (coming soon)',
             clue: {
               title: 'Signature IDEal craft included from day one',
-              body: '6 interactive vector wallpapers, ambient vibes, Google profile sign-in, and the upcoming Game Lounge.'
+              body: 'All 6 interactive vector wallpapers 00..05, Vibe mode, tactile Borosilicate & Felt audio, Google profile sign-in, and Game Lounge (coming soon).'
             }
           }
         ]
@@ -929,47 +941,57 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
         devicesBadge: 'Up to 3 devices',
         tagline: 'Full multi-agent orchestration, desktop automation, and deep customization.',
         cta: 'Download & activate in IDEal',
+        paymentMethodsLabel: 'SBP · RUB · USD · Crypto',
+        paymentClue: {
+          title: 'In-app checkout & activation',
+          body: 'No website accounts or stored cards — checkout, promo codes, and one-time email code sign-in work directly inside the desktop IDEal app.',
+          bullets: [
+            'RUB cards & SBP plus international USD cards via Lava.top',
+            '30-day one-time Crypto checkout (USDT, TON & more) via RollyPay',
+            'One subscription syncs across up to 3 Windows workstations'
+          ]
+        },
         items: [
           {
             label: 'Unlimited Desktop Control + auto-approve',
             clue: {
               title: 'Unrestricted Windows automation',
-              body: 'Removes the 5-run trial cap and unlocks action auto-approve with instant Ctrl+Space emergency stop.'
+              body: 'Removes the 5-run trial cap and unlocks action auto-approve: O(1) index of 50+ OS windows (< 15 ms), Ctrl+Space capsule, and instant Ctrl+Shift+Space emergency stop.'
             }
           },
           {
-            label: 'Spider Web + Auto-Worktree & 2+ parallel subagents',
+            label: 'Spider Web + Auto-Git-Worktree & 2+ swarm subagents',
             clue: {
-              title: 'Parallel branch orchestration',
-              body: 'Visual Spider Web multi-agent graph with isolated git worktrees, Junction Nodes, and 2+ concurrent subagents.'
+              title: 'Parallel worktree & swarm orchestration',
+              body: 'Visual Spider Web multi-agent graph with automatic isolated git worktrees, Junction Nodes, and 2+ concurrent swarm subagents.'
             }
           },
           {
-            label: 'Hole Mode, Desktop Sync & custom photo/video wallpapers',
+            label: 'Pro Hole Mode, Desktop Sync & custom photo/video wallpapers',
             clue: {
-              title: 'Advanced customization & wallpaper sync',
-              body: 'Unlocks spatial Hole Mode, Desktop / Wallpaper Engine sync, and custom image or video wallpapers.'
+              title: 'Spatial Hole Mode in desktop IDEal & custom media',
+              body: 'Unlocks spatial Hole Mode inside the desktop IDEal app, Desktop / Wallpaper Engine sync, and custom image or video wallpapers.'
             }
           },
           {
-            label: 'CLI multi-account 2+, MultiAPI & Combo Routing',
+            label: 'Swarm Browser (10×5 · 50 tabs), Personal & Mini-Win',
+            clue: {
+              title: '50-tab Swarm Browser & persistent sessions',
+              body: 'Parallel reading across up to 50 tabs (10×5) with direct < 5 ms CDP and unified AdGuard, Personal profile, floating Mini-Win, and browser auto-approve.'
+            }
+          },
+          {
+            label: 'CLI multi-account auto-rotation, MultiAPI & Combo Routing',
             clue: {
               title: 'Stay flowing without quota stalls',
-              body: 'Automatic CLI account rotation on limit, 2+ custom API providers with MultiAPI rotation, and intelligent Combo Routing.'
+              body: 'Automatic account rotation across 2+ Google Antigravity, Claude Code, and Codex accounts on limit, 2+ MultiAPI keys, and intelligent Combo Routing.'
             }
           },
           {
-            label: 'IDEal Browser Pro, Google Drive Sync, Gmail & YouTube',
+            label: 'Google Drive Sync, Gmail/YouTube, Telegram Sync & MCP API',
             clue: {
-              title: 'Personal browser profile & cloud sync',
-              body: 'Personal profile, floating Mini-Win, browser auto-approve, Google Drive backup sync, and built-in Gmail & YouTube widgets.'
-            }
-          },
-          {
-            label: 'MCP API gateway, Telegram Sync & Game Lounge Pro (soon)',
-            clue: {
-              title: 'External bridges & remote control',
-              body: 'External local MCP API gateway, remote session control via Telegram Sync, and upcoming Game Lounge Pro extras.'
+              title: 'Cloud backup, widgets & remote control',
+              body: 'Google Drive settings backup, built-in Gmail & YouTube widgets, local MCP API gateway, remote Telegram Sync, and Game Lounge Pro extras (coming soon).'
             }
           }
         ]

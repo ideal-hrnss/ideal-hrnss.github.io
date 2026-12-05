@@ -97,6 +97,7 @@ export const PricingSection = memo(function PricingSection({
                   <InfoClue
                     title={item.clue.title}
                     body={item.clue.body}
+                    bullets={item.clue.bullets}
                     ariaLabel={`${dict.a11y.infoCluePrefix} ${item.label}`}
                     testId={`pricing-free-clue-${String(idx)}`}
                   />
@@ -155,12 +156,33 @@ export const PricingSection = memo(function PricingSection({
                   <InfoClue
                     title={item.clue.title}
                     body={item.clue.body}
+                    bullets={item.clue.bullets}
                     ariaLabel={`${dict.a11y.infoCluePrefix} ${item.label}`}
                     testId={`pricing-pro-clue-${String(idx)}`}
                   />
                 </li>
               ))}
             </ul>
+
+            <div
+              className="pricing-pay-strip"
+              data-testid="pricing-pro-payment-note"
+            >
+              <span
+                className="pricing-item-text pricing-pay-methods"
+                data-testid="pricing-pro-payment-methods"
+              >
+                <ShieldCheck size={15} aria-hidden="true" />
+                <span>{p.pro.paymentMethodsLabel}</span>
+              </span>
+              <InfoClue
+                title={p.pro.paymentClue.title}
+                body={p.pro.paymentClue.body}
+                bullets={p.pro.paymentClue.bullets}
+                ariaLabel={`${dict.a11y.infoCluePrefix} ${p.pro.paymentMethodsLabel}`}
+                testId="pricing-pro-payment-clue"
+              />
+            </div>
 
             <div className="pricing-card-foot">
               <a
@@ -195,6 +217,7 @@ export const PricingSection = memo(function PricingSection({
                 <InfoClue
                   title={p.future.clue.title}
                   body={p.future.clue.body}
+                  bullets={p.future.clue.bullets}
                   ariaLabel={`${dict.a11y.infoCluePrefix} ${p.future.name}`}
                   testId="pricing-future-clue"
                 />
