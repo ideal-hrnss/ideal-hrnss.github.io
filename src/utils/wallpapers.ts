@@ -1,10 +1,11 @@
 import {
-  getAccentSpec,
+  DEFAULT_CUSTOM_ACCENT_HEX,
+  normalizeHexColor,
   type ThemeAccent,
   type ThemeMode,
-  type ThemeTone,
   type WallpaperId
 } from '../types/theme'
+import { resolveSiteAccentTokens } from './themeAccents'
 import { drawVectorPathText } from './wallpaperGlyphPaths'
 
 export interface WallpaperCatalogItem {
@@ -64,7 +65,8 @@ export interface WallpaperPointerState {
 export interface WallpaperPalette {
   readonly mode: ThemeMode
   readonly accent: ThemeAccent
-  readonly tone: ThemeTone
+  readonly customAccentHex: string
+  readonly cacheTag: string
   readonly bgStart: string
   readonly bgEnd: string
   readonly primary: string
@@ -90,49 +92,30 @@ const PALETTE_CACHE = new Map<string, WallpaperPalette>()
 export function getWallpaperPalette(
   mode: ThemeMode,
   accent: ThemeAccent,
-  tone: ThemeTone,
+  customAccentHex?: string,
   wallpaperId?: WallpaperId
 ): WallpaperPalette {
+  const cleanCustom = normalizeHexColor(customAccentHex, DEFAULT_CUSTOM_ACCENT_HEX)
   const wpKey = wallpaperId === 'kinetic-silk' ? 'kinetic-silk' : 'default'
-  const key = `${mode}:${accent}:${tone}:${wpKey}`
+  const cacheTag = accent === 'custom' ? `${mode}:custom:${cleanCustom}` : `${mode}:${accent}`
+  const key = `${cacheTag}:${wpKey}`
   const cached = PALETTE_CACHE.get(key)
   if (cached) return cached
 
-  const spec = getAccentSpec(accent)
+  const tokens = resolveSiteAccentTokens(mode, accent, cleanCustom)
   const isLight = mode === 'light'
-  const isSoft = tone === 'soft'
 
   // Строго чистая ахроматическая база R = G = B (#000000 / #FFFFFF)
   const bgStart = isLight ? '#FFFFFF' : '#000000'
   const bgEnd = isLight ? '#F5F5F5' : '#080808'
 
-  let primary = isLight
-    ? isSoft
-      ? spec.lightVectorPrimarySoft
-      : spec.lightVectorPrimaryAcid
-    : isSoft
-      ? spec.darkVectorPrimarySoft
-      : spec.darkVectorPrimaryAcid
-  let secondary = isLight
-    ? isSoft
-      ? spec.lightVectorSecondarySoft
-      : spec.lightVectorSecondaryAcid
-    : isSoft
-      ? spec.darkVectorSecondarySoft
-      : spec.darkVectorSecondaryAcid
+  let primary = tokens.vectorPrimary
+  let secondary = tokens.vectorSecondary
 
   if (wallpaperId === 'kinetic-silk' && accent === 'standard') {
     if (isLight) {
-      if (isSoft) {
-        primary = '#9AA2B1'
-        secondary = '#CBD1DC'
-      } else {
-        primary = '#697180'
-        secondary = '#A9B1BF'
-      }
-    } else if (isSoft) {
-      primary = '#7E8594'
-      secondary = '#454B57'
+      primary = '#697180'
+      secondary = '#A9B1BF'
     } else {
       primary = '#BAC1CE'
       secondary = '#5E6573'
@@ -142,13 +125,17 @@ export function getWallpaperPalette(
   const palette: WallpaperPalette = {
     mode,
     accent,
-    tone,
+    customAccentHex: cleanCustom,
+    cacheTag,
     bgStart,
     bgEnd,
     primary,
     secondary,
     primaryRgb: parseHexRgb(primary),
     secondaryRgb: parseHexRgb(secondary)
+  }
+  if (PALETTE_CACHE.size > 256) {
+    PALETTE_CACHE.clear()
   }
   PALETTE_CACHE.set(key, palette)
   return palette
@@ -425,7 +412,7 @@ function drawCybersigilismGothic(
 
   if (ptr.active > 0.01 && !preview) {
     const glowR = minDim * 0.34
-    const glowKey = `cyber-glow:${palette.mode}:${palette.accent}:${palette.tone}:${String(Math.round(glowR))}`
+    const glowKey = `cyber-glow:${palette.cacheTag}:${String(Math.round(glowR))}`
     const glow = getCachedGradient(ctx, glowKey, () => {
       const g = ctx.createRadialGradient(0, 0, 0, 0, 0, glowR)
       g.addColorStop(0, rgba(palette.primaryRgb, isLight ? 0.12 : 0.16))
@@ -747,7 +734,7 @@ function drawOrbitalAstrolabe(
   }
 
   const satHaloR = minDim * 0.032
-  const satHaloKey = `astro-sat:${palette.mode}:${palette.accent}:${palette.tone}:${String(Math.round(satHaloR))}`
+  const satHaloKey = `astro-sat:${palette.cacheTag}:${String(Math.round(satHaloR))}`
   const satHalo = getCachedGradient(ctx, satHaloKey, () => {
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, satHaloR)
     g.addColorStop(0, rgba(palette.primaryRgb, isLight ? 0.55 : 0.68))
@@ -1186,7 +1173,7 @@ function drawNeoTokyoSumiE(
   const moonR = minDim * 0.255
   ctx.save()
   ctx.translate(moonX, moonY)
-  const moonGradKey = `tokyo-moon:${palette.mode}:${palette.accent}:${palette.tone}:${String(Math.round(moonR))}`
+  const moonGradKey = `tokyo-moon:${palette.cacheTag}:${String(Math.round(moonR))}`
   const moonGrad = getCachedGradient(ctx, moonGradKey, () => {
     const g = ctx.createRadialGradient(-moonR * 0.2, -moonR * 0.2, moonR * 0.1, 0, 0, moonR)
     g.addColorStop(0, rgba(palette.primaryRgb, isLight ? 0.22 : 0.2))
@@ -1565,7 +1552,7 @@ function drawSacredAlchemyMandala(
 
   const coreR = minDim * 0.088 * pulse
   const coreGlowR = minDim * 0.088 * 1.8
-  const coreGlowKey = `alchemy-core:${palette.mode}:${palette.accent}:${palette.tone}:${String(Math.round(coreGlowR))}`
+  const coreGlowKey = `alchemy-core:${palette.cacheTag}:${String(Math.round(coreGlowR))}`
   const coreGlow = getCachedGradient(ctx, coreGlowKey, () => {
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, coreGlowR)
     g.addColorStop(0, rgba(palette.primaryRgb, isLight ? 0.25 : 0.3))
@@ -1625,7 +1612,6 @@ function drawKineticSilk(
   preview: boolean
 ): void {
   const isLight = palette.mode === 'light'
-  const isSoft = palette.tone === 'soft'
   const minDim = Math.min(w, h)
   const diag = Math.hypot(w, h)
   const px = ptr.nx * w
@@ -1656,9 +1642,9 @@ function drawKineticSilk(
   }
 
   if (!preview) {
-    const auraAlpha = isSoft ? (isLight ? 0.032 : 0.045) : isLight ? 0.055 : 0.08
+    const auraAlpha = isLight ? 0.055 : 0.08
     const auraR = diag * 0.44
-    const auraKey = `silk-aura:${palette.mode}:${palette.accent}:${palette.tone}:${String(Math.round(auraR))}`
+    const auraKey = `silk-aura:${palette.cacheTag}:${String(Math.round(auraR))}`
     const auraGrad = getCachedGradient(ctx, auraKey, () => {
       const g = ctx.createRadialGradient(0, 0, 0, 0, 0, auraR)
       g.addColorStop(0, rgba(palette.primaryRgb, auraAlpha))
@@ -1686,8 +1672,8 @@ function drawKineticSilk(
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
   const counterCount = 7
-  const counterStrokeAlpha = isSoft ? (isLight ? 0.34 : 0.26) : isLight ? 0.42 : 0.34
-  const dimTag = `${String(Math.round(w))}x${String(Math.round(h))}:${palette.mode}:${palette.accent}:${palette.tone}`
+  const counterStrokeAlpha = isLight ? 0.42 : 0.34
+  const dimTag = `${String(Math.round(w))}x${String(Math.round(h))}:${palette.cacheTag}`
 
   for (let i = 0; i < counterCount; i++) {
     const frac = (i + 0.5) / counterCount
@@ -1755,8 +1741,7 @@ function drawKineticSilk(
     const baseY = h * 0.54 + centerNorm * bandSpread * 0.5
     const amp = h * (0.032 + centerBell * 0.026)
     const phaseBase = t * 0.55 + i * 0.21
-    const baseAlpha =
-      (isSoft ? (isLight ? 0.52 : 0.48) : isLight ? 0.68 : 0.72) * (0.48 + centerBell * 0.52)
+    const baseAlpha = (isLight ? 0.68 : 0.72) * (0.48 + centerBell * 0.52)
     const usePrimary = i % 3 !== 2
     const rgb = usePrimary ? palette.primaryRgb : palette.secondaryRgb
     const strokeW = baseLw * (0.85 + centerBell * 0.6)
@@ -1820,7 +1805,7 @@ function drawKineticSilk(
 
     if (!preview && maxBend > 2.2 && samples > 4) {
       const shimmerStrength = Math.min(1, maxBend / (minDim * 0.085)) * ptr.active
-      const shimmerAlpha = (isSoft ? 0.34 : 0.52) * shimmerStrength
+      const shimmerAlpha = 0.52 * shimmerStrength
       const s0 = Math.max(0, crestIdx - 5)
       const s1 = Math.min(samples, crestIdx + 5)
       if (s1 - s0 >= 2) {
@@ -1850,12 +1835,12 @@ export function drawSiteWallpaper(
   height: number,
   mode: ThemeMode,
   accent: ThemeAccent,
-  tone: ThemeTone,
+  customAccentHex: string | undefined,
   timeSec: number,
   pointer: WallpaperPointerState,
   preview = false
 ): void {
-  const palette = getWallpaperPalette(mode, accent, tone, wallpaperId)
+  const palette = getWallpaperPalette(mode, accent, customAccentHex, wallpaperId)
   fillBackground(ctx, width, height, palette)
 
   switch (wallpaperId) {
@@ -1887,7 +1872,7 @@ export function renderWallpaperThumbnail(
   height: number,
   mode: ThemeMode,
   accent: ThemeAccent,
-  tone: ThemeTone
+  customAccentHex?: string
 ): void {
   drawSiteWallpaper(
     ctx,
@@ -1896,7 +1881,7 @@ export function renderWallpaperThumbnail(
     height,
     mode,
     accent,
-    tone,
+    customAccentHex,
     2.4,
     { nx: 0.5, ny: 0.5, active: 0, vx: 0, vy: 0 },
     true

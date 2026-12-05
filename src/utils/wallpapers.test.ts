@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { ACCENT_SPECS, isWallpaperId, WALLPAPER_IDS } from '../types/theme'
+import {
+  ACCENT_SPECS,
+  isWallpaperId,
+  WALLPAPER_IDS,
+  type ThemeMode
+} from '../types/theme'
 import { getWallpaperPalette, WALLPAPER_CATALOG } from './wallpapers'
 
 describe('wallpapers catalog & palettes', () => {
@@ -27,27 +32,24 @@ describe('wallpapers catalog & palettes', () => {
     expect(isWallpaperId('unknown-scene')).toBe(false)
   })
 
-  it('uses pure achromatic bases #000000 for dark and #FFFFFF for light across all 6 wallpapers and all 20 accent combinations', () => {
-    const modes = ['dark', 'light'] as const
-    const tones = ['acid', 'soft'] as const
+  it('uses pure achromatic bases #000000 for dark and #FFFFFF for light across all 6 wallpapers and 5 IDEal 1.7 accent slots', () => {
+    const modes: readonly ThemeMode[] = ['dark', 'light']
     let comboCount = 0
 
     for (const mode of modes) {
-      for (const tone of tones) {
-        for (const spec of ACCENT_SPECS) {
-          comboCount += 1
-          for (const wp of WALLPAPER_IDS) {
-            const palette = getWallpaperPalette(mode, spec.id, tone, wp)
-            expect(palette.bgStart).toBe(mode === 'light' ? '#FFFFFF' : '#000000')
-            expect(palette.primary).toMatch(/^#[0-9A-Fa-f]{6}$/)
-            expect(palette.secondary).toMatch(/^#[0-9A-Fa-f]{6}$/)
-            expect(palette.primaryRgb).toHaveLength(3)
-            expect(palette.secondaryRgb).toHaveLength(3)
-          }
+      for (const spec of ACCENT_SPECS) {
+        comboCount += 1
+        for (const wp of WALLPAPER_IDS) {
+          const palette = getWallpaperPalette(mode, spec.id, '#FF0055', wp)
+          expect(palette.bgStart).toBe(mode === 'light' ? '#FFFFFF' : '#000000')
+          expect(palette.primary).toMatch(/^#[0-9A-Fa-f]{6}$/)
+          expect(palette.secondary).toMatch(/^#[0-9A-Fa-f]{6}$/)
+          expect(palette.primaryRgb).toHaveLength(3)
+          expect(palette.secondaryRgb).toHaveLength(3)
         }
       }
     }
 
-    expect(comboCount).toBe(20)
+    expect(comboCount).toBe(10)
   })
 })

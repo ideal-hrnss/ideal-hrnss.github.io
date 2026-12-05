@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef } from 'react'
-import type { ThemeAccent, ThemeMode, ThemeTone, WallpaperId } from '../types/theme'
+import type { ThemeAccent, ThemeMode, WallpaperId } from '../types/theme'
 import { masterFrameScheduler } from '../utils/frameScheduler'
 import {
   getLiveWallpaperCanvas,
@@ -11,7 +11,7 @@ import { getWallpaperPalette } from '../utils/wallpapers'
 export interface SiteGlassAndHoleCanvasProps {
   readonly themeMode: ThemeMode
   readonly themeAccent: ThemeAccent
-  readonly themeTone: ThemeTone
+  readonly customAccentHex?: string
   readonly wallpaperId: WallpaperId
 }
 
@@ -512,17 +512,17 @@ function getSurfaceStyleParams(
 export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
   themeMode,
   themeAccent,
-  themeTone,
+  customAccentHex,
   wallpaperId
 }: SiteGlassAndHoleCanvasProps): React.JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const propsRef = useRef({ themeMode, themeAccent, themeTone, wallpaperId })
+  const propsRef = useRef({ themeMode, themeAccent, customAccentHex, wallpaperId })
   const wakeRef = useRef<() => void>(() => undefined)
 
   useEffect(() => {
-    propsRef.current = { themeMode, themeAccent, themeTone, wallpaperId }
+    propsRef.current = { themeMode, themeAccent, customAccentHex, wallpaperId }
     wakeRef.current()
-  }, [themeMode, themeAccent, themeTone, wallpaperId])
+  }, [themeMode, themeAccent, customAccentHex, wallpaperId])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -1086,7 +1086,7 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       const palette = getWallpaperPalette(
         current.themeMode,
         current.themeAccent,
-        current.themeTone,
+        current.customAccentHex,
         current.wallpaperId
       )
       const accR = palette.primaryRgb[0] / 255

@@ -15,7 +15,6 @@ import {
   getAccentHex,
   type ThemeAccent,
   type ThemeMode,
-  type ThemeTone,
   type WallpaperId
 } from '../types/theme'
 import { renderWallpaperThumbnail, WALLPAPER_CATALOG } from '../utils/wallpapers'
@@ -41,7 +40,7 @@ interface WallpaperTilePreviewProps {
   readonly active: boolean
   readonly themeMode: ThemeMode
   readonly themeAccent: ThemeAccent
-  readonly themeTone: ThemeTone
+  readonly customAccentHex: string
   readonly onSelect: (id: WallpaperId) => void
 }
 
@@ -53,7 +52,7 @@ const WallpaperTilePreview = memo(function WallpaperTilePreview({
   active,
   themeMode,
   themeAccent,
-  themeTone,
+  customAccentHex,
   onSelect
 }: WallpaperTilePreviewProps): React.JSX.Element {
   const hostRef = useRef<HTMLButtonElement>(null)
@@ -76,7 +75,7 @@ const WallpaperTilePreview = memo(function WallpaperTilePreview({
       if (canvas.width !== bw) canvas.width = bw
       if (canvas.height !== bh) canvas.height = bh
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      renderWallpaperThumbnail(ctx, id, w, h, themeMode, themeAccent, themeTone)
+      renderWallpaperThumbnail(ctx, id, w, h, themeMode, themeAccent, customAccentHex)
     }
 
     draw()
@@ -86,7 +85,7 @@ const WallpaperTilePreview = memo(function WallpaperTilePreview({
     })
     ro.observe(host)
     return () => ro.disconnect()
-  }, [id, themeMode, themeAccent, themeTone])
+  }, [id, themeMode, themeAccent, customAccentHex])
 
   return (
     <button
@@ -292,7 +291,13 @@ export const SiteHeader = memo(function SiteHeader({
                 <span className="style-trigger-label">{dict.nav.styleControl}</span>
                 <span
                   className="accent-dot-indicator"
-                  style={{ backgroundColor: getAccentHex(prefs.theme, prefs.accent, prefs.tone) }}
+                  style={{
+                    backgroundColor: getAccentHex(
+                      prefs.theme,
+                      prefs.accent,
+                      prefs.customAccentHex
+                    )
+                  }}
                   aria-hidden="true"
                 />
               </button>
@@ -373,30 +378,11 @@ export const SiteHeader = memo(function SiteHeader({
             </div>
 
             <div className="style-section">
-              <div className="style-section-row">
-                <span className="style-section-label">{dict.stylePopover.accentLabel}</span>
-                <div className="tone-pill-toggle" role="group" aria-label={dict.stylePopover.toneLabel}>
-                  <button
-                    type="button"
-                    className={`tone-btn ${prefs.tone === 'acid' ? 'is-active' : ''}`}
-                    onClick={() => prefs.setTone('acid')}
-                    data-testid="style-tone-acid"
-                  >
-                    {dict.stylePopover.acid}
-                  </button>
-                  <button
-                    type="button"
-                    className={`tone-btn ${prefs.tone === 'soft' ? 'is-active' : ''}`}
-                    onClick={() => prefs.setTone('soft')}
-                    data-testid="style-tone-soft"
-                  >
-                    {dict.stylePopover.soft}
-                  </button>
-                </div>
-              </div>
+              <span className="style-section-label">{dict.stylePopover.accentLabel}</span>
               <div className="accent-swatch-row">
                 {ACCENT_SPECS.map((spec) => {
-                  const swatchHex = getAccentHex(prefs.theme, spec.id, prefs.tone)
+                  const swatchBg =
+                    prefs.theme === 'light' ? spec.lightSwatch : spec.darkSwatch
                   const label = prefs.lang === 'ru' ? spec.labelRu : spec.labelEn
                   const selected = prefs.accent === spec.id
                   return (
@@ -412,7 +398,7 @@ export const SiteHeader = memo(function SiteHeader({
                     >
                       <span
                         className="accent-swatch-dot"
-                        style={{ backgroundColor: swatchHex }}
+                        style={{ background: swatchBg }}
                         aria-hidden="true"
                       />
                       <span className="accent-swatch-name">{label}</span>
@@ -435,7 +421,7 @@ export const SiteHeader = memo(function SiteHeader({
                     active={prefs.wallpaper === item.id}
                     themeMode={prefs.theme}
                     themeAccent={prefs.accent}
-                    themeTone={prefs.tone}
+                    customAccentHex={prefs.customAccentHex}
                     onSelect={prefs.setWallpaper}
                   />
                 ))}

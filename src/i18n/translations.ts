@@ -38,9 +38,6 @@ export interface SiteDictionary {
     readonly dark: string
     readonly light: string
     readonly accentLabel: string
-    readonly toneLabel: string
-    readonly acid: string
-    readonly soft: string
     readonly wallpaperLabel: string
     readonly astrolabe: string
     readonly silk: string
@@ -233,9 +230,6 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       dark: 'Тёмная',
       light: 'Светлая',
       accentLabel: 'Акцент',
-      toneLabel: 'Оттенок',
-      acid: 'Кислотный',
-      soft: 'Мягкий',
       wallpaperLabel: 'Живые обои',
       astrolabe: '02 · Orbital Astrolabe',
       silk: '00 · Kinetic Silk'
@@ -617,9 +611,6 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       dark: 'Dark',
       light: 'Light',
       accentLabel: 'Accent',
-      toneLabel: 'Tone',
-      acid: 'Acid',
-      soft: 'Soft',
       wallpaperLabel: 'Live Wallpapers',
       astrolabe: '02 · Orbital Astrolabe',
       silk: '00 · Kinetic Silk'

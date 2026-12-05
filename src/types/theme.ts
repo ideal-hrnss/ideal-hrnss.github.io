@@ -1,6 +1,6 @@
 export type ThemeMode = 'dark' | 'light'
-export type ThemeAccent = 'standard' | 'lime' | 'teal' | 'purple' | 'red'
-export type ThemeTone = 'acid' | 'soft'
+export type AccentId = 'standard' | 'teal' | 'cobalt' | 'amber' | 'custom'
+export type ThemeAccent = AccentId
 export type WallpaperId =
   | 'kinetic-silk'
   | 'cybersigilism-gothic'
@@ -10,117 +10,83 @@ export type WallpaperId =
   | 'sacred-alchemy-mandala'
 export type SiteLang = 'ru' | 'en'
 
+export const ACCENT_IDS: readonly AccentId[] = [
+  'standard',
+  'teal',
+  'cobalt',
+  'amber',
+  'custom'
+]
+
+export const DEFAULT_CUSTOM_ACCENT_HEX = '#00FFE5'
+
+export const LEGACY_ACCENT_MIGRATION_HEX: Readonly<Record<'lime' | 'purple' | 'red', string>> = {
+  lime: '#39FF6C',
+  purple: '#BF6BFF',
+  red: '#FF2E5F'
+}
+
 export interface AccentSpec {
-  readonly id: ThemeAccent
+  readonly id: AccentId
   readonly labelRu: string
   readonly labelEn: string
-  readonly darkAcid: string
-  readonly darkSoft: string
-  readonly lightAcid: string
-  readonly lightSoft: string
-  readonly lightInk: string
-  readonly darkVectorPrimaryAcid: string
-  readonly darkVectorSecondaryAcid: string
-  readonly darkVectorPrimarySoft: string
-  readonly darkVectorSecondarySoft: string
-  readonly lightVectorPrimaryAcid: string
-  readonly lightVectorSecondaryAcid: string
-  readonly lightVectorPrimarySoft: string
-  readonly lightVectorSecondarySoft: string
+  readonly darkSwatch: string
+  readonly lightSwatch: string
+  readonly darkPreviewHex: string
+  readonly lightPreviewHex: string
+}
+
+const DEFAULT_ACCENT_SPEC: AccentSpec = {
+  id: 'standard',
+  labelRu: 'Моно',
+  labelEn: 'Titanium',
+  darkSwatch: 'linear-gradient(135deg, #F4F6FA 0%, #B8BECA 100%)',
+  lightSwatch: 'linear-gradient(135deg, #18181B 0%, #3F3F46 100%)',
+  darkPreviewHex: '#F2F4F8',
+  lightPreviewHex: '#18181B'
 }
 
 export const ACCENT_SPECS: readonly AccentSpec[] = [
-  {
-    id: 'standard',
-    labelRu: 'Моно',
-    labelEn: 'Mono',
-    darkAcid: '#FFFFFF',
-    darkSoft: '#D6DAE2',
-    lightAcid: '#000000',
-    lightSoft: '#525866',
-    lightInk: '#000000',
-    darkVectorPrimaryAcid: '#FFFFFF',
-    darkVectorSecondaryAcid: '#A8A8A8',
-    darkVectorPrimarySoft: '#7E8594',
-    darkVectorSecondarySoft: '#454B57',
-    lightVectorPrimaryAcid: '#000000',
-    lightVectorSecondaryAcid: '#666666',
-    lightVectorPrimarySoft: '#9AA2B1',
-    lightVectorSecondarySoft: '#CBD1DC'
-  },
-  {
-    id: 'lime',
-    labelRu: 'Зелёный',
-    labelEn: 'Green',
-    darkAcid: '#39FF6C',
-    darkSoft: '#7BE0A0',
-    lightAcid: '#16E04D',
-    lightSoft: '#3A8F5B',
-    lightInk: '#0B7A2B',
-    darkVectorPrimaryAcid: '#38FF14',
-    darkVectorSecondaryAcid: '#BFFF00',
-    darkVectorPrimarySoft: '#6ACA8E',
-    darkVectorSecondarySoft: '#356B4B',
-    lightVectorPrimaryAcid: '#0FBD1F',
-    lightVectorSecondaryAcid: '#2EE042',
-    lightVectorPrimarySoft: '#72B88D',
-    lightVectorSecondarySoft: '#B9DFC7'
-  },
+  DEFAULT_ACCENT_SPEC,
   {
     id: 'teal',
-    labelRu: 'Бирюза',
-    labelEn: 'Teal',
-    darkAcid: '#00F5E9',
-    darkSoft: '#6CD8D4',
-    lightAcid: '#00C9BF',
-    lightSoft: '#2E828C',
-    lightInk: '#006E68',
-    darkVectorPrimaryAcid: '#00F5D4',
-    darkVectorSecondaryAcid: '#00C7FF',
-    darkVectorPrimarySoft: '#5EC2BF',
-    darkVectorSecondarySoft: '#32696E',
-    lightVectorPrimaryAcid: '#00ADA3',
-    lightVectorSecondaryAcid: '#05CCDB',
-    lightVectorPrimarySoft: '#6BB0B9',
-    lightVectorSecondarySoft: '#B6DCE1'
+    labelRu: 'Ледник',
+    labelEn: 'Glacier',
+    darkSwatch: 'linear-gradient(135deg, #00F5E1 0%, #00998C 100%)',
+    lightSwatch: 'linear-gradient(135deg, #009E91 0%, #00C9B8 100%)',
+    darkPreviewHex: '#00F0DC',
+    lightPreviewHex: '#008577'
   },
   {
-    id: 'purple',
-    labelRu: 'Фиолет',
-    labelEn: 'Purple',
-    darkAcid: '#BF6BFF',
-    darkSoft: '#B794F6',
-    lightAcid: '#9138FF',
-    lightSoft: '#6E4AB8',
-    lightInk: '#6B1EE0',
-    darkVectorPrimaryAcid: '#BF3DFF',
-    darkVectorSecondaryAcid: '#F529E6',
-    darkVectorPrimarySoft: '#A482E3',
-    darkVectorSecondarySoft: '#55417D',
-    lightVectorPrimaryAcid: '#941FEB',
-    lightVectorSecondaryAcid: '#C23DF5',
-    lightVectorPrimarySoft: '#9A82CF',
-    lightVectorSecondarySoft: '#D1C4EC'
+    id: 'cobalt',
+    labelRu: 'Кобальт',
+    labelEn: 'Cobalt',
+    darkSwatch: 'linear-gradient(135deg, #3B82FF 0%, #1D4ED8 100%)',
+    lightSwatch: 'linear-gradient(135deg, #1D4ED8 0%, #3B82FF 100%)',
+    darkPreviewHex: '#3B82FF',
+    lightPreviewHex: '#1D4ED8'
   },
   {
-    id: 'red',
-    labelRu: 'Красный',
-    labelEn: 'Red',
-    darkAcid: '#FF2E5F',
-    darkSoft: '#EB7A95',
-    lightAcid: '#F01E4D',
-    lightSoft: '#B8435E',
-    lightInk: '#C41038',
-    darkVectorPrimaryAcid: '#FF1745',
-    darkVectorSecondaryAcid: '#FF521A',
-    darkVectorPrimarySoft: '#D66B85',
-    darkVectorSecondarySoft: '#753848',
-    lightVectorPrimaryAcid: '#DB0D38',
-    lightVectorSecondaryAcid: '#FA3857',
-    lightVectorPrimarySoft: '#CF7E92',
-    lightVectorSecondarySoft: '#EBC4CE'
+    id: 'amber',
+    labelRu: 'Янтарь',
+    labelEn: 'Champagne',
+    darkSwatch: 'linear-gradient(135deg, #FFB800 0%, #D97706 100%)',
+    lightSwatch: 'linear-gradient(135deg, #C26A00 0%, #F59E0B 100%)',
+    darkPreviewHex: '#FFB800',
+    lightPreviewHex: '#B45309'
+  },
+  {
+    id: 'custom',
+    labelRu: 'Свой',
+    labelEn: 'Custom',
+    darkSwatch:
+      'conic-gradient(from 135deg, #00FFE5, #3B82FF, #BF00FF, #FF0055, #ADFF00, #00FFE5)',
+    lightSwatch:
+      'conic-gradient(from 135deg, #00C2AE, #1D4ED8, #9333EA, #E11D48, #65A30D, #00C2AE)',
+    darkPreviewHex: DEFAULT_CUSTOM_ACCENT_HEX,
+    lightPreviewHex: DEFAULT_CUSTOM_ACCENT_HEX
   }
-] as const
+]
 
 export const WALLPAPER_IDS: readonly WallpaperId[] = [
   'kinetic-silk',
@@ -129,27 +95,27 @@ export const WALLPAPER_IDS: readonly WallpaperId[] = [
   'neural-constellation',
   'neo-tokyo-sumi-e',
   'sacred-alchemy-mandala'
-] as const
+]
 
-export function isThemeMode(value: string | null | undefined): value is ThemeMode {
+export function isThemeMode(value: unknown): value is ThemeMode {
   return value === 'dark' || value === 'light'
 }
 
-export function isThemeAccent(value: string | null | undefined): value is ThemeAccent {
+export function isAccentId(value: unknown): value is AccentId {
   return (
     value === 'standard' ||
-    value === 'lime' ||
     value === 'teal' ||
-    value === 'purple' ||
-    value === 'red'
+    value === 'cobalt' ||
+    value === 'amber' ||
+    value === 'custom'
   )
 }
 
-export function isThemeTone(value: string | null | undefined): value is ThemeTone {
-  return value === 'acid' || value === 'soft'
+export function isThemeAccent(value: unknown): value is ThemeAccent {
+  return isAccentId(value)
 }
 
-export function isWallpaperId(value: string | null | undefined): value is WallpaperId {
+export function isWallpaperId(value: unknown): value is WallpaperId {
   return (
     value === 'kinetic-silk' ||
     value === 'cybersigilism-gothic' ||
@@ -160,19 +126,89 @@ export function isWallpaperId(value: string | null | undefined): value is Wallpa
   )
 }
 
-export function isSiteLang(value: string | null | undefined): value is SiteLang {
+export function isSiteLang(value: unknown): value is SiteLang {
   return value === 'ru' || value === 'en'
 }
 
-export function getAccentSpec(accent: ThemeAccent): AccentSpec {
-  const found = ACCENT_SPECS.find((item) => item.id === accent)
-  return found ?? ACCENT_SPECS[0]!
+export function normalizeHexColor(
+  raw: unknown,
+  fallback: string = DEFAULT_CUSTOM_ACCENT_HEX
+): string {
+  if (typeof raw !== 'string') return fallback
+  const trimmed = raw.trim().replace(/^#+/, '')
+  if (/^[0-9a-fA-F]{3}$/.test(trimmed)) {
+    const c0 = trimmed.charAt(0)
+    const c1 = trimmed.charAt(1)
+    const c2 = trimmed.charAt(2)
+    return `#${c0}${c0}${c1}${c1}${c2}${c2}`.toUpperCase()
+  }
+  if (/^[0-9a-fA-F]{6}$/.test(trimmed)) {
+    return `#${trimmed}`.toUpperCase()
+  }
+  return fallback
 }
 
-export function getAccentHex(mode: ThemeMode, accent: ThemeAccent, tone: ThemeTone): string {
-  const spec = getAccentSpec(accent)
-  if (mode === 'light') {
-    return tone === 'soft' ? spec.lightSoft : spec.lightAcid
+export interface MigratedAccentState {
+  readonly accent: AccentId
+  readonly customAccentHex: string
+  readonly migratedFromLegacy: boolean
+}
+
+export function migrateStoredAccentState(
+  rawAccent: unknown,
+  rawCustomHex?: unknown
+): MigratedAccentState {
+  if (typeof rawAccent === 'string') {
+    const lower = rawAccent.trim().toLowerCase()
+    if (lower === 'lime') {
+      return {
+        accent: 'custom',
+        customAccentHex: LEGACY_ACCENT_MIGRATION_HEX.lime,
+        migratedFromLegacy: true
+      }
+    }
+    if (lower === 'purple') {
+      return {
+        accent: 'custom',
+        customAccentHex: LEGACY_ACCENT_MIGRATION_HEX.purple,
+        migratedFromLegacy: true
+      }
+    }
+    if (lower === 'red') {
+      return {
+        accent: 'custom',
+        customAccentHex: LEGACY_ACCENT_MIGRATION_HEX.red,
+        migratedFromLegacy: true
+      }
+    }
+    if (isAccentId(lower)) {
+      return {
+        accent: lower,
+        customAccentHex: normalizeHexColor(rawCustomHex, DEFAULT_CUSTOM_ACCENT_HEX),
+        migratedFromLegacy: false
+      }
+    }
   }
-  return tone === 'soft' ? spec.darkSoft : spec.darkAcid
+  return {
+    accent: 'standard',
+    customAccentHex: normalizeHexColor(rawCustomHex, DEFAULT_CUSTOM_ACCENT_HEX),
+    migratedFromLegacy: false
+  }
+}
+
+export function getAccentSpec(accent: AccentId): AccentSpec {
+  const found = ACCENT_SPECS.find((item) => item.id === accent)
+  return found ?? DEFAULT_ACCENT_SPEC
+}
+
+export function getAccentHex(
+  mode: ThemeMode,
+  accent: AccentId,
+  customAccentHex?: string
+): string {
+  if (accent === 'custom') {
+    return normalizeHexColor(customAccentHex, DEFAULT_CUSTOM_ACCENT_HEX)
+  }
+  const spec = getAccentSpec(accent)
+  return mode === 'light' ? spec.lightPreviewHex : spec.darkPreviewHex
 }

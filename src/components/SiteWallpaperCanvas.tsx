@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef } from 'react'
-import type { ThemeAccent, ThemeMode, ThemeTone, WallpaperId } from '../types/theme'
+import type { ThemeAccent, ThemeMode, WallpaperId } from '../types/theme'
 import { masterFrameScheduler } from '../utils/frameScheduler'
 import {
   notifyWallpaperFramePainted,
@@ -12,7 +12,7 @@ export interface SiteWallpaperCanvasProps {
   wallpaperId: WallpaperId
   themeMode: ThemeMode
   themeAccent: ThemeAccent
-  themeTone: ThemeTone
+  customAccentHex?: string
 }
 
 const RESTING_POINTER: WallpaperPointerState = {
@@ -27,16 +27,16 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
   wallpaperId,
   themeMode,
   themeAccent,
-  themeTone
+  customAccentHex
 }: SiteWallpaperCanvasProps): React.JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const propsRef = useRef({ wallpaperId, themeMode, themeAccent, themeTone })
+  const propsRef = useRef({ wallpaperId, themeMode, themeAccent, customAccentHex })
   const redrawRef = useRef<() => void>(() => undefined)
 
   useEffect(() => {
-    propsRef.current = { wallpaperId, themeMode, themeAccent, themeTone }
+    propsRef.current = { wallpaperId, themeMode, themeAccent, customAccentHex }
     redrawRef.current()
-  }, [wallpaperId, themeMode, themeAccent, themeTone])
+  }, [wallpaperId, themeMode, themeAccent, customAccentHex])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -164,7 +164,7 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
         height,
         current.themeMode,
         current.themeAccent,
-        current.themeTone,
+        current.customAccentHex,
         timeSec,
         ptr,
         false

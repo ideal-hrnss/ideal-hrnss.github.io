@@ -126,14 +126,14 @@ export function App(): React.JSX.Element {
           wallpaperId={prefs.wallpaper}
           themeMode={prefs.theme}
           themeAccent={prefs.accent}
-          themeTone={prefs.tone}
+          customAccentHex={prefs.customAccentHex}
         />
       </div>
 
       <SiteGlassAndHoleCanvas
         themeMode={prefs.theme}
         themeAccent={prefs.accent}
-        themeTone={prefs.tone}
+        customAccentHex={prefs.customAccentHex}
         wallpaperId={prefs.wallpaper}
       />
 
