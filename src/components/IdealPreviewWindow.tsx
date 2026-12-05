@@ -6,6 +6,8 @@ import {
   Gamepad2,
   GitBranch,
   Globe,
+  Layers,
+  Lock,
   Maximize2,
   MessageSquare,
   Minus,
@@ -15,7 +17,8 @@ import {
   ShieldCheck,
   Square,
   Terminal,
-  X
+  X,
+  Zap
 } from 'lucide-react'
 import type { PreviewTabId, SiteDictionary } from '../i18n/translations'
 import { masterFrameScheduler } from '../utils/frameScheduler'
@@ -26,28 +29,7 @@ export interface IdealPreviewWindowProps {
 }
 
 const TAB_ORDER: readonly PreviewTabId[] = ['chat', 'browser', 'spiderweb', 'desktop'] as const
-
-const GlassCursorGlyph = memo(function GlassCursorGlyph({
-  label
-}: {
-  readonly label: string
-}): React.JSX.Element {
-  return (
-    <span className="preview-glass-cursor" aria-hidden="true">
-      <span className="preview-glass-cursor-ring" />
-      <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
-        <path
-          d="M2.2 1.8L12.6 6.4L8.1 7.9L6.6 12.4L2.2 1.8Z"
-          fill="var(--accent)"
-          stroke="var(--bg-canvas)"
-          strokeWidth="1.2"
-          strokeLinejoin="round"
-        />
-      </svg>
-      <span className="preview-glass-cursor-tag">{label}</span>
-    </span>
-  )
-})
+const SWARM_CLUSTER_WEIGHTS = [100, 92, 100, 84, 96] as const
 
 const PreviewTypingBar = memo(function PreviewTypingBar({
   placeholder,
@@ -487,32 +469,66 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
 
               {tabId === 'browser' ? (
                 <div className="scene-browser">
-                  <div className="browser-url-bar">
-                    <span className="scene-chip scene-chip--accent">
+                  <div className="browser-url-bar" data-testid="preview-browser-omnibox">
+                    <span
+                      className="scene-chip scene-chip--accent browser-adguard-chip"
+                      data-testid="preview-browser-adguard"
+                    >
                       <ShieldCheck size={12} aria-hidden="true" />
-                      {t.tabs.browser.adguardBadge}
+                      <strong>{t.tabs.browser.adguardBadge}</strong>
+                      <code className="browser-adguard-sub">{t.tabs.browser.adguardLatency}</code>
                     </span>
                     <code className="browser-address">{t.tabs.browser.address}</code>
-                    <span className="scene-chip">{t.tabs.browser.youtubeBadge}</span>
-                    <span className="scene-chip">{t.tabs.browser.profileBadge}</span>
+                    <div
+                      className="browser-profile-switch"
+                      data-testid="preview-browser-profiles"
+                      aria-hidden="true"
+                    >
+                      <span className="browser-profile-seg is-active">
+                        {t.tabs.browser.profileSandbox}
+                      </span>
+                      <span className="browser-profile-seg">{t.tabs.browser.profilePersonal}</span>
+                    </div>
                   </div>
 
                   <div className="browser-viewport-mock">
-                    <div className="browser-mock-top">
-                      <span className="browser-mock-pill" />
-                      <span className="browser-mock-pill browser-mock-pill--short" />
-                    </div>
-                    <div className="browser-mock-hero">
-                      <IdealLogoMark size={30} variant="glyph" />
-                      <div className="browser-mock-lines">
-                        <span className="mock-line mock-line--lg" />
-                        <span className="mock-line mock-line--md" />
+                    <div className="browser-swarm-strip" data-testid="preview-browser-swarm">
+                      <div className="browser-swarm-head">
+                        <span className="browser-swarm-badge">
+                          <Layers size={12} aria-hidden="true" />
+                          <span>{t.tabs.browser.swarmBadge}</span>
+                        </span>
+                        <code className="browser-swarm-meta">{t.tabs.browser.swarmMeta}</code>
+                      </div>
+                      <div className="browser-swarm-lanes" aria-hidden="true">
+                        {SWARM_CLUSTER_WEIGHTS.map((pct, idx) => (
+                          <span key={`swarm-lane-${String(idx)}`} className="browser-swarm-lane">
+                            <span
+                              className="browser-swarm-lane-fill"
+                              style={{ width: `${String(pct)}%` }}
+                            />
+                          </span>
+                        ))}
                       </div>
                     </div>
-                    <p className="browser-agent-note">{t.tabs.browser.agentNote}</p>
-                    <div className="browser-cursor-bezier">
-                      <GlassCursorGlyph label={t.tabs.browser.cursorLabel} />
+
+                    <div className="browser-cdp-card" data-testid="preview-browser-cdp">
+                      <div className="browser-cdp-node">
+                        <IdealLogoMark size={22} variant="glyph" />
+                        <div className="browser-cdp-copy">
+                          <code className="browser-cdp-selector">
+                            {t.tabs.browser.cdpTargetSelector}
+                          </code>
+                          <span className="browser-cdp-meta">{t.tabs.browser.cdpTargetMeta}</span>
+                        </div>
+                      </div>
+                      <span className="browser-cdp-badge">
+                        <Zap size={11} aria-hidden="true" />
+                        <span>{t.tabs.browser.cdpLatencyBadge}</span>
+                      </span>
                     </div>
+
+                    <p className="browser-agent-note">{t.tabs.browser.agentNote}</p>
                   </div>
 
                   <PreviewTypingBar
@@ -613,26 +629,45 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
 
               {tabId === 'desktop' ? (
                 <div className="scene-desktop">
-                  <div className="desktop-pill-mock">
-                    <span className="desktop-pill-dot" aria-hidden="true" />
-                    <span className="desktop-pill-label">{t.tabs.desktop.pillStatus}</span>
-                    <kbd className="desktop-pill-kbd">{t.tabs.desktop.pillHotkey}</kbd>
+                  <div className="desktop-pill-mock" data-testid="preview-desktop-pill">
+                    <div className="desktop-pill-lead">
+                      <span className="desktop-pill-dot" aria-hidden="true" />
+                      <span className="desktop-pill-label">{t.tabs.desktop.pillStatus}</span>
+                    </div>
+                    <div className="desktop-pill-hotkeys">
+                      <kbd className="desktop-pill-kbd">{t.tabs.desktop.pillHotkey}</kbd>
+                      <span className="desktop-stop-group">
+                        <span className="desktop-stop-label">{t.tabs.desktop.pillStopLabel}</span>
+                        <kbd className="desktop-pill-kbd desktop-pill-kbd--stop">
+                          {t.tabs.desktop.pillStopHotkey}
+                        </kbd>
+                      </span>
+                    </div>
                   </div>
 
-                  <div className="desktop-reticle-stage" aria-hidden="true">
-                    <div className="desktop-reticle-box">
+                  <div className="desktop-index-stage" data-testid="preview-desktop-index">
+                    <div className="desktop-index-bar">
+                      <span className="scene-chip scene-chip--accent desktop-index-chip">
+                        <Monitor size={12} aria-hidden="true" />
+                        <span>{t.tabs.desktop.windowIndexBadge}</span>
+                      </span>
+                      <span className="desktop-clipboard-chip">
+                        <Lock size={11} aria-hidden="true" />
+                        <span>{t.tabs.desktop.clipboardGuardBadge}</span>
+                      </span>
+                    </div>
+
+                    <div className="desktop-reticle-box" aria-hidden="true">
                       <span className="reticle-corner reticle-corner--tl" />
                       <span className="reticle-corner reticle-corner--tr" />
                       <span className="reticle-corner reticle-corner--bl" />
                       <span className="reticle-corner reticle-corner--br" />
                       <code className="reticle-target-label">{t.tabs.desktop.reticleTarget}</code>
-                      <div className="desktop-cursor-pos">
-                        <GlassCursorGlyph label={t.tabs.desktop.cursorLabel} />
-                      </div>
+                      <span className="reticle-focus-chip">{t.tabs.desktop.reticleFocusBadge}</span>
                     </div>
                   </div>
 
-                  <div className="desktop-result-mock">
+                  <div className="desktop-result-mock" data-testid="preview-desktop-summary">
                     <div className="desktop-result-head">
                       <strong>{t.tabs.desktop.summaryTitle}</strong>
                       <span className="wt-status wt-status--done">

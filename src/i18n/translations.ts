@@ -86,10 +86,15 @@ export interface SiteDictionary {
         readonly shortLabel: string
         readonly address: string
         readonly adguardBadge: string
-        readonly youtubeBadge: string
-        readonly profileBadge: string
+        readonly adguardLatency: string
+        readonly profileSandbox: string
+        readonly profilePersonal: string
+        readonly swarmBadge: string
+        readonly swarmMeta: string
+        readonly cdpTargetSelector: string
+        readonly cdpTargetMeta: string
+        readonly cdpLatencyBadge: string
         readonly agentNote: string
-        readonly cursorLabel: string
       }
       readonly spiderweb: {
         readonly label: string
@@ -110,8 +115,12 @@ export interface SiteDictionary {
         readonly shortLabel: string
         readonly pillStatus: string
         readonly pillHotkey: string
+        readonly pillStopLabel: string
+        readonly pillStopHotkey: string
+        readonly windowIndexBadge: string
+        readonly clipboardGuardBadge: string
         readonly reticleTarget: string
-        readonly cursorLabel: string
+        readonly reticleFocusBadge: string
         readonly summaryTitle: string
         readonly summaryBody: string
         readonly summaryBadge: string
@@ -286,11 +295,17 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           label: 'IDEal Browser · Tab',
           shortLabel: 'Browser',
           address: 'localhost:5173/preview',
-          adguardBadge: 'AdGuard Shield',
-          youtubeBadge: 'YouTube Adblock',
-          profileBadge: 'Sandbox / Personal',
-          agentNote: 'Агент видит живой DOM, кликает по элементам и проверяет вёрстку без MCP.',
-          cursorLabel: 'GlassCursor'
+          adguardBadge: 'AdGuard',
+          adguardLatency: 'YT JSON < 0.8 мс',
+          profileSandbox: 'Sandbox',
+          profilePersonal: 'Personal',
+          swarmBadge: 'Swarm · 10×5 (50 tabs)',
+          swarmMeta: '10×5 потоков DOM',
+          cdpTargetSelector: 'button[data-action="deploy"]',
+          cdpTargetMeta: 'Semantic Brake · DOM проверен',
+          cdpLatencyBadge: 'Direct CDP · < 5 мс',
+          agentNote:
+            'Субагенты параллельно читают до 50 вкладок и выполняют прямые CDP-действия с защитой Semantic Brake.'
         },
         spiderweb: {
           label: 'Spider Web',
@@ -311,10 +326,15 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           shortLabel: 'Desktop',
           pillStatus: 'Desktop Command Pill',
           pillHotkey: 'Ctrl+Space',
-          reticleTarget: 'Target Lock Reticle · build-release.ps1',
-          cursorLabel: 'GlassCursor',
+          pillStopLabel: 'Стоп',
+          pillStopHotkey: 'Ctrl+Shift+Space',
+          windowIndexBadge: 'O(1) · 50+ окон ОС · < 15 мс',
+          clipboardGuardBadge: 'Чистый ввод · 0 буфера',
+          reticleTarget: 'HWND #14 · build-release.ps1',
+          reticleFocusBadge: 'Фокус защищён',
           summaryTitle: 'Итог задачи',
-          summaryBody: 'Сборка подписана, окно проверено, управление возвращено пользователю.',
+          summaryBody:
+            'Индекс 50+ окон ОС за < 15 мс, прямой ввод без касания буфера обмена и возврат фокуса.',
           summaryBadge: 'Готово'
         }
       }
@@ -674,12 +694,17 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           label: 'IDEal Browser · Tab',
           shortLabel: 'Browser',
           address: 'localhost:5173/preview',
-          adguardBadge: 'AdGuard Shield',
-          youtubeBadge: 'YouTube Adblock',
-          profileBadge: 'Sandbox / Personal',
+          adguardBadge: 'AdGuard',
+          adguardLatency: 'YT JSON < 0.8 ms',
+          profileSandbox: 'Sandbox',
+          profilePersonal: 'Personal',
+          swarmBadge: 'Swarm · 10×5 (50 tabs)',
+          swarmMeta: '10×5 DOM streams',
+          cdpTargetSelector: 'button[data-action="deploy"]',
+          cdpTargetMeta: 'Semantic Brake · DOM verified',
+          cdpLatencyBadge: 'Direct CDP · < 5 ms',
           agentNote:
-            'The agent inspects the live DOM, clicks elements, and validates layouts with zero MCP.',
-          cursorLabel: 'GlassCursor'
+            'Subagents read up to 50 tabs in parallel and execute direct CDP actions guarded by Semantic Brake.'
         },
         spiderweb: {
           label: 'Spider Web',
@@ -700,10 +725,15 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           shortLabel: 'Desktop',
           pillStatus: 'Desktop Command Pill',
           pillHotkey: 'Ctrl+Space',
-          reticleTarget: 'Target Lock Reticle · build-release.ps1',
-          cursorLabel: 'GlassCursor',
+          pillStopLabel: 'Stop',
+          pillStopHotkey: 'Ctrl+Shift+Space',
+          windowIndexBadge: 'O(1) · 50+ Windows · < 15 ms',
+          clipboardGuardBadge: 'Zero Clipboard Touch',
+          reticleTarget: 'HWND #14 · build-release.ps1',
+          reticleFocusBadge: 'Focus Protected',
           summaryTitle: 'Task Summary',
-          summaryBody: 'Build signed, target window verified, and control handed back to you.',
+          summaryBody:
+            '50+ OS windows indexed in < 15 ms with direct input, zero clipboard touch, and focus lock.',
           summaryBadge: 'Done'
         }
       }
