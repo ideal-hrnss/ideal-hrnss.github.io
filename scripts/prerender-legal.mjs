@@ -190,6 +190,7 @@ function stripSpaBundleScriptsForStandaloneDoc(html) {
   return html
     .replace(/<script\s+type="module"[^>]*><\/script>\s*/gi, '')
     .replace(/<link\s+rel="modulepreload"[^>]*>\s*/gi, '')
+    .replace(/<link\s+rel="preload"[^>]*jetbrains-mono[^>]*>\s*/gi, '')
 }
 
 function rewriteRelativePathsOneLevelUp(html) {
@@ -269,7 +270,7 @@ function syncSeoFilesForSiteUrl(siteUrl, noIndex) {
 
 function buildStaticHomeFallback(baseUrl) {
   const cleanBase = baseUrl || './'
-  return `<style>html[data-js="1"] .ideal-static-home{display:none}</style><main class="ideal-static-home" style="box-sizing:border-box;max-width:920px;margin:0 auto;padding:40px 20px 64px;font-family:Inter,system-ui,sans-serif;line-height:1.65">
+  return `<style>html[data-js="1"] .ideal-static-home{display:none}</style><main class="ideal-static-home" style="box-sizing:border-box;max-width:920px;margin:0 auto;padding:40px 20px 64px;font-family:'Inter Variable',Inter,system-ui,sans-serif;line-height:1.65;overflow-wrap:anywhere">
   <header>
     <h1>IDEal</h1>
     <p><strong>IDEal — Local-First Desktop Integrated Development Environment (IDE) for Windows 10 / 11 (Rust + Tauri)</strong></p>
@@ -279,7 +280,7 @@ function buildStaticHomeFallback(baseUrl) {
     <h2 id="ideal-purpose-heading">Purpose of the IDEal Application</h2>
     <p><strong>IDEal</strong> is a native desktop software development environment for Windows engineers. Its core purpose is writing, editing, debugging, and testing source code locally on the developer&#39;s PC, combining a code editor, integrated terminal, multi-branch Spider Web task orchestration, a built-in development browser (IDEal Browser), local Desktop Control automation, and the Liquid Glass / Hole Mode rendering engine.</p>
     <ul>
-      <li><strong>Free Download for Windows 10 / 11 (x64):</strong> <a href="https://github.com/ideal-hrnss/IDEal-releases/releases/latest">Download IDEal Installer on GitHub Releases</a></li>
+      <li><strong>Free Download for Windows 10 / 11 (x64):</strong> <a href="https://github.com/ideal-hrnss/IDEal-releases/releases/latest" rel="noopener noreferrer">Download IDEal Installer on GitHub Releases</a></li>
       <li><strong>Local-First Privacy &amp; Google Sign-In Usage:</strong> IDEal stores project files, chat sessions, and Windows DPAPI-encrypted credentials strictly on the user&#39;s local computer. Optional user-initiated Google OAuth 2.0 sign-in inside the desktop app is used solely to display the user&#39;s profile, synchronize the user&#39;s IDEal license, optionally back up IDEal preferences to an app-scoped Google Drive folder (<code>drive.file</code>), optionally display a local read-only Gmail inbox widget (<code>gmail.readonly</code>), or authorize the user&#39;s own Google plan quota. IDEal adheres strictly to the <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener noreferrer">Google API Services User Data Policy</a>, including the Limited Use requirements.</li>
       <li><strong>Google APIs Terms of Service &amp; Safety Compliance:</strong> IDEal complies with the <a href="https://developers.google.com/terms" rel="noopener noreferrer">Google APIs Terms of Service</a> and Generative AI Prohibited Use Policy. IDEal is strictly a software engineering and code development tool and does not generate, process, or distribute Non-Consensual Intimate Imagery (NCII) or unlawful content.</li>
     </ul>
@@ -310,7 +311,7 @@ function buildStaticLegalFallback(slug, ruDoc, enDoc) {
   }).join(' · ')
 
   return `<style>
-.legal-static-shell{max-width:880px;margin:0 auto;padding:36px 20px 64px;font-family:Inter,system-ui,sans-serif;line-height:1.65;color:#fff;background:#000}
+.legal-static-shell{box-sizing:border-box;max-width:880px;margin:0 auto;padding:36px 20px 64px;font-family:'Inter Variable',Inter,system-ui,sans-serif;line-height:1.65;color:#fff;background:#000;overflow-wrap:anywhere}
 html[data-theme='light'] .legal-static-shell{color:#000;background:#fff}
 .legal-static-nav{display:flex;flex-wrap:wrap;gap:10px;padding-bottom:18px;margin-bottom:24px;border-bottom:1px solid rgba(128,128,128,.35);font-size:14px}
 .legal-static-nav a{color:inherit;text-decoration:underline}
@@ -331,9 +332,9 @@ ${renderArticleHtml(slug, 'ru', ruDoc)}
 }
 
 function resolveBaseHref(rawBase) {
-  if (!rawBase || typeof rawBase !== 'string') return './'
+  if (!rawBase || typeof rawBase !== 'string') return '/'
   const trimmed = rawBase.trim()
-  if (trimmed === '' || trimmed === '.' || trimmed === './') return './'
+  if (trimmed === '' || trimmed === '.' || trimmed === './') return '/'
   const collapsed = trimmed.replace(/\/+$/, '')
   if (collapsed === '' || collapsed === '/') return '/'
   return `${collapsed.startsWith('/') ? collapsed : `/${collapsed}`}/`
@@ -355,6 +356,8 @@ function build404Html(baseHref) {
       content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
     />
     <meta name="color-scheme" content="dark light" />
+    <link rel="icon" type="image/svg+xml" href="${escapeHtml(baseHref)}favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="${escapeHtml(baseHref)}apple-touch-icon.png" />
     <title>404 — IDEal</title>
     <style>
       :root { --bg: #000000; --fg: #ffffff; --dim: rgba(255,255,255,0.72); --rim: rgba(255,255,255,0.22); --card: rgba(255,255,255,0.04); }
@@ -362,15 +365,15 @@ function build404Html(baseHref) {
         :root { --bg: #ffffff; --fg: #000000; --dim: rgba(0,0,0,0.72); --rim: rgba(0,0,0,0.18); --card: rgba(0,0,0,0.03); }
       }
       * { box-sizing: border-box; }
-      body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--bg); color: var(--fg); font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
-      .card { width: min(560px, 100%); padding: 32px 28px; border-radius: 22px; border: 1px solid var(--rim); background: var(--card); display: flex; flex-direction: column; gap: 16px; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--bg); color: var(--fg); font-family: 'Inter Variable', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .card { width: min(560px, 100%); padding: 32px 24px; border-radius: 22px; border: 1px solid var(--rim); background: var(--card); display: flex; flex-direction: column; gap: 16px; overflow-wrap: anywhere; }
       .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.02em; }
-      h1 { margin: 0; font-size: 32px; letter-spacing: -0.03em; line-height: 1.12; }
+      h1 { margin: 0; font-size: clamp(24px, 6vw, 32px); letter-spacing: -0.03em; line-height: 1.12; }
       p { margin: 0; color: var(--dim); line-height: 1.55; font-size: 15px; }
       .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
-      .btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: var(--fg); color: var(--bg); font-weight: 650; text-decoration: none; font-size: 14px; }
+      .btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: 11px; background: var(--fg); color: var(--bg); font-weight: 650; text-decoration: none; font-size: 14px; }
       .legal-row { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; border-top: 1px solid var(--rim); }
-      .pill { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--rim); color: var(--fg); text-decoration: none; font-size: 12.5px; }
+      .pill { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--rim); color: var(--fg); text-decoration: none; font-size: 12.5px; line-height: 1.3; }
     </style>
   </head>
   <body>

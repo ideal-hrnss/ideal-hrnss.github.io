@@ -9,6 +9,11 @@
     />
     <meta name="theme-color" content="#000000" />
     <meta name="color-scheme" content="dark light" />
+    <style>
+      html { background-color: #000000; color: #ffffff; color-scheme: dark; }
+      html[data-theme='light'] { background-color: #ffffff; color: #000000; color-scheme: light; }
+      body { margin: 0; background-color: inherit; color: inherit; }
+    </style>
     <meta name="google-site-verification" content="56AAIX0rbklv7XdAfPtHZqMFVGcSOQp2p27JkbqR4No" />
     <meta name="google-site-verification" content="iKePhK2jncwyYoqbDaox1rZEx3cwDX79AgpqENYaK10" />
     <title>IDEal — Local Desktop IDE for Windows | Локальная IDE для Windows</title>
@@ -47,6 +52,20 @@
     <link
       rel="preload"
       href="%BASE_URL%fonts/inter-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="%BASE_URL%fonts/jetbrains-mono-cyrillic-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="%BASE_URL%fonts/jetbrains-mono-latin-wght-normal.woff2"
       as="font"
       type="font/woff2"
       crossorigin
