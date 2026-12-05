@@ -216,10 +216,10 @@ vec4 evalGlassSurface(vec2 fragCss, vec2 p, vec2 halfSize, float r, float d) {
     float outerEdgeMask = exp(-d * 0.28);
     if (uCursor.z > 0.01 && outerEdgeMask > 0.02) {
       float cd = length(fragCss - uCursor.xy);
-      float cMask = exp(-cd / 120.0) * uCursor.z * outerEdgeMask;
-      vec3 cursorOuterCol = mix(vec3(1.0), uAccentRgb, 0.55);
-      outerGlowRgb += cursorOuterCol * cMask * 0.32;
-      outerGlowAlpha = max(outerGlowAlpha, cMask * 0.22);
+      float cMask = smoothstep(180.0, 0.0, cd) * exp(-cd / 135.0) * uCursor.z * outerEdgeMask;
+      vec3 cursorOuterCol = mix(vec3(1.0), uAccentRgb, (uIsLight > 0.5) ? 0.78 : 0.72);
+      outerGlowRgb += cursorOuterCol * cMask * ((uIsLight > 0.5) ? 0.34 : 0.44);
+      outerGlowAlpha = max(outerGlowAlpha, cMask * ((uIsLight > 0.5) ? 0.20 : 0.28));
     }
 
     float combA = max(sh, outerGlowAlpha) * clamp(uSurfaceAlpha, 0.0, 1.0);
@@ -266,7 +266,7 @@ vec4 evalGlassSurface(vec2 fragCss, vec2 p, vec2 halfSize, float r, float d) {
   glassCol *= mix(1.0, 1.07, edgeCurve);
 
   vec3 deepSample = (uHasMipBlur > 0.5)
-    ? texture(uBlurQuarter, cssToWallpaperUv(fragCss)).rgb
+    ? texture(uBlurQuarter, cssToWallpaperUv(baseSample)).rgb
     : colG;
   float bgLuma = dot(deepSample, vec3(0.2126, 0.7152, 0.0722));
   float adaptiveTint = (uIsLight > 0.5)
@@ -291,29 +291,39 @@ vec4 evalGlassSurface(vec2 fragCss, vec2 p, vec2 halfSize, float r, float d) {
 
   float dynamicRimBoost = uIsFeatured * 0.35;
   vec3 dynamicRimTint = uAccentRgb * (uIsFeatured * (edgeCurve * 0.16 + 0.02));
+  float cursorRimWeight = 0.0;
   if (uCursor.z > 0.005) {
     float cDist = length(fragCss - uCursor.xy);
-    float cProximity = exp(-cDist / 145.0) * uCursor.z;
-    vec3 cursorRimCol = mix(vec3(1.0), uAccentRgb, 0.55);
-    dynamicRimBoost += cProximity * 0.62;
-    dynamicRimTint += cursorRimCol * cProximity * (edgeCurve * 0.24 + 0.05);
+    float rad180 = smoothstep(180.0, 0.0, cDist);
+    float cProximity = rad180 * (0.45 + 0.55 * exp(-cDist / 96.0)) * uCursor.z;
+    vec2 toCursor = normalize(uCursor.xy - fragCss + vec2(1e-5));
+    float specAlign = 0.42 + 0.58 * max(dot(grad, toCursor), 0.0);
+    cursorRimWeight = cProximity * specAlign;
+    vec3 cursorRimCol = mix(vec3(1.0), uAccentRgb, (uIsLight > 0.5) ? 0.78 : 0.72);
+    dynamicRimBoost += cursorRimWeight * 0.95;
+    dynamicRimTint += cursorRimCol * cursorRimWeight * (edgeCurve * 0.34 + 0.045);
   }
   glassCol += dynamicRimTint;
 
-  float hairline = 1.0 - smoothstep(0.0, 1.35, edgeDist);
-  float innerRim = (1.0 - smoothstep(0.85, 2.9, edgeDist)) * 0.20;
+  float hairline = 1.0 - smoothstep(0.0, 1.40, edgeDist);
+  float innerRim = (1.0 - smoothstep(0.85, 3.0, edgeDist)) * 0.20;
   float rimDirectional = 0.36 + 0.64 * pow(keyDot, 1.2) + 0.40 * pow(fillDot, 1.5);
   float rimIntensity = clamp((hairline * 0.88 + innerRim) * rimDirectional * (uRimBoost + dynamicRimBoost), 0.0, 1.0);
-  vec3 rimBase = (uIsLight > 0.5) ? vec3(0.14) : vec3(1.0);
-  vec3 rimColor = clamp(
-    mix(rimBase, vec3(1.0), (uIsLight > 0.5) ? pow(keyDot, 1.3) * 0.82 : 1.0) + dynamicRimTint * 0.55,
-    vec3(0.0),
-    vec3(1.0)
+  vec3 baseRimCol = (uIsLight > 0.5)
+    ? mix(vec3(0.16), vec3(0.985), pow(keyDot, 1.25) * 0.84)
+    : vec3(1.0);
+  vec3 rimAccentTarget = mix(uAccentRgb, vec3(1.0), (uIsLight > 0.5) ? 0.14 : 0.26);
+  float rimTintEnergy = clamp(
+    cursorRimWeight * 0.78 + uIsFeatured * ((uIsLight > 0.5) ? 0.68 : 0.62),
+    0.0,
+    0.86
   );
-  if (uIsFeatured > 0.5) {
-    rimColor = mix(rimColor, uAccentRgb, uIsLight > 0.5 ? 0.65 : 0.58);
+  vec3 rimColor = mix(baseRimCol, rimAccentTarget, rimTintEnergy);
+  glassCol = mix(glassCol, rimColor, rimIntensity * (uIsLight > 0.5 ? 0.62 : 0.88));
+  if (uIsLight > 0.5) {
+    float lightContour = (1.0 - smoothstep(0.0, 1.15, edgeDist)) * (0.35 + 0.65 * fillDot);
+    glassCol = mix(glassCol, vec3(0.0), lightContour * 0.085);
   }
-  glassCol = mix(glassCol, rimColor, rimIntensity * (uIsLight > 0.5 ? 0.56 : 0.88));
 
   float outsideShadow = exp(-max(d, 0.0) * 0.24) * uShadowStrength;
   vec3 finalRgb = mix(vec3(0.0), glassCol, mask);
@@ -516,12 +526,15 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
   wallpaperId
 }: SiteGlassAndHoleCanvasProps): React.JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const prevThemeRef = useRef<ThemeMode>(themeMode)
   const propsRef = useRef({ themeMode, themeAccent, customAccentHex, wallpaperId })
-  const wakeRef = useRef<() => void>(() => undefined)
+  const wakeRef = useRef<(themeChanged: boolean) => void>(() => undefined)
 
   useEffect(() => {
+    const themeChanged = prevThemeRef.current !== themeMode
+    prevThemeRef.current = themeMode
     propsRef.current = { themeMode, themeAccent, customAccentHex, wallpaperId }
-    wakeRef.current()
+    wakeRef.current(themeChanged)
   }, [themeMode, themeAccent, customAccentHex, wallpaperId])
 
   useEffect(() => {
@@ -576,6 +589,11 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
     }
 
     document.documentElement.dataset.lgWebgl = '1'
+    canvas.dataset.programLinks = '1'
+    let fboAllocations = 0
+    let bufferResizes = 0
+    canvas.dataset.fboAllocations = '0'
+    canvas.dataset.bufferResizes = '0'
 
     const quadVao = gl.createVertexArray()
     const quadBuf = gl.createBuffer()
@@ -856,14 +874,22 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
         lockedCssH = nextCssH
       }
 
+      const prevW = cssW
+      const prevH = cssH
       cssW = nextCssW
       cssH = nextCssH
       dpr = Math.min(window.devicePixelRatio || 1, isCoarse ? 1.05 : 1.2)
       const bw = Math.max(1, Math.round(cssW * dpr))
       const bh = Math.max(1, Math.round(cssH * dpr))
+      const bufChanged = canvas.width !== bw || canvas.height !== bh
       if (canvas.width !== bw) canvas.width = bw
       if (canvas.height !== bh) canvas.height = bh
-      wakeLayout(true)
+      if (bufChanged) {
+        bufferResizes += 1
+        canvas.dataset.bufferResizes = String(bufferResizes)
+      }
+      const cssChanged = Math.abs(prevW - cssW) > 0.5 || Math.abs(prevH - cssH) > 0.5
+      wakeLayout(bufChanged || cssChanged)
     }
 
     const canvasRo =
@@ -879,13 +905,20 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       const hh = Math.max(2, Math.round(srcH * 0.5))
       const qw = Math.max(2, Math.round(srcW * 0.25))
       const qh = Math.max(2, Math.round(srcH * 0.25))
+      let reallocated = false
       if (!blurHalf || blurHalf.width !== hw || blurHalf.height !== hh) {
         deleteBlurTarget(gl, blurHalf)
         blurHalf = createBlurTarget(gl, hw, hh)
+        reallocated = true
       }
       if (!blurQuarter || blurQuarter.width !== qw || blurQuarter.height !== qh) {
         deleteBlurTarget(gl, blurQuarter)
         blurQuarter = createBlurTarget(gl, qw, qh)
+        reallocated = true
+      }
+      if (reallocated) {
+        fboAllocations += 1
+        canvas.dataset.fboAllocations = String(fboAllocations)
       }
     }
 
@@ -1086,8 +1119,7 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       const palette = getWallpaperPalette(
         current.themeMode,
         current.themeAccent,
-        current.customAccentHex,
-        current.wallpaperId
+        current.customAccentHex
       )
       const accR = palette.primaryRgb[0] / 255
       const accG = palette.primaryRgb[1] / 255
@@ -1189,9 +1221,18 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       }
     }
 
-    wakeRef.current = () => {
-      syncTrackedElements()
-      paintOnce(true)
+    wakeRef.current = (themeChanged: boolean) => {
+      if (themeChanged) {
+        paintOnce(true)
+        return
+      }
+      needsDraw = true
+      if (reducedMotion) {
+        if (frameSurfaces.length === 0) {
+          readLayout(getNow())
+        }
+        renderComposite(1 / 60)
+      }
     }
 
     const onScroll = (): void => {
@@ -1201,7 +1242,10 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
 
     const onResize = (): void => {
       resize(false)
-      paintOnce(true)
+      if (reducedMotion) {
+        readLayout(getNow())
+        renderComposite(1 / 60)
+      }
     }
 
     const onOrientationChange = (): void => {

@@ -423,6 +423,20 @@ export function measureVectorTextWidth(
   return totalUnits * scale
 }
 
+export interface VectorGlyphDrawContext {
+  strokeStyle: string | CanvasGradient | CanvasPattern
+  fillStyle: string | CanvasGradient | CanvasPattern
+  lineCap: CanvasLineCap
+  lineJoin: CanvasLineJoin
+  lineWidth: number
+  save(): void
+  restore(): void
+  translate(x: number, y: number): void
+  scale(x: number, y: number): void
+  stroke(path?: Path2D): void
+  fill(path?: Path2D): void
+}
+
 export interface DrawVectorTextOptions {
   align?: 'left' | 'center' | 'right'
   color: string
@@ -433,7 +447,7 @@ export interface DrawVectorTextOptions {
 }
 
 export function drawVectorPathText(
-  ctx: CanvasRenderingContext2D,
+  ctx: VectorGlyphDrawContext,
   text: string,
   x: number,
   y: number,

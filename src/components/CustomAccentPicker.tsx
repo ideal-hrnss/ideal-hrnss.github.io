@@ -106,9 +106,11 @@ const HsvTrackSlider = memo(function HsvTrackSlider({
   const handlePointerMove = useCallback(
     (e: PointerEvent<HTMLDivElement>) => {
       if (activePointerIdRef.current !== e.pointerId) return
-      onChange(resolveFromClientX(e.clientX))
+      const next = resolveFromClientX(e.clientX)
+      if (next === value) return
+      onChange(next)
     },
-    [onChange, resolveFromClientX]
+    [onChange, resolveFromClientX, value]
   )
 
   const finishPointerDrag = useCallback((e: PointerEvent<HTMLDivElement>) => {

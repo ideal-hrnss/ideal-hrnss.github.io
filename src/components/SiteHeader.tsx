@@ -58,35 +58,75 @@ const WallpaperTilePreview = memo(function WallpaperTilePreview({
 }: WallpaperTilePreviewProps): React.JSX.Element {
   const hostRef = useRef<HTMLButtonElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const ctxRef = useRef<CanvasRenderingContext2D | null>(null)
+  const sizeRef = useRef<{ w: number; h: number; dpr: number }>({ w: 0, h: 0, dpr: 1 })
+  const propsRef = useRef({ id, themeMode, themeAccent, customAccentHex })
+  propsRef.current = { id, themeMode, themeAccent, customAccentHex }
+
+  const paintCurrent = useCallback((): void => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    ctxRef.current ??= canvas.getContext('2d', { alpha: false })
+    const ctx = ctxRef.current
+    if (!ctx) return
+    const { w, h, dpr } = sizeRef.current
+    if (w < 1 || h < 1) return
+    const bw = Math.max(1, Math.round(w * dpr))
+    const bh = Math.max(1, Math.round(h * dpr))
+    if (canvas.width !== bw) canvas.width = bw
+    if (canvas.height !== bh) canvas.height = bh
+    const cur = propsRef.current
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    renderWallpaperThumbnail(
+      ctx,
+      cur.id,
+      w,
+      h,
+      cur.themeMode,
+      cur.themeAccent,
+      cur.customAccentHex
+    )
+    const accentTag = cur.themeAccent === 'custom' ? cur.customAccentHex : cur.themeAccent
+    canvas.dataset.previewState = `${cur.id}:${cur.themeMode}:${accentTag}`
+  }, [])
 
   useLayoutEffect(() => {
     const host = hostRef.current
-    const canvas = canvasRef.current
-    if (!host || !canvas) return
-    const ctx = canvas.getContext('2d', { alpha: false })
-    if (!ctx) return
+    if (!host) return
 
-    const draw = (): void => {
-      // Используем неискажённый CSS-трансформацией clientWidth
-      const w = Math.max(136, Math.round(host.clientWidth || 156))
-      const h = Math.round((w * 9) / 16)
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      const bw = Math.max(1, Math.round(w * dpr))
-      const bh = Math.max(1, Math.round(h * dpr))
-      if (canvas.width !== bw) canvas.width = bw
-      if (canvas.height !== bh) canvas.height = bh
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      renderWallpaperThumbnail(ctx, id, w, h, themeMode, themeAccent, customAccentHex)
+    const updateSize = (measuredCssWidth?: number): boolean => {
+      const rawW =
+        typeof measuredCssWidth === 'number' &&
+        Number.isFinite(measuredCssWidth) &&
+        measuredCssWidth > 0
+          ? measuredCssWidth
+          : host.clientWidth
+      const nextW = Math.max(120, Math.round(rawW || 156))
+      const nextH = Math.max(68, Math.round((nextW * 9) / 16))
+      const nextDpr = Math.min(window.devicePixelRatio || 1, 2)
+      const prev = sizeRef.current
+      if (prev.w === nextW && prev.h === nextH && Math.abs(prev.dpr - nextDpr) < 0.001) {
+        return false
+      }
+      sizeRef.current = { w: nextW, h: nextH, dpr: nextDpr }
+      return true
     }
 
-    draw()
+    updateSize()
     if (typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(() => {
-      draw()
+    const ro = new ResizeObserver((entries) => {
+      const entry = entries[0]
+      if (updateSize(entry?.contentRect.width)) {
+        paintCurrent()
+      }
     })
     ro.observe(host)
     return () => ro.disconnect()
-  }, [id, themeMode, themeAccent, customAccentHex])
+  }, [paintCurrent])
+
+  useLayoutEffect(() => {
+    paintCurrent()
+  }, [id, themeMode, themeAccent, customAccentHex, paintCurrent])
 
   return (
     <button

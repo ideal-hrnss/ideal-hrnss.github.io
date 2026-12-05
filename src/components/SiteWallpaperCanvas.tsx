@@ -70,6 +70,8 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
     let lockedHeight = 0
     let dpr = 1
     let lastElapsedSec = 0
+    let bufferResizes = 0
+    canvas.dataset.bufferResizes = '0'
 
     const targetPtr = { nx: 0.5, ny: 0.5, active: 0 }
     const smoothPtr: WallpaperPointerState = { nx: 0.5, ny: 0.5, active: 0, vx: 0, vy: 0 }
@@ -145,11 +147,16 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
         canvas.width !== bw ||
         canvas.height !== bh
 
+      const bufChanged = canvas.width !== bw || canvas.height !== bh
       dpr = nextDpr
       width = cssW
       height = cssH
       if (canvas.width !== bw) canvas.width = bw
       if (canvas.height !== bh) canvas.height = bh
+      if (bufChanged) {
+        bufferResizes += 1
+        canvas.dataset.bufferResizes = String(bufferResizes)
+      }
       setWallpaperCssSize(width, height)
       return changed
     }
@@ -214,7 +221,11 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
     }
 
     redrawRef.current = () => {
-      paint(reducedMotion ? 0 : lastElapsedSec, finePointer ? smoothPtr : RESTING_POINTER)
+      if (!shouldAnimate() || (typeof document !== 'undefined' && document.hidden)) {
+        if (typeof document === 'undefined' || !document.hidden) {
+          paint(reducedMotion ? 0 : lastElapsedSec, RESTING_POINTER)
+        }
+      }
     }
 
     const onPointerMove = (e: PointerEvent): void => {

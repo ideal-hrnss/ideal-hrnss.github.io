@@ -644,6 +644,7 @@ html[data-theme='light'] .acid-swatch-dot {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .wallpaper-tile-btn {
@@ -651,18 +652,28 @@ html[data-theme='light'] .acid-swatch-dot {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  min-height: 48px;
+  min-height: 44px;
   padding: 0;
+  border: 0;
   border-radius: 10px;
-  border: 1px solid var(--rim-subtle);
   background: var(--bg-canvas);
   overflow: hidden;
   cursor: pointer;
   text-align: left;
   transition:
-    border-color 140ms ease-out,
     box-shadow 140ms ease-out,
     transform 115ms cubic-bezier(0.2, 1, 0.3, 1);
+}
+
+.wallpaper-tile-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid var(--rim-subtle);
+  pointer-events: none;
+  z-index: 2;
+  transition: border-color 140ms ease-out;
 }
 
 .wallpaper-tile-btn:active {
@@ -670,21 +681,28 @@ html[data-theme='light'] .acid-swatch-dot {
 }
 
 .wallpaper-tile-btn.is-active {
-  border-color: var(--accent);
   box-shadow:
     0 0 0 1px var(--accent),
     0 6px 18px -6px var(--accent-glow);
 }
 
+.wallpaper-tile-btn.is-active::after {
+  border-color: var(--accent);
+}
+
 .wallpaper-tile-canvas {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
+  pointer-events: none;
 }
 
 .wallpaper-tile-scrim {
   position: absolute;
   inset: 0;
+  z-index: 1;
   background: linear-gradient(
     180deg,
     transparent 38%,
@@ -697,7 +715,7 @@ html[data-theme='light'] .wallpaper-tile-scrim {
   background: linear-gradient(
     180deg,
     transparent 42%,
-    rgba(255, 255, 255, 0.88) 100%
+    rgba(255, 255, 255, 0.92) 100%
   );
 }
 
@@ -706,6 +724,7 @@ html[data-theme='light'] .wallpaper-tile-scrim {
   left: 6px;
   right: 6px;
   bottom: 5px;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 5px;
@@ -725,7 +744,7 @@ html[data-theme='light'] .wallpaper-tile-scrim {
 }
 
 html[data-theme='light'] .wallpaper-tile-badge {
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.9);
 }
 
 .wallpaper-tile-name {
@@ -741,7 +760,7 @@ html[data-theme='light'] .wallpaper-tile-badge {
 
 html[data-theme='light'] .wallpaper-tile-name {
   color: #000000;
-  text-shadow: 0 1px 4px rgba(255, 255, 255, 0.9);
+  text-shadow: none;
 }
 
 /* ── Hero Section ── */

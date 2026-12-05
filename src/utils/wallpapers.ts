@@ -6,7 +6,58 @@ import {
   type WallpaperId
 } from '../types/theme'
 import { resolveSiteAccentTokens } from './themeAccents'
-import { drawVectorPathText } from './wallpaperGlyphPaths'
+import { drawVectorPathText, type VectorGlyphDrawContext } from './wallpaperGlyphPaths'
+
+export interface WallpaperDrawContext extends VectorGlyphDrawContext {
+  globalAlpha: number
+  lineDashOffset: number
+  rotate(angle: number): void
+  beginPath(): void
+  closePath(): void
+  moveTo(x: number, y: number): void
+  lineTo(x: number, y: number): void
+  bezierCurveTo(
+    cp1x: number,
+    cp1y: number,
+    cp2x: number,
+    cp2y: number,
+    x: number,
+    y: number
+  ): void
+  quadraticCurveTo(cpx: number, cpy: number, x: number, y: number): void
+  arc(
+    x: number,
+    y: number,
+    radius: number,
+    startAngle: number,
+    endAngle: number,
+    counterclockwise?: boolean
+  ): void
+  ellipse(
+    x: number,
+    y: number,
+    radiusX: number,
+    radiusY: number,
+    rotation: number,
+    startAngle: number,
+    endAngle: number,
+    counterclockwise?: boolean
+  ): void
+  fillRect(x: number, y: number, w: number, h: number): void
+  strokeRect(x: number, y: number, w: number, h: number): void
+  clearRect(x: number, y: number, w: number, h: number): void
+  setLineDash(segments: number[]): void
+  createLinearGradient(x0: number, y0: number, x1: number, y1: number): CanvasGradient
+  createRadialGradient(
+    x0: number,
+    y0: number,
+    r0: number,
+    x1: number,
+    y1: number,
+    r1: number
+  ): CanvasGradient
+  drawImage(image: CanvasImageSource, dx: number, dy: number): void
+}
 
 export interface WallpaperCatalogItem {
   readonly id: WallpaperId
@@ -266,12 +317,12 @@ const SUMI_PETALS: readonly PetalDef[] = (() => {
   return list
 })()
 
-const gradCacheByCtx = new WeakMap<CanvasRenderingContext2D, Map<string, CanvasGradient>>()
+const gradCacheByCtx = new WeakMap<WallpaperDrawContext, Map<string, CanvasGradient>>()
 let neoTokyoStampCanvas: HTMLCanvasElement | null = null
 let neoTokyoStampKey = ''
 
 function getCachedGradient(
-  ctx: CanvasRenderingContext2D,
+  ctx: WallpaperDrawContext,
   key: string,
   build: () => CanvasGradient
 ): CanvasGradient {
@@ -314,7 +365,7 @@ const NEURAL_TRI_IDX = new Int16Array(42 * 3)
 const NEURAL_TRI_BUCKET = new Uint8Array(42)
 
 function fillBackground(
-  ctx: CanvasRenderingContext2D,
+  ctx: WallpaperDrawContext,
   w: number,
   h: number,
   palette: WallpaperPalette
@@ -333,7 +384,7 @@ function fillBackground(
 }
 
 function drawGothicCross(
-  ctx: CanvasRenderingContext2D,
+  ctx: WallpaperDrawContext,
   x: number,
   y: number,
   scale: number,
@@ -391,7 +442,7 @@ const CYBER_CROSSES: readonly (readonly [number, number, number, number])[] = [
 const CYBER_RUNES = ['✦', '☩', 'IDEAL', '✠', 'SIGIL', '✧', 'NOCTIS', '☩'] as const
 
 function drawCybersigilismGothic(
-  ctx: CanvasRenderingContext2D,
+  ctx: WallpaperDrawContext,
   w: number,
   h: number,
   palette: WallpaperPalette,
@@ -615,7 +666,7 @@ const ASTRO_ORBITS: readonly {
 ] as const
 
 function drawOrbitalAstrolabe(
-  ctx: CanvasRenderingContext2D,
+  ctx: WallpaperDrawContext,
   w: number,
   h: number,
   palette: WallpaperPalette,
@@ -835,47 +886,49 @@ function drawOrbitalAstrolabe(
   if (!preview) {
     const az = (((t * 14 + ptr.nx * 180) % 360) + 360) % 360
     const alt = 18 + Math.sin(t * 0.35) * 14 + (0.5 - ptr.ny) * 38 * ptr.active
-    const fz = Math.max(11, Math.round(minDim * 0.0155))
-    const hudColor = rgba(palette.secondaryRgb, isLight ? 0.74 : 0.72)
+    const fz = Math.max(10, Math.round(minDim * 0.0135))
+    const hudColor = rgba(palette.secondaryRgb, isLight ? 0.52 : 0.5)
+    const hudXRight = cx + minDim * 0.195
+    const hudYTop = cy - minDim * 0.195
     drawVectorPathText(
       ctx,
       `AZ  ${az.toFixed(1).padStart(5, '0')}°`,
-      cx + minDim * 0.34,
-      cy - minDim * 0.38,
+      hudXRight,
+      hudYTop,
       fz,
       'hud',
       {
         align: 'left',
         color: hudColor,
-        lineWidth: lw * 1.15,
+        lineWidth: lw * 1.1,
         trackingEm: 0.14
       }
     )
     drawVectorPathText(
       ctx,
       `ALT ${alt >= 0 ? '+' : ''}${alt.toFixed(1)}°`,
-      cx + minDim * 0.34,
-      cy - minDim * 0.38 + fz * 1.5,
+      hudXRight,
+      hudYTop + fz * 1.5,
       fz,
       'hud',
       {
         align: 'left',
         color: hudColor,
-        lineWidth: lw * 1.15,
+        lineWidth: lw * 1.1,
         trackingEm: 0.14
       }
     )
     drawVectorPathText(
       ctx,
       `ORB LOCK 0${String(closestOrbitIdx >= 0 ? closestOrbitIdx + 1 : 1)}`,
-      cx - minDim * 0.34,
-      cy + minDim * 0.4,
+      cx - minDim * 0.195,
+      cy + minDim * 0.21,
       fz,
       'hud',
       {
         align: 'right',
         color: hudColor,
-        lineWidth: lw * 1.15,
+        lineWidth: lw * 1.1,
         trackingEm: 0.14
       }
     )
@@ -886,7 +939,7 @@ const SEC_BUCKET_ALPHAS = [0.12, 0.24, 0.36, 0.48] as const
 const PRI_BUCKET_ALPHAS = [0.45, 0.68, 0.92] as const
 
 function drawNeuralConstellation(
-  ctx: CanvasRenderingContext2D,
+  ctx: WallpaperDrawContext,
   w: number,
   h: number,
   palette: WallpaperPalette,
@@ -1082,22 +1135,19 @@ function drawNeuralConstellation(
   }
 
   if (ptr.active > 0.03 && !preview) {
-    ctx.beginPath()
-    let hasRay = false
+    ctx.lineWidth = lw * 1.25
     for (let i = 0; i < NEURAL_COUNT; i++) {
       const nx = NEURAL_PX[i] ?? 0
       const ny = NEURAL_PY[i] ?? 0
       const d = Math.hypot(px - nx, py - ny)
       if (d < pullRadius) {
+        const rayAlpha = (1 - d / pullRadius) * ptr.active * 0.72
+        ctx.beginPath()
         ctx.moveTo(px, py)
         ctx.lineTo(nx, ny)
-        hasRay = true
+        ctx.strokeStyle = rgba(palette.primaryRgb, rayAlpha)
+        ctx.stroke()
       }
-    }
-    if (hasRay) {
-      ctx.strokeStyle = rgba(palette.primaryRgb, 0.44 * ptr.active)
-      ctx.lineWidth = lw * 1.2
-      ctx.stroke()
     }
   }
 
@@ -1150,7 +1200,7 @@ function drawNeuralConstellation(
 }
 
 function drawNeoTokyoSumiE(
-  ctx: CanvasRenderingContext2D,
+  ctx: WallpaperDrawContext,
   w: number,
   h: number,
   palette: WallpaperPalette,
@@ -1267,7 +1317,7 @@ function drawNeoTokyoSumiE(
     const stampH = Math.ceil(padY + sealRelY + sealSize * 0.8 + 8)
     const chars = ['東', '京', '靜', '寂'] as const
 
-    const paintStamp = (target: CanvasRenderingContext2D, ox: number, oy: number): void => {
+    const paintStamp = (target: WallpaperDrawContext, ox: number, oy: number): void => {
       for (let idx = 0; idx < chars.length; idx++) {
         const ch = chars[idx]
         if (!ch) continue
@@ -1391,7 +1441,7 @@ function drawNeoTokyoSumiE(
 }
 
 function drawPolygon(
-  ctx: CanvasRenderingContext2D,
+  ctx: WallpaperDrawContext,
   sides: number,
   radius: number,
   rotOffset: number
@@ -1408,7 +1458,7 @@ function drawPolygon(
 }
 
 function drawSacredAlchemyMandala(
-  ctx: CanvasRenderingContext2D,
+  ctx: WallpaperDrawContext,
   w: number,
   h: number,
   palette: WallpaperPalette,
@@ -1603,7 +1653,7 @@ function drawSacredAlchemyMandala(
 }
 
 function drawKineticSilk(
-  ctx: CanvasRenderingContext2D,
+  ctx: WallpaperDrawContext,
   w: number,
   h: number,
   palette: WallpaperPalette,
@@ -1619,7 +1669,7 @@ function drawKineticSilk(
   const cursorRadius = diag * 0.24
   const cursorRadiusSq = Math.max(1, cursorRadius * cursorRadius)
   const baseLw = preview ? 0.8 : Math.max(0.85, Math.min(1.45, minDim / 760))
-  const samples = preview ? 26 : 48
+  const samples = preview ? 30 : 72
 
   const traceSmoothPolyline = (xs: Float64Array, ys: Float64Array, n: number): void => {
     if (n < 2) return
@@ -1829,7 +1879,7 @@ function drawKineticSilk(
 }
 
 export function drawSiteWallpaper(
-  ctx: CanvasRenderingContext2D,
+  ctx: WallpaperDrawContext,
   wallpaperId: WallpaperId,
   width: number,
   height: number,
@@ -1866,7 +1916,7 @@ export function drawSiteWallpaper(
 }
 
 export function renderWallpaperThumbnail(
-  ctx: CanvasRenderingContext2D,
+  ctx: WallpaperDrawContext,
   wallpaperId: WallpaperId,
   width: number,
   height: number,
