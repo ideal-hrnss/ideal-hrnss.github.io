@@ -19,6 +19,13 @@ import {
   resolveSiteAccentTokens,
   wcagContrastRatio
 } from '../utils/themeAccents'
+import {
+  commitHexDraft,
+  isCompleteSixHexDraft,
+  isValidShortOrFullHexDraft,
+  QUICK_ACID_SWATCHES
+} from '../components/CustomAccentPicker'
+import { TRANSLATIONS } from '../i18n/translations'
 
 const EXTREME_24_HEX: readonly string[] = [
   '#000000',
@@ -280,5 +287,63 @@ describe('S2-A: 5-slot IDEal 1.7 accents, 24 extreme HEX WCAG contrast & localSt
       expect(styleMap.get('--accent-on')).toBe(expectedVars['--accent-on'])
       expect(styleMap.get('--accent-ink')).toBe(expectedVars['--accent-ink'])
     }
+  })
+
+  it('S2-B: exposes 6 canonical quick acid swatches, validates/commits HEX drafts cleanly, and contains 0 native color inputs or EN Cyrillic', () => {
+    expect(QUICK_ACID_SWATCHES).toEqual([
+      '#00FFE5',
+      '#00FF66',
+      '#ADFF00',
+      '#3B82FF',
+      '#BF00FF',
+      '#FF0055'
+    ])
+
+    expect(isCompleteSixHexDraft('#FF0055')).toBe(true)
+    expect(isCompleteSixHexDraft('ffff00')).toBe(true)
+    expect(isCompleteSixHexDraft('#FF0')).toBe(false)
+    expect(isCompleteSixHexDraft('#GGGGGG')).toBe(false)
+
+    expect(isValidShortOrFullHexDraft('#f05')).toBe(true)
+    expect(isValidShortOrFullHexDraft('0f6')).toBe(true)
+    expect(isValidShortOrFullHexDraft('#FFFF00')).toBe(true)
+    expect(isValidShortOrFullHexDraft('not-a-hex')).toBe(false)
+    expect(isValidShortOrFullHexDraft('#12')).toBe(false)
+
+    expect(commitHexDraft('#f05', '#00FFE5')).toBe('#FF0055')
+    expect(commitHexDraft('  ffff00 ', '#00FFE5')).toBe('#FFFF00')
+    expect(commitHexDraft('not-a-hex', '#FF0055')).toBe('#FF0055')
+    expect(commitHexDraft('', '#FFFF00')).toBe('#FFFF00')
+
+    // Rainbow conic swatch on 5th slot (Custom)
+    const customSpec = ACCENT_SPECS.find((s) => s.id === 'custom')
+    expect(customSpec?.darkSwatch).toBe(
+      'conic-gradient(from 135deg, #00FFE5, #3B82FF, #BF00FF, #FF0055, #ADFF00, #00FFE5)'
+    )
+    expect(customSpec?.lightSwatch).toBe(
+      'conic-gradient(from 135deg, #00FFE5, #3B82FF, #BF00FF, #FF0055, #ADFF00, #00FFE5)'
+    )
+
+    // Translations parity & zero Cyrillic in EN
+    const enPopoverValues = Object.values(TRANSLATIONS.en.stylePopover).join(' ')
+    expect(/[А-Яа-яЁё]/.test(enPopoverValues)).toBe(false)
+    expect(TRANSLATIONS.ru.stylePopover.hueLabel).toBe('Оттенок')
+    expect(TRANSLATIONS.en.stylePopover.hueLabel).toBe('Hue')
+    expect(TRANSLATIONS.ru.stylePopover.saturationLabel).toBe('Насыщенность')
+    expect(TRANSLATIONS.en.stylePopover.saturationLabel).toBe('Saturation')
+    expect(TRANSLATIONS.ru.stylePopover.brightnessLabel).toBe('Яркость')
+    expect(TRANSLATIONS.en.stylePopover.brightnessLabel).toBe('Brightness')
+
+    // Zero <input type="color"> across SiteHeader & CustomAccentPicker
+    const headerSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/SiteHeader.tsx'),
+      'utf8'
+    )
+    const pickerSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/CustomAccentPicker.tsx'),
+      'utf8'
+    )
+    expect(/type\s*=\s*['"]color['"]/i.test(headerSrc)).toBe(false)
+    expect(/type\s*=\s*['"]color['"]/i.test(pickerSrc)).toBe(false)
   })
 })

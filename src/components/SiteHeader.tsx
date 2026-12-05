@@ -18,6 +18,7 @@ import {
   type WallpaperId
 } from '../types/theme'
 import { renderWallpaperThumbnail, WALLPAPER_CATALOG } from '../utils/wallpapers'
+import { CustomAccentPicker } from './CustomAccentPicker'
 import { IdealLogoMark } from './IdealLogoMark'
 
 export interface SiteHeaderProps {
@@ -339,6 +340,7 @@ export const SiteHeader = memo(function SiteHeader({
             className={`style-popover surface-popover phase-${popoverPhase}`}
             data-testid="style-popover"
           >
+            <span className="surface-popover-caustic" aria-hidden="true" />
             <div className="style-popover-head">
               <span className="style-popover-title">
                 <Sparkles size={14} aria-hidden="true" />
@@ -406,6 +408,14 @@ export const SiteHeader = memo(function SiteHeader({
                   )
                 })}
               </div>
+
+              {prefs.accent === 'custom' ? (
+                <CustomAccentPicker
+                  customAccentHex={prefs.customAccentHex}
+                  copy={dict.stylePopover}
+                  onChangeHex={prefs.setCustomAccentHex}
+                />
+              ) : null}
             </div>
 
             <div className="style-section">

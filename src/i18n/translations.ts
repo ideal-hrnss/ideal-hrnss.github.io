@@ -38,6 +38,12 @@ export interface SiteDictionary {
     readonly dark: string
     readonly light: string
     readonly accentLabel: string
+    readonly customSpectrumBadge: string
+    readonly customHexLabel: string
+    readonly customSwatchesLabel: string
+    readonly hueLabel: string
+    readonly saturationLabel: string
+    readonly brightnessLabel: string
     readonly wallpaperLabel: string
     readonly astrolabe: string
     readonly silk: string
@@ -230,6 +236,12 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       dark: 'Тёмная',
       light: 'Светлая',
       accentLabel: 'Акцент',
+      customSpectrumBadge: 'Спектр sRGB 1:1',
+      customHexLabel: 'HEX-код цвета акцента',
+      customSwatchesLabel: 'Быстрые кислотные оттенки',
+      hueLabel: 'Оттенок',
+      saturationLabel: 'Насыщенность',
+      brightnessLabel: 'Яркость',
       wallpaperLabel: 'Живые обои',
       astrolabe: '02 · Orbital Astrolabe',
       silk: '00 · Kinetic Silk'
@@ -611,6 +623,12 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       dark: 'Dark',
       light: 'Light',
       accentLabel: 'Accent',
+      customSpectrumBadge: 'Full sRGB 1:1',
+      customHexLabel: 'Custom accent HEX color',
+      customSwatchesLabel: 'Quick neon presets',
+      hueLabel: 'Hue',
+      saturationLabel: 'Saturation',
+      brightnessLabel: 'Brightness',
       wallpaperLabel: 'Live Wallpapers',
       astrolabe: '02 · Orbital Astrolabe',
       silk: '00 · Kinetic Silk'

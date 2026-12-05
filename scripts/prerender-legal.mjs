@@ -422,7 +422,7 @@ function build404Html(baseHref) {
         :root { --bg: #ffffff; --fg: #000000; --dim: rgba(0,0,0,0.72); --rim: rgba(0,0,0,0.18); --card: rgba(0,0,0,0.03); }
       }
       * { box-sizing: border-box; }
-      body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--bg); color: var(--fg); font-family: 'Inter Variable', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: clamp(40px, 14vh, 148px) 24px 48px; background: var(--bg); color: var(--fg); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
       .card { width: min(560px, 100%); padding: 32px 24px; border-radius: 22px; border: 1px solid var(--rim); background: var(--card); display: flex; flex-direction: column; gap: 16px; overflow-wrap: anywhere; }
       .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.02em; }
       h1 { margin: 0; font-size: clamp(24px, 6vw, 32px); letter-spacing: -0.03em; line-height: 1.12; }

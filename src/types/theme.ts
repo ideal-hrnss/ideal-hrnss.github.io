@@ -82,7 +82,7 @@ export const ACCENT_SPECS: readonly AccentSpec[] = [
     darkSwatch:
       'conic-gradient(from 135deg, #00FFE5, #3B82FF, #BF00FF, #FF0055, #ADFF00, #00FFE5)',
     lightSwatch:
-      'conic-gradient(from 135deg, #00C2AE, #1D4ED8, #9333EA, #E11D48, #65A30D, #00C2AE)',
+      'conic-gradient(from 135deg, #00FFE5, #3B82FF, #BF00FF, #FF0055, #ADFF00, #00FFE5)',
     darkPreviewHex: DEFAULT_CUSTOM_ACCENT_HEX,
     lightPreviewHex: DEFAULT_CUSTOM_ACCENT_HEX
   }

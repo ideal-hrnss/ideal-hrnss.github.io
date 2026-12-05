@@ -224,9 +224,11 @@ html[data-lg-webgl='1'] .site-footer::before {
   top: calc(100% + 12px);
   right: 0;
   width: min(356px, calc(100vw - 24px));
-  max-height: calc(100dvh - 88px);
+  max-height: calc(100vh - 96px);
+  max-height: calc(100dvh - 96px);
   overflow-x: clip;
   overflow-y: auto;
+  overscroll-behavior: contain;
   border-radius: var(--radius-card);
   background: var(--glass-popover);
   backdrop-filter: blur(24px) saturate(155%);
@@ -241,14 +243,35 @@ html[data-lg-webgl='1'] .site-footer::before {
     opacity 180ms cubic-bezier(0.2, 1.06, 0.32, 1);
 }
 
+.surface-popover::-webkit-scrollbar {
+  width: 5px;
+}
+
+.surface-popover::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.surface-popover::-webkit-scrollbar-thumb {
+  background: var(--rim-strong);
+  border-radius: 999px;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .surface-popover {
+    scrollbar-width: thin;
+    scrollbar-color: var(--rim-strong) transparent;
+  }
+}
+
 @media (max-height: 520px) {
   .surface-popover {
-    max-height: calc(100dvh - 86px);
+    max-height: calc(100vh - 96px);
+    max-height: calc(100dvh - 96px);
     overflow-x: clip;
     overflow-y: auto;
   }
 
-  .surface-popover::after {
+  .surface-popover-caustic {
     display: none;
   }
 }
@@ -265,7 +288,16 @@ html[data-lg-webgl='1'] .site-footer::before {
   pointer-events: none;
 }
 
-.surface-popover::after {
+.surface-popover-caustic {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.surface-popover-caustic::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -302,7 +334,7 @@ html[data-lg-webgl='1'] .site-footer::before {
   }
 }
 
-.surface-popover.phase-open::after {
+.surface-popover.phase-open .surface-popover-caustic::after {
   animation: caustic-sweep 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
@@ -479,7 +511,8 @@ html[data-lg-webgl='1'] .site-footer::before {
   .preview-scene.is-active,
   .preview-scene.is-active.dir-backward,
   .surface-popover.phase-open,
-  .surface-popover.phase-open::after {
+  .surface-popover.phase-open .surface-popover-caustic::after,
+  .custom-accent-panel {
     animation: fade-only 120ms ease-out both;
   }
 
