@@ -1,3 +1,4 @@
+export const IDEAL_SITE_URL = 'https://getideal.space/' as const
 export const IDEAL_DONATE_URL = 'https://app.lava.top/1163689281?tabId=donate' as const
 export const IDEAL_SUPPORT_EMAIL = 'ideal.hrnss@gmail.com' as const
 export const IDEAL_TELEGRAM_URL = 'https://t.me/IDEal_harness' as const

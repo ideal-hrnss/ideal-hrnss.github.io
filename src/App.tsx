@@ -6,6 +6,7 @@ import { SiteFooter } from './components/SiteFooter'
 import { SiteGlassAndHoleCanvas } from './components/SiteGlassAndHoleCanvas'
 import { SiteHeader } from './components/SiteHeader'
 import { SiteWallpaperCanvas } from './components/SiteWallpaperCanvas'
+import { IDEAL_SITE_URL } from './constants/links'
 import { useLatestRelease } from './hooks/useLatestRelease'
 import { useSitePreferences } from './hooks/useSitePreferences'
 import { TRANSLATIONS } from './i18n/translations'
@@ -26,6 +27,13 @@ function setMetaContent(selector: string, content: string): void {
   const el = document.querySelector(selector)
   if (el) {
     el.setAttribute('content', content)
+  }
+}
+
+function setLinkHref(selector: string, href: string): void {
+  const el = document.querySelector(selector)
+  if (el) {
+    el.setAttribute('href', href)
   }
 }
 
@@ -67,14 +75,19 @@ export function App(): React.JSX.Element {
         ? `${LEGAL_PAGE_TITLES[activeLegalSlug][prefs.lang]} — IDEal`
         : isRu
           ? 'IDEal — Локальная IDE для Windows'
-          : 'IDEal — Local IDE for Windows'
+          : 'IDEal — Local Desktop IDE for Windows'
 
     const pageDescription = isRu
-      ? 'IDEal — сверхлёгкая локальная IDE на Rust и Tauri для Windows: Spider Web, встроенный IDEal Browser, Desktop Control и Game Lounge.'
-      : 'IDEal — ultra-lightweight local IDE built on Rust and Tauri for Windows: Spider Web, built-in IDEal Browser, Desktop Control, and Game Lounge.'
+      ? 'IDEal — сверхлёгкая локальная IDE на Rust и Tauri для Windows 10/11: Spider Web, встроенный IDEal Browser с AdGuard и Desktop Control.'
+      : 'IDEal is a local-first desktop IDE for Windows 10/11 built with Rust and Tauri for software development, Spider Web workflows, built-in IDEal Browser with AdGuard, and Desktop Control.'
+
+    const canonicalUrl =
+      activeLegalSlug !== null ? `${IDEAL_SITE_URL}${activeLegalSlug}/` : IDEAL_SITE_URL
 
     document.title = pageTitle
     setMetaContent('meta[name="description"]', pageDescription)
+    setLinkHref('link[rel="canonical"]', canonicalUrl)
+    setMetaContent('meta[property="og:url"]', canonicalUrl)
     setMetaContent('meta[property="og:title"]', pageTitle)
     setMetaContent('meta[property="og:description"]', pageDescription)
     setMetaContent('meta[property="og:locale"]', isRu ? 'ru_RU' : 'en_US')
