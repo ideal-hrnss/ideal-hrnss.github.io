@@ -38,22 +38,22 @@ describe('FeaturesShowcase S3-B product truth & dead Hole Mode cleanup', () => {
 
     for (const lang of ['ru', 'en'] as const) {
       const html = renderToStaticMarkup(<FeaturesShowcase dict={TRANSLATIONS[lang]} />)
-      expect(html).not.toMatch(/bv-agent-cursor|bv-cursor|YouTube Adblock|Adblock for YouTube/i)
+      expect(html).not.toMatch(/bv-agent-cursor|bv-cursor|YouTube Adblock|Adblock for YouTube|\bAdGuard\b/i)
       expect(html).not.toMatch(/agent[\s-]*cursor|курсор\s+агента/i)
 
       const featureCopyJson = JSON.stringify(TRANSLATIONS[lang].features)
-      expect(featureCopyJson).not.toMatch(/YouTube Adblock|Adblock for YouTube|agent cursor|курсор агента/i)
+      expect(featureCopyJson).not.toMatch(/YouTube Adblock|Adblock for YouTube|\bAdGuard\b|agent cursor|курсор агента/i)
       expect(featureCopyJson).not.toMatch(/Soft\s*\/\s*Acid|мягкие\/кислотные/i)
     }
   })
 
-  it('renders unified AdGuard + Swarm 10x5 · 50 tabs + Direct CDP < 5 ms and O(1) 50+ OS Windows + Ctrl+Space / Ctrl+Shift+Space', () => {
+  it('renders unified IDEal Shield + Swarm 10x5 · 50 tabs + Direct CDP < 5 ms and O(1) 50+ OS Windows + Ctrl+Space / Ctrl+Shift+Space', () => {
     const ruHtml = renderToStaticMarkup(<FeaturesShowcase dict={TRANSLATIONS.ru} />)
     const enHtml = renderToStaticMarkup(<FeaturesShowcase dict={TRANSLATIONS.en} />)
 
     for (const html of [ruHtml, enHtml]) {
-      expect(html).toContain('data-testid="bento-browser-adguard"')
-      expect(html).toContain('AdGuard')
+      expect(html).toContain('data-testid="bento-browser-shield"')
+      expect(html).toContain('IDEal Shield')
       expect(html).toContain('0.8')
       expect(html).toContain('data-testid="bento-browser-swarm"')
       expect(html).toContain('Swarm 10×5 · 50 tabs')

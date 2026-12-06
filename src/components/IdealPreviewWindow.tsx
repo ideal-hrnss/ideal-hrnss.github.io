@@ -521,12 +521,12 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
                 <div className="scene-browser">
                   <div className="browser-url-bar" data-testid="preview-browser-omnibox">
                     <span
-                      className="scene-chip scene-chip--accent browser-adguard-chip"
-                      data-testid="preview-browser-adguard"
+                      className="scene-chip scene-chip--accent browser-shield-chip"
+                      data-testid="preview-browser-shield"
                     >
                       <ShieldCheck size={12} aria-hidden="true" />
-                      <strong>{t.tabs.browser.adguardBadge}</strong>
-                      <code className="browser-adguard-sub">{t.tabs.browser.adguardLatency}</code>
+                      <strong>{t.tabs.browser.shieldBadge}</strong>
+                      <code className="browser-shield-sub">{t.tabs.browser.shieldLatency}</code>
                     </span>
                     <code className="browser-address">{t.tabs.browser.address}</code>
                     <div

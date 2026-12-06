@@ -17,18 +17,18 @@ describe('IdealPreviewWindow S3-A product truth', () => {
 
     for (const lang of ['ru', 'en'] as const) {
       const html = renderToStaticMarkup(<IdealPreviewWindow dict={TRANSLATIONS[lang]} />)
-      expect(html).not.toMatch(/GlassCursor|preview-glass-cursor|browser-cursor|desktop-cursor|YouTube Adblock|Adblock for YouTube/i)
+      expect(html).not.toMatch(/GlassCursor|preview-glass-cursor|browser-cursor|desktop-cursor|YouTube Adblock|Adblock for YouTube|\bAdGuard\b/i)
       expect(html).not.toMatch(/agent[\s-]*cursor|курсор/i)
     }
   })
 
-  it('renders authentic IDEal Browser (unified AdGuard, Swarm 10x5 50 tabs, Direct CDP < 5 ms) and Desktop Control (Ctrl+Space / Ctrl+Shift+Space, O(1) 50+ windows)', () => {
+  it('renders authentic IDEal Browser (unified IDEal Shield, Swarm 10x5 50 tabs, Direct CDP < 5 ms) and Desktop Control (Ctrl+Space / Ctrl+Shift+Space, O(1) 50+ windows)', () => {
     const ruHtml = renderToStaticMarkup(<IdealPreviewWindow dict={TRANSLATIONS.ru} />)
     const enHtml = renderToStaticMarkup(<IdealPreviewWindow dict={TRANSLATIONS.en} />)
 
     for (const html of [ruHtml, enHtml]) {
-      expect(html).toContain('data-testid="preview-browser-adguard"')
-      expect(html).toContain('AdGuard')
+      expect(html).toContain('data-testid="preview-browser-shield"')
+      expect(html).toContain('IDEal Shield')
       expect(html).toContain('0.8')
       expect(html).toContain('Sandbox')
       expect(html).toContain('Personal')

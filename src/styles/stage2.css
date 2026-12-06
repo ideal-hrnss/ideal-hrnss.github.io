@@ -370,7 +370,7 @@
   gap: 10px;
 }
 
-/* Browser Visual (Unified AdGuard + Swarm 10x5 · 50 tabs + Direct CDP < 5 ms, 0 agent cursors) */
+/* Browser Visual (Unified IDEal Shield + Swarm 10x5 · 50 tabs + Direct CDP < 5 ms, 0 agent cursors) */
 .bv-browser-bar {
   display: flex;
   flex-wrap: wrap;
@@ -385,12 +385,17 @@
   flex-wrap: wrap;
   gap: 5px;
   padding: 4px 8px;
+  max-width: 100%;
   border-radius: 8px;
   background: var(--accent-soft);
   border: 1px solid var(--accent-border);
   color: var(--accent-ink);
   font-size: 11px;
   font-weight: 650;
+}
+
+.bv-shield-pill code {
+  white-space: nowrap;
 }
 
 .bv-shield-sub {
@@ -400,6 +405,7 @@
   color: var(--text-dim);
   padding-left: 4px;
   border-left: 1px solid var(--rim-subtle);
+  white-space: nowrap;
 }
 
 .bv-profile-pills {

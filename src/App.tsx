@@ -97,8 +97,8 @@ export function App(): React.JSX.Element {
           : 'IDEal — Local Desktop IDE for Windows'
 
     const pageDescription = isRu
-      ? 'IDEal — сверхлёгкая локальная IDE на Rust и Tauri для Windows 10/11: Spider Web, встроенный IDEal Browser с AdGuard и Desktop Control.'
-      : 'IDEal is a local-first desktop IDE for Windows 10/11 built with Rust and Tauri for software development, Spider Web workflows, built-in IDEal Browser with AdGuard, and Desktop Control.'
+      ? 'IDEal — сверхлёгкая локальная IDE на Rust и Tauri для Windows 10/11: Spider Web, встроенный IDEal Browser с IDEal Shield и Desktop Control.'
+      : 'IDEal is a local-first desktop IDE for Windows 10/11 built with Rust and Tauri for software development, Spider Web workflows, built-in IDEal Browser with IDEal Shield, and Desktop Control.'
 
     const canonicalUrl =
       activeLegalSlug !== null ? `${IDEAL_SITE_URL}${activeLegalSlug}/` : IDEAL_SITE_URL

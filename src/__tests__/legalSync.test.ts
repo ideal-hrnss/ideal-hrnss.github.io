@@ -32,7 +32,7 @@ function sha256Buffer(buf: Buffer): string {
 const CYRILLIC_RE = /[А-Яа-яЁё]/
 const FORBIDDEN_FRAME_RATE_RE = /\b(fps|hz)\b|(?<![a-zа-яё0-9])(фпс|гц|герц)(?![a-zа-яё0-9])/i
 const FORBIDDEN_LEGAL_AND_UI_TERMS_RE =
-  /ideal-hrnss\.github\.io|Adblock\s+for\s+YouTube|YouTube\s+Adblock|AdGuard\s+Shield|IDEal\s+Free\s+Pool|Antigravity\s+CLI|Google\s+Antigravity|\bAI\s+IDE\b|Soft\s*\/\s*Acid|Acid\s*\/\s*Soft|Мягкие\s*\/\s*Кислотные/i
+  /ideal-hrnss\.github\.io|Adblock\s+for\s+YouTube|YouTube\s+Adblock|AdGuard\s+Shield|built-in\s+AdGuard|блокировщиком(?:\s+рекламы\s+и\s+трекеров)?\s+AdGuard|IDEal\s+Free\s+Pool|Antigravity\s+CLI|Google\s+Antigravity|\bAI\s+IDE\b|Soft\s*\/\s*Acid|Acid\s*\/\s*Soft|Мягкие\s*\/\s*Кислотные/i
 
 describe('S4-C Legal & Terminology Parity (10 RU/EN Legal Docs + UI Sync)', () => {
   it('validates all 10 RU/EN legal documents exist, parse cleanly, use LF newlines, and have 0 Cyrillic in EN', () => {
@@ -81,7 +81,9 @@ describe('S4-C Legal & Terminology Parity (10 RU/EN Legal Docs + UI Sync)', () =
     }
 
     const allDictStrings = [...collectStrings(TRANSLATIONS.ru), ...collectStrings(TRANSLATIONS.en)]
-    const offendingStrings = allDictStrings.filter((s) => FORBIDDEN_LEGAL_AND_UI_TERMS_RE.test(s))
+    const offendingStrings = allDictStrings.filter(
+      (s) => FORBIDDEN_LEGAL_AND_UI_TERMS_RE.test(s) || /\bAdGuard\b/i.test(s)
+    )
     expect(offendingStrings).toEqual([])
 
     const prerenderRaw = fs.readFileSync(
@@ -89,9 +91,10 @@ describe('S4-C Legal & Terminology Parity (10 RU/EN Legal Docs + UI Sync)', () =
       'utf8'
     )
     expect(prerenderRaw).not.toMatch(FORBIDDEN_LEGAL_AND_UI_TERMS_RE)
+    expect(prerenderRaw).not.toMatch(/\bAdGuard\b/i)
   })
 
-  it('verifies UNP BE9308509, https://getideal.space/, Lava.top, RollyPay / OMNEXIS TECH LTD, non-refundable donations, AdGuard, Free Pool, Antigravity, and Google Limited Use', () => {
+  it('verifies UNP BE9308509, https://getideal.space/, Lava.top, RollyPay / OMNEXIS TECH LTD, non-refundable donations, IDEal Shield + open-source AdGuard core attribution, Free Pool, Antigravity, and Google Limited Use', () => {
     for (const slug of LEGAL_SLUGS) {
       const ru = RAW_LEGAL_DOCS[slug].ru
       const en = RAW_LEGAL_DOCS[slug].en
@@ -130,16 +133,22 @@ describe('S4-C Legal & Terminology Parity (10 RU/EN Legal Docs + UI Sync)', () =
     expect(RAW_LEGAL_DOCS.refund.ru).toContain('Поддержать IDEal')
     expect(RAW_LEGAL_DOCS.refund.en).toContain('Support IDEal')
 
-    // Unified AdGuard, Free Pool, official Antigravity sign-in & local CLIs in Terms and EULA
+    // Unified IDEal Shield + open-source AdGuard core attribution, Free Pool, official Antigravity sign-in & local CLIs in Terms and EULA
     for (const slug of ['terms', 'eula'] as const) {
+      expect(RAW_LEGAL_DOCS[slug].ru).toContain('IDEal Shield')
       expect(RAW_LEGAL_DOCS[slug].ru).toContain('AdGuard')
+      expect(RAW_LEGAL_DOCS[slug].ru).toContain('Adguard Software Limited')
+      expect(RAW_LEGAL_DOCS[slug].ru).toContain('THIRD-PARTY-NOTICES.txt')
       expect(RAW_LEGAL_DOCS[slug].ru).toContain('Free Pool')
       expect(RAW_LEGAL_DOCS[slug].ru).toContain('Antigravity')
       expect(RAW_LEGAL_DOCS[slug].ru).toContain('Claude Code CLI')
       expect(RAW_LEGAL_DOCS[slug].ru).toContain('OpenAI Codex CLI')
       expect(RAW_LEGAL_DOCS[slug].ru.toLowerCase()).toContain('мультиаккаунт подписок')
 
+      expect(RAW_LEGAL_DOCS[slug].en).toContain('IDEal Shield')
       expect(RAW_LEGAL_DOCS[slug].en).toContain('AdGuard')
+      expect(RAW_LEGAL_DOCS[slug].en).toContain('Adguard Software Limited')
+      expect(RAW_LEGAL_DOCS[slug].en).toContain('THIRD-PARTY-NOTICES.txt')
       expect(RAW_LEGAL_DOCS[slug].en).toContain('Free Pool')
       expect(RAW_LEGAL_DOCS[slug].en).toContain('Antigravity')
       expect(RAW_LEGAL_DOCS[slug].en).toContain('Claude Code CLI')

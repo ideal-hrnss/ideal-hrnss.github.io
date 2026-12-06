@@ -47,10 +47,10 @@ const BrowserMiniPreview = memo(function BrowserMiniPreview({
   return (
     <div className="bento-visual bento-visual--browser">
       <div className="bv-browser-bar">
-        <span className="bv-shield-pill" data-testid="bento-browser-adguard">
+        <span className="bv-shield-pill" data-testid="bento-browser-shield">
           <ShieldCheck size={12} aria-hidden="true" />
-          <code>AdGuard</code>
-          <span className="bv-shield-sub">{v.browserAdguardSub}</span>
+          <code>IDEal Shield</code>
+          <span className="bv-shield-sub">{v.browserShieldSub}</span>
         </span>
         <div className="bv-profile-pills" role="group" aria-label="IDEal Browser profiles">
           {(

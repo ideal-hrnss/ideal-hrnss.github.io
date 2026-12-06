@@ -88,8 +88,8 @@ export interface SiteDictionary {
         readonly label: string
         readonly shortLabel: string
         readonly address: string
-        readonly adguardBadge: string
-        readonly adguardLatency: string
+        readonly shieldBadge: string
+        readonly shieldLatency: string
         readonly profileSandbox: string
         readonly profilePersonal: string
         readonly swarmBadge: string
@@ -137,7 +137,7 @@ export interface SiteDictionary {
     readonly clueHint: string
     readonly items: readonly FeatureCardCopy[]
     readonly visuals: {
-      readonly browserAdguardSub: string
+      readonly browserShieldSub: string
       readonly browserSandbox: string
       readonly browserPersonal: string
       readonly browserMiniWin: string
@@ -323,7 +323,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       titleLead: 'IDEal — локальная IDE',
       titleAccent: 'для работы с агентами',
       subtitle:
-        'Быстрая локальная IDE на Rust и Tauri: параллельные ветки Spider Web, роевой IDEal Browser с единым AdGuard, Desktop Control и движок Liquid Glass / Hole Mode.',
+        'Быстрая локальная IDE на Rust и Tauri: параллельные ветки Spider Web, роевой IDEal Browser с единым IDEal Shield, Desktop Control и движок Liquid Glass / Hole Mode.',
       downloadCta: 'Скачать для Windows',
       downloadMeta: 'Windows 10 / 11 · x64 · NSIS Installer',
       latestReleaseLabel: 'Релиз',
@@ -360,8 +360,8 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           label: 'IDEal Browser · Tab',
           shortLabel: 'Browser',
           address: 'localhost:5173/preview',
-          adguardBadge: 'AdGuard',
-          adguardLatency: 'YT JSON < 0.8 мс',
+          shieldBadge: 'IDEal Shield',
+          shieldLatency: 'YT JSON < 0.8 мс',
           profileSandbox: 'Sandbox',
           profilePersonal: 'Personal',
           swarmBadge: 'Swarm · 10×5 (50 tabs)',
@@ -414,12 +414,12 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           id: 'browser',
           kicker: '01 · WebView2',
           title: 'Встроенный IDEal Browser без настройки MCP',
-          tagline: 'Единый AdGuard, рой Swarm на 50 вкладок и прямой CDP-клик < 5 мс.',
+          tagline: 'Единый IDEal Shield, рой Swarm на 50 вкладок и прямой CDP-клик < 5 мс.',
           clue: {
             title: 'IDEal Browser без MCP-серверов',
             body: 'Агент работает с реальным браузером прямо внутри окна IDEal — без расширений, внешних портов и хрупких мостов.',
             bullets: [
-              'Профиль Sandbox и единый нативный AdGuard (сеть + скриптлеты + YouTube JSON < 0.8 мс) бесплатно',
+              'Профиль Sandbox и единый нативный IDEal Shield (сеть + скриптлеты + YouTube JSON < 0.8 мс) бесплатно',
               'Роевой пул Swarm 10×5 (до 50 вкладок параллельно), Personal и Mini-Win в Pro',
               'Прямые CDP-действия за < 5 мс с защитой Semantic Brake без внешних портов'
             ]
@@ -487,7 +487,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
         }
       ],
       visuals: {
-        browserAdguardSub: 'YT < 0.8 мс',
+        browserShieldSub: 'YT < 0.8 мс',
         browserSandbox: 'Sandbox',
         browserPersonal: 'Personal',
         browserMiniWin: 'Mini-Win',
@@ -551,10 +551,10 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             }
           },
           {
-            label: 'IDEal Browser (Sandbox + AdGuard) и 5 запусков Desktop Control',
+            label: 'IDEal Browser (Sandbox + IDEal Shield) и 5 запусков Desktop Control',
             clue: {
-              title: 'Единый AdGuard и 5 триал-запусков Desktop Control',
-              body: 'Песочный профиль IDEal Browser с единым нативным AdGuard (сеть + скриптлеты + YouTube JSON < 0.8 мс) и 5 бесплатных пробных запусков Desktop Control (O(1) индекс 50+ окон ОС < 15 мс, Ctrl+Space / стоп Ctrl+Shift+Space).'
+              title: 'Единый IDEal Shield и 5 триал-запусков Desktop Control',
+              body: 'Песочный профиль IDEal Browser с единым нативным IDEal Shield (сеть + скриптлеты + YouTube JSON < 0.8 мс) и 5 бесплатных пробных запусков Desktop Control (O(1) индекс 50+ окон ОС < 15 мс, Ctrl+Space / стоп Ctrl+Shift+Space).'
             }
           },
           {
@@ -615,7 +615,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             label: 'Swarm Browser (10×5 · 50 tabs), Personal и Mini-Win',
             clue: {
               title: 'Роевой Swarm Browser и постоянные сессии',
-              body: 'Параллельное чтение до 50 вкладок (10×5) субагентами с прямым CDP < 5 мс и единым AdGuard, личный профиль Personal, плавающее окно Mini-Win и автоподтверждение.'
+              body: 'Параллельное чтение до 50 вкладок (10×5) субагентами с прямым CDP < 5 мс и единым IDEal Shield, личный профиль Personal, плавающее окно Mini-Win и автоподтверждение.'
             }
           },
           {
@@ -806,7 +806,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       titleLead: 'IDEal — local IDE built for',
       titleAccent: 'autonomous agents',
       subtitle:
-        'A fast local IDE built on Rust and Tauri: parallel Spider Web worktrees, Swarm IDEal Browser with unified AdGuard, Desktop Control, and live Liquid Glass / Hole Mode.',
+        'A fast local IDE built on Rust and Tauri: parallel Spider Web worktrees, Swarm IDEal Browser with unified IDEal Shield, Desktop Control, and live Liquid Glass / Hole Mode.',
       downloadCta: 'Download for Windows',
       downloadMeta: 'Windows 10 / 11 · x64 · NSIS Installer',
       latestReleaseLabel: 'Release',
@@ -844,8 +844,8 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           label: 'IDEal Browser · Tab',
           shortLabel: 'Browser',
           address: 'localhost:5173/preview',
-          adguardBadge: 'AdGuard',
-          adguardLatency: 'YT JSON < 0.8 ms',
+          shieldBadge: 'IDEal Shield',
+          shieldLatency: 'YT JSON < 0.8 ms',
           profileSandbox: 'Sandbox',
           profilePersonal: 'Personal',
           swarmBadge: 'Swarm · 10×5 (50 tabs)',
@@ -898,12 +898,12 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           id: 'browser',
           kicker: '01 · WebView2',
           title: 'Built-in IDEal Browser with zero MCP setup',
-          tagline: 'Unified AdGuard, 50-tab Swarm pool, and direct < 5 ms CDP actions.',
+          tagline: 'Unified IDEal Shield, 50-tab Swarm pool, and direct < 5 ms CDP actions.',
           clue: {
             title: 'IDEal Browser without MCP servers',
             body: 'Agents work with a real embedded browser directly inside IDEal — no extensions, external ports, or fragile bridges.',
             bullets: [
-              'Sandbox profile + unified native AdGuard (network, scriptlets & YouTube JSON < 0.8 ms) for free',
+              'Sandbox profile + unified native IDEal Shield (network, scriptlets & YouTube JSON < 0.8 ms) for free',
               'Swarm 10×5 pool (up to 50 parallel tabs), Personal profile, and Mini-Win in Pro',
               'Direct < 5 ms CDP actions guarded by Semantic Brake with zero external ports'
             ]
@@ -971,7 +971,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
         }
       ],
       visuals: {
-        browserAdguardSub: 'YT < 0.8 ms',
+        browserShieldSub: 'YT < 0.8 ms',
         browserSandbox: 'Sandbox',
         browserPersonal: 'Personal',
         browserMiniWin: 'Mini-Win',
@@ -1035,10 +1035,10 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             }
           },
           {
-            label: 'IDEal Browser (Sandbox + AdGuard) & 5 Desktop Control trial runs',
+            label: 'IDEal Browser (Sandbox + IDEal Shield) & 5 Desktop Control trial runs',
             clue: {
-              title: 'Unified AdGuard & 5 free Desktop Control trial runs',
-              body: 'Sandbox IDEal Browser with unified native AdGuard (network, scriptlets & YouTube JSON < 0.8 ms) and 5 free trial runs of local Desktop Control (O(1) index of 50+ OS windows < 15 ms, Ctrl+Space / stop Ctrl+Shift+Space).'
+              title: 'Unified IDEal Shield & 5 free Desktop Control trial runs',
+              body: 'Sandbox IDEal Browser with unified native IDEal Shield (network, scriptlets & YouTube JSON < 0.8 ms) and 5 free trial runs of local Desktop Control (O(1) index of 50+ OS windows < 15 ms, Ctrl+Space / stop Ctrl+Shift+Space).'
             }
           },
           {
@@ -1099,7 +1099,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             label: 'Swarm Browser (10×5 · 50 tabs), Personal & Mini-Win',
             clue: {
               title: '50-tab Swarm Browser & persistent sessions',
-              body: 'Parallel reading across up to 50 tabs (10×5) with direct < 5 ms CDP and unified AdGuard, Personal profile, floating Mini-Win, and browser auto-approve.'
+              body: 'Parallel reading across up to 50 tabs (10×5) with direct < 5 ms CDP and unified IDEal Shield, Personal profile, floating Mini-Win, and browser auto-approve.'
             }
           },
           {

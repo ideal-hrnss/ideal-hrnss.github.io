@@ -8,7 +8,7 @@ Official Channel: https://t.me/IDEal_harness
 
 ## 1. License Grant
 1.1. The Licensor grants you a personal, non-exclusive, non-transferable, revocable, limited license to download, install, and run the IDEal software on Microsoft Windows (x64) computers strictly in accordance with this EULA and your active plan:
-- IDEal but free ($0 / 0 RUB): ongoing right to use core features of IDEal at no cost (including Free Pool, OpenRouter Free, free Mini-Model, official Antigravity sign-in and local Claude Code CLI / OpenAI Codex CLI with 1 free slot each without using the BYOK slot, 1 BYOK provider, 5 trial Desktop Control runs, 1 sequential subagent, basic IDEal Browser Sandbox with unified built-in AdGuard, and the upcoming Game Lounge module with 4 built-in MIT games).
+- IDEal but free ($0 / 0 RUB): ongoing right to use core features of IDEal at no cost (including Free Pool, OpenRouter Free, free Mini-Model, official Antigravity sign-in and local Claude Code CLI / OpenAI Codex CLI with 1 free slot each without using the BYOK slot, 1 BYOK provider, 5 trial Desktop Control runs, 1 sequential subagent, basic IDEal Browser Sandbox with unified built-in IDEal Shield, and the upcoming Game Lounge module with 4 built-in MIT games).
 - IDEal in deal ($5.00 / 500 RUB per month or one-time 30 days): right to use all 16 extended Pro modules (including unlimited Desktop Control, Hole Mode, Spider Web, 2+ parallel subagents, subscription multi-account 2+ with auto-rotation for Antigravity and local CLIs, IDEal Browser Pro with 50-tab Swarm pool, Personal profile & Mini-Win, Google Drive Sync, Gmail & YouTube widgets, and upcoming Game Lounge Pro features) for the duration of an active paid subscription on up to 3 simultaneous devices.
 1.2. IDEal is licensed, not sold. All title, intellectual property rights, source code, visual design, and branding remain the exclusive property of the Licensor.
 
@@ -18,6 +18,7 @@ Official Channel: https://t.me/IDEal_harness
 
 ## 3. Third-Party Open-Source Components and Built-in Games
 3.1. IDEal incorporates open-source libraries, variable fonts, and 4 built-in Game Lounge mini-games licensed under MIT, Apache-2.0, MPL-2.0, SIL OFL 1.1, and similar licenses. Full notices and source links are provided in THIRD-PARTY-NOTICES.txt inside the installation directory and offline inside Settings -> About IDEal -> Open-Source Licenses.
+3.2. The built-in IDEal Shield ad and tracker filtering module is built using open-source AdGuard filtering core components and filter rules under their applicable open-source licenses (full license texts and copyright notices are included in THIRD-PARTY-NOTICES.txt and inside Settings -> About IDEal -> Open-Source Licenses). AdGuard is a trademark of Adguard Software Limited; IDEal is an independent product and is neither affiliated with nor endorsed by Adguard Software Limited.
 
 ## 4. Restrictions and Third-Party Content
 4.1. You agree not to:

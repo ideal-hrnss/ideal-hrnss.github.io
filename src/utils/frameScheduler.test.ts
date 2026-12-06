@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { MasterFrameScheduler, type FrameContext, type FramePhase } from './frameScheduler'
 
 describe('MasterFrameScheduler', () => {
@@ -95,6 +95,8 @@ describe('MasterFrameScheduler', () => {
     let rafCounter = 0
     let cancelCounter = 0
     let docHidden = false
+    let mockNowMs = 1000
+    const nowSpy = vi.spyOn(performance, 'now').mockImplementation(() => mockNowMs)
     const mockState: {
       pendingRafCb: ((now: number) => void) | null
       visibilityListener: (() => void) | null
@@ -172,6 +174,7 @@ describe('MasterFrameScheduler', () => {
       expect(mockState.pendingRafCb).toBeNull()
 
       // Спустя 3000ms возвращаем вкладку в видимое состояние -> плавный старт без скачка времени
+      mockNowMs = 4000
       docHidden = false
       mockState.visibilityListener?.()
       expect(scheduler.isHidden()).toBe(false)
@@ -186,6 +189,7 @@ describe('MasterFrameScheduler', () => {
       sub.unsubscribe()
       scheduler.dispose()
     } finally {
+      nowSpy.mockRestore()
       if (origWindow === undefined) {
         Reflect.deleteProperty(globalThis, 'window')
       } else {

@@ -60,7 +60,7 @@ function createMockPrefs(lang: 'ru' | 'en', theme: 'dark' | 'light' = 'dark'): S
 const CYRILLIC_RE = /[А-Яа-яЁё]/
 const FORBIDDEN_FRAME_RATE_RE = /\b(fps|hz)\b|(?<![a-zа-яё0-9])(фпс|гц|герц)(?![a-zа-яё0-9])/i
 const FORBIDDEN_PRODUCT_TERMS_RE =
-  /\bAI\s+IDE\b|YouTube\s+Adblock|Adblock\s+for\s+YouTube|AdGuard\s+Shield|IDEal\s+Free\s+Pool|Antigravity\s+CLI|Google\s+Antigravity|Мультиаккаунт\s+CLI|CLI\s+multi-account|agent[\s-]*cursor|live\s+agent\s+cursor|живой\s+курсор|курсор\s+агента|курсором\s+агента|курсоры\s+агентов|Объём|Контур|Acid\s*\/\s*Soft|Soft\s*\/\s*Acid/i
+  /\bAI\s+IDE\b|YouTube\s+Adblock|Adblock\s+for\s+YouTube|\bAdGuard\b|IDEal\s+Free\s+Pool|Antigravity\s+CLI|Google\s+Antigravity|Мультиаккаунт\s+CLI|CLI\s+multi-account|agent[\s-]*cursor|live\s+agent\s+cursor|живой\s+курсор|курсор\s+агента|курсором\s+агента|курсоры\s+агентов|Объём|Контур|Acid\s*\/\s*Soft|Soft\s*\/\s*Acid/i
 
 describe('S3-C Product Truth & RU/EN Copy Synchronization', () => {
   it('guarantees 0 Cyrillic characters across the entire EN dictionary and rendered EN UI components', () => {
@@ -158,6 +158,7 @@ describe('S3-C Product Truth & RU/EN Copy Synchronization', () => {
     expect(allDictStrings.filter((s) => /\b(Lime|Purple)\b/i.test(s))).toEqual([])
 
     const componentFiles = [
+      'src/App.tsx',
       'src/components/SiteHeader.tsx',
       'src/components/HeroSection.tsx',
       'src/components/IdealPreviewWindow.tsx',
@@ -193,14 +194,14 @@ describe('S3-C Product Truth & RU/EN Copy Synchronization', () => {
     const staticHomeSource = prerenderScript.slice(homeStart, homeEnd)
     expect(staticHomeSource).not.toMatch(FORBIDDEN_FRAME_RATE_RE)
     expect(staticHomeSource).not.toMatch(FORBIDDEN_PRODUCT_TERMS_RE)
-    expect(staticHomeSource).toContain('AdGuard')
+    expect(staticHomeSource).toContain('IDEal Shield')
     expect(staticHomeSource).toContain('Swarm')
     expect(staticHomeSource).toContain('5 free trial runs')
     expect(staticHomeSource).toContain('5 пробных запусков')
     expect(staticHomeSource).toContain('Hole Mode')
   })
 
-  it('synchronizes IDEal but free ($0 / 0 ₽) with Free Pool, official Antigravity sign-in, local CLIs, unified AdGuard, and 5 Desktop Control trial runs', () => {
+  it('synchronizes IDEal but free ($0 / 0 ₽) with Free Pool, official Antigravity sign-in, local CLIs, unified IDEal Shield, and 5 Desktop Control trial runs', () => {
     for (const lang of ['ru', 'en'] as const) {
       const free = TRANSLATIONS[lang].pricing.free
       const combined = free.items.map((i) => `${i.label} :: ${flattenClue(i.clue)}`).join('\n')
@@ -219,7 +220,7 @@ describe('S3-C Product Truth & RU/EN Copy Synchronization', () => {
       expect(combined).toContain('Claude Code CLI')
       expect(combined).toContain('Codex CLI')
       expect(combined).toContain('1 BYOK')
-      expect(combined).toContain('IDEal Browser (Sandbox + AdGuard)')
+      expect(combined).toContain('IDEal Browser (Sandbox + IDEal Shield)')
       expect(combined).toContain('0.8')
       expect(combined).toContain('Desktop Control')
       expect(combined).toMatch(/5\s+(бесплатных|пробных|запусков|Desktop Control|free)/i)
