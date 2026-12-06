@@ -124,6 +124,14 @@ describe('getideal.space SEO, OpenGraph, referrer, og-cover.png & SITE_NOINDEX',
       expect(homeHtml).toContain('<meta property="og:image" content="https://getideal.space/og-cover.png" />')
       expect(homeHtml).toContain('<meta name="referrer" content="strict-origin-when-cross-origin" />')
       expect(homeHtml).toContain('class="ideal-static-home"')
+      expect(homeHtml).toContain('data-testid="footer-social-youtube"')
+      expect(homeHtml).toContain('href="https://www.youtube.com/@IDEal_harness"')
+      expect(homeHtml).toContain('data-testid="footer-social-telegram"')
+      expect(homeHtml).toContain('href="https://t.me/IDEal_harness"')
+      expect(homeHtml).toContain('data-testid="footer-social-x"')
+      expect(homeHtml).toContain('href="https://x.com/ideal_harness"')
+      expect(homeHtml).toContain('data-testid="footer-social-tiktok"')
+      expect(homeHtml).toContain('href="https://www.tiktok.com/@ideal_harness"')
       expect(homeHtml).not.toContain('noindex')
 
       for (const slug of LEGAL_SLUGS) {
@@ -141,6 +149,9 @@ describe('getideal.space SEO, OpenGraph, referrer, og-cover.png & SITE_NOINDEX',
         )
         expect(legalHtml).toContain('<meta name="referrer" content="strict-origin-when-cross-origin" />')
         expect(legalHtml).toContain(`data-legal-slug="${slug}"`)
+        expect(legalHtml).toContain('data-testid="footer-social-youtube"')
+        expect(legalHtml).toContain('data-testid="footer-social-x"')
+        expect(legalHtml).toContain('data-testid="footer-social-tiktok"')
         expect(legalHtml).not.toContain('<script type="module"')
         expect(legalHtml).not.toContain('noindex')
       }

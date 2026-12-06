@@ -13,6 +13,39 @@ export interface HeroSectionProps {
   onPrefetchLegal?: () => void
 }
 
+type CopyFeedbackMode = 'idle' | 'copied' | 'manual'
+
+export function copyTextWithDomFallback(text: string): boolean {
+  if (typeof document === 'undefined' || !document.body) return false
+  const area = document.createElement('textarea')
+  area.value = text
+  area.setAttribute('readonly', 'true')
+  area.setAttribute('aria-hidden', 'true')
+  area.tabIndex = -1
+  area.style.position = 'fixed'
+  area.style.top = '0'
+  area.style.left = '0'
+  area.style.width = '1px'
+  area.style.height = '1px'
+  area.style.padding = '0'
+  area.style.border = '0'
+  area.style.opacity = '0'
+  area.style.pointerEvents = 'none'
+  document.body.appendChild(area)
+  try {
+    area.focus({ preventScroll: true })
+    area.select()
+    area.setSelectionRange(0, text.length)
+    return typeof document.execCommand === 'function' && document.execCommand('copy')
+  } catch {
+    return false
+  } finally {
+    if (area.parentNode) {
+      area.parentNode.removeChild(area)
+    }
+  }
+}
+
 export const HeroSection = memo(function HeroSection({
   dict,
   release,
@@ -20,7 +53,7 @@ export const HeroSection = memo(function HeroSection({
   onOpenLegal,
   onPrefetchLegal
 }: HeroSectionProps): React.JSX.Element {
-  const [copied, setCopied] = useState(false)
+  const [copyMode, setCopyMode] = useState<CopyFeedbackMode>('idle')
   const toastTimerRef = useRef<number | null>(null)
 
   useEffect(() => {
@@ -31,36 +64,44 @@ export const HeroSection = memo(function HeroSection({
     }
   }, [])
 
+  const scheduleToastReset = useCallback((durationMs: number) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current)
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setCopyMode('idle')
+      toastTimerRef.current = null
+    }, durationMs)
+  }, [])
+
   const handleCopyLink = useCallback(async () => {
     const linkToCopy = release.downloadUrl
-    try {
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    let wroteClipboard = false
+
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
         await navigator.clipboard.writeText(linkToCopy)
-      } else {
-        const area = document.createElement('textarea')
-        area.value = linkToCopy
-        area.setAttribute('readonly', 'true')
-        area.style.position = 'fixed'
-        area.style.opacity = '0'
-        document.body.appendChild(area)
-        area.select()
-        document.execCommand('copy')
-        document.body.removeChild(area)
+        wroteClipboard = true
+      } catch {
+        wroteClipboard = false
       }
-      setCopied(true)
-      if (toastTimerRef.current !== null) {
-        window.clearTimeout(toastTimerRef.current)
-      }
-      toastTimerRef.current = window.setTimeout(() => {
-        setCopied(false)
-        toastTimerRef.current = null
-      }, 2400)
-    } catch {
-      // ignore clipboard denial in restricted frames
     }
-  }, [release.downloadUrl])
+
+    if (!wroteClipboard) {
+      wroteClipboard = copyTextWithDomFallback(linkToCopy)
+    }
+
+    if (wroteClipboard) {
+      setCopyMode('copied')
+      scheduleToastReset(2400)
+    } else {
+      setCopyMode('manual')
+      scheduleToastReset(4800)
+    }
+  }, [release.downloadUrl, scheduleToastReset])
 
   const h = dict.hero
+  const isCopyActive = copyMode !== 'idle'
 
   return (
     <section id="top" className="hero-section">
@@ -70,12 +111,21 @@ export const HeroSection = memo(function HeroSection({
             <span className="hero-eyebrow surface-pill">
               <Sparkles size={13} aria-hidden="true" />
               <span>{h.eyebrow}</span>
-              {release.version ? (
-                <code className="hero-version-tag">
-                  {h.latestReleaseLabel} {release.version}
-                </code>
-              ) : null}
             </span>
+            <code
+              className={`hero-version-tag surface-pill ${release.isDirectInstaller ? 'is-resolved' : ''}`}
+              data-testid="hero-release-badge"
+              data-direct-installer={release.isDirectInstaller ? '1' : '0'}
+            >
+              <span className="hero-version-sizer" aria-hidden="true">
+                {h.latestReleaseLabel} v99.99.99
+              </span>
+              <span className="hero-version-live">
+                {release.version
+                  ? `${h.latestReleaseLabel} ${release.version}`
+                  : h.releaseFallbackBadge}
+              </span>
+            </code>
           </div>
 
           <h1 className="hero-title">
@@ -99,12 +149,23 @@ export const HeroSection = memo(function HeroSection({
 
             <button
               type="button"
-              className={`hero-copy-btn surface-pill ${copied ? 'is-copied' : ''}`}
+              className={`hero-copy-btn surface-pill ${isCopyActive ? 'is-copied' : ''}`}
               onClick={() => void handleCopyLink()}
               data-testid="hero-copy-link-btn"
+              data-copy-mode={copyMode}
             >
-              {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-              <span>{copied ? h.copiedToast : h.copyForPc}</span>
+              <span className="hero-copy-btn-sizer" aria-hidden="true">
+                <Copy size={16} />
+                <span>{h.copyForPc}</span>
+              </span>
+              <span className="hero-copy-btn-live">
+                {isCopyActive ? (
+                  <Check size={16} aria-hidden="true" />
+                ) : (
+                  <Copy size={16} aria-hidden="true" />
+                )}
+                <span>{isCopyActive ? h.copiedShort : h.copyForPc}</span>
+              </span>
             </button>
           </div>
 
@@ -151,10 +212,25 @@ export const HeroSection = memo(function HeroSection({
         </div>
       </div>
 
-      {copied ? (
-        <div role="status" aria-live="polite" className="copy-toast surface-pill">
+      {isCopyActive ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="copy-toast surface-pill"
+          data-testid="hero-copy-toast"
+          data-copy-mode={copyMode}
+        >
           <Check size={15} aria-hidden="true" />
-          <span>{h.copiedToast}</span>
+          {copyMode === 'manual' ? (
+            <span className="copy-toast-manual-wrap">
+              <span>{h.copyManualHint}</span>
+              <code className="copy-toast-manual-url" data-testid="hero-copy-manual-url">
+                {release.downloadUrl}
+              </code>
+            </span>
+          ) : (
+            <span>{h.copiedToast}</span>
+          )}
         </div>
       ) : null}
     </section>

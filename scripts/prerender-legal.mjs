@@ -22,6 +22,55 @@ const DEFAULT_DIST_DIR = path.join(SITE_ROOT, 'dist')
 const LEGAL_SRC_DIR = path.join(SITE_ROOT, 'src', 'content', 'legal')
 const DEFAULT_SITE_URL = 'https://getideal.space/'
 const IDEAL_LICENSE_API_URL = 'https://d5dics8vbaeta99ssvac.laqt4bj7.apigw.yandexcloud.net'
+const REQUIRED_CONNECT_SRC_TOKENS = [
+  'https://github.com/ideal-hrnss/IDEal-releases/',
+  'https://release-assets.githubusercontent.com',
+  'https://objects.githubusercontent.com',
+  IDEAL_LICENSE_API_URL
+]
+
+const OFFICIAL_SOCIAL_LINKS = [
+  {
+    id: 'youtube',
+    brand: 'YouTube',
+    handle: '@IDEal_harness',
+    href: 'https://www.youtube.com/@IDEal_harness',
+    svgPath:
+      'M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.51A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.27 3.6-6.27 3.6Z'
+  },
+  {
+    id: 'telegram',
+    brand: 'Telegram',
+    handle: '@IDEal_harness',
+    href: 'https://t.me/IDEal_harness',
+    svgPath:
+      'M21.94 4.66c.33-1.42-.51-1.98-1.7-1.54L2.58 9.93c-1.2.47-1.18 1.14-.2 1.44l4.53 1.41 10.5-6.62c.5-.3.95-.14.58.19l-8.51 7.68-.31 4.67c.46 0 .66-.21.91-.46l2.19-2.13 4.55 3.36c.84.46 1.44.22 1.65-.78l2.97-14.03Z'
+  },
+  {
+    id: 'x',
+    brand: 'X',
+    handle: '@ideal_harness',
+    href: 'https://x.com/ideal_harness',
+    svgPath:
+      'M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z'
+  },
+  {
+    id: 'tiktok',
+    brand: 'TikTok',
+    handle: '@ideal_harness',
+    href: 'https://www.tiktok.com/@ideal_harness',
+    svgPath:
+      'M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.29 0 .58.04.86.13V9.4a6.33 6.33 0 0 0-1-.08A6.34 6.34 0 0 0 3 15.66a6.34 6.34 0 0 0 10.86 4.43c1.22-1.2 1.91-2.84 1.91-4.55V8.79a8.16 8.16 0 0 0 4.77 1.52V6.86c-.32 0-.64-.06-.95-.17Z'
+  }
+]
+
+function renderStaticSocialNavHtml() {
+  const buttons = OFFICIAL_SOCIAL_LINKS.map(
+    (s) =>
+      `<a class="static-social-btn" href="${escapeHtml(s.href)}" target="_blank" rel="noopener noreferrer" data-testid="footer-social-${s.id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${s.svgPath}" /></svg><span>${escapeHtml(s.brand)} · <code>${escapeHtml(s.handle)}</code></span></a>`
+  ).join('')
+  return `<nav class="static-social-row" aria-label="Official IDEal social channels">${buttons}</nav>`
+}
 
 const LEGAL_SLUGS = ['terms', 'privacy', 'refund', 'eula', 'cookies']
 
@@ -274,12 +323,16 @@ function ensureLicenseApiInCsp(html) {
   return html.replace(
     /(<meta\s+http-equiv="Content-Security-Policy"\s+content=")([^"]+)(")/i,
     (fullMatch, prefix, content, suffix) => {
-      if (!content.includes('connect-src') || content.includes(IDEAL_LICENSE_API_URL)) {
+      if (!content.includes('connect-src')) {
+        return fullMatch
+      }
+      const missing = REQUIRED_CONNECT_SRC_TOKENS.filter((token) => !content.includes(token))
+      if (missing.length === 0) {
         return fullMatch
       }
       const updated = content.replace(
         /(connect-src\s+[^;]+)/i,
-        `$1 ${IDEAL_LICENSE_API_URL}`
+        `$1 ${missing.join(' ')}`
       )
       return `${prefix}${updated}${suffix}`
     }
@@ -342,6 +395,8 @@ html[data-js="1"] .ideal-static-home{display:none}
 .ideal-static-home ul{padding-left:20px}
 .ideal-static-home li{margin-bottom:8px}
 .ideal-static-home nav{display:flex;flex-wrap:wrap;gap:10px 14px;margin:12px 0 16px}
+.ideal-static-home .static-social-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:12px 0 16px}
+.ideal-static-home .static-social-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border-radius:11px;border:1px solid rgba(128,128,128,.35);text-decoration:none;font-size:13.5px}
 </style><main class="ideal-static-home">
   <header>
     <h1>IDEal</h1>
@@ -370,6 +425,7 @@ html[data-js="1"] .ideal-static-home{display:none}
       <a href="${escapeHtml(cleanBase)}eula/">End User License Agreement (EULA)</a>
       <a href="${escapeHtml(cleanBase)}cookies/">Cookie &amp; Local Storage Policy</a>
     </nav>
+    ${renderStaticSocialNavHtml()}
     <p>Publisher: Batrakov Ilya Antonovich (UNP: BE9308509, Republic of Belarus) · Customer Support: <a href="mailto:ideal.hrnss@gmail.com">ideal.hrnss@gmail.com</a> · Telegram: <a href="https://t.me/IDEal_harness" rel="noopener noreferrer">https://t.me/IDEal_harness</a></p>
   </footer>
 </main>`
@@ -394,12 +450,16 @@ html[data-theme='light'] .legal-static-shell{color:#000;background:#fff}
 .legal-static-article dt{font-weight:700;display:inline;margin-right:6px}
 .legal-static-article dd{display:inline;margin:0}
 .legal-static-article hr{border:0;border-top:1px solid rgba(128,128,128,.35);margin:36px 0}
+.legal-static-footer{margin-top:32px;padding-top:20px;border-top:1px solid rgba(128,128,128,.35)}
+.legal-static-footer .static-social-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:0}
+.legal-static-footer .static-social-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border-radius:11px;border:1px solid rgba(128,128,128,.35);text-decoration:none;font-size:13.5px}
 </style>
 <main class="legal-static-shell">
 <nav class="legal-static-nav" aria-label="IDEal Legal Navigation"><a href="../">← IDEal</a> · ${navLinks}</nav>
 ${renderArticleHtml(slug, 'en', enDoc)}
 <hr />
 ${renderArticleHtml(slug, 'ru', ruDoc)}
+<footer class="legal-static-footer">${renderStaticSocialNavHtml()}</footer>
 </main>`
 }
 

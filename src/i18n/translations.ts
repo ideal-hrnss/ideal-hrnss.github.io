@@ -50,6 +50,7 @@ export interface SiteDictionary {
   }
   readonly hero: {
     readonly eyebrow: string
+    readonly releaseFallbackBadge: string
     readonly titleLead: string
     readonly titleAccent: string
     readonly subtitle: string
@@ -57,7 +58,9 @@ export interface SiteDictionary {
     readonly downloadMeta: string
     readonly latestReleaseLabel: string
     readonly copyForPc: string
+    readonly copiedShort: string
     readonly copiedToast: string
+    readonly copyManualHint: string
     readonly mobileHint: string
   }
   readonly preview: {
@@ -267,6 +270,8 @@ export interface SiteDictionary {
     readonly releasesLink: string
     readonly telegramLink: string
     readonly donateLink: string
+    readonly socialsTitle: string
+    readonly socialsAriaLabel: string
     readonly legalTitle: string
     readonly legalLinks: Readonly<Record<LegalSlug, string>>
     readonly complianceNote: string
@@ -314,6 +319,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
     },
     hero: {
       eyebrow: 'Rust + Tauri · Windows 10 / 11 · x64',
+      releaseFallbackBadge: 'Релиз · GitHub',
       titleLead: 'IDEal — локальная IDE',
       titleAccent: 'для работы с агентами',
       subtitle:
@@ -322,7 +328,9 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       downloadMeta: 'Windows 10 / 11 · x64 · NSIS Installer',
       latestReleaseLabel: 'Релиз',
       copyForPc: 'Скопировать ссылку для ПК',
+      copiedShort: 'Ссылка скопирована',
       copiedToast: 'Ссылка на установщик скопирована',
+      copyManualHint: 'Скопируйте ссылку для ПК:',
       mobileHint:
         'Установщик предназначен для Windows 10/11 x64 — скопируйте ссылку, чтобы открыть на компьютере.'
     },
@@ -740,6 +748,8 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       releasesLink: 'Релизы на GitHub',
       telegramLink: 'Telegram · @IDEal_harness',
       donateLink: 'Поддержать IDEal',
+      socialsTitle: 'Официальные соцсети IDEal',
+      socialsAriaLabel: 'Официальные социальные сети IDEal',
       legalTitle: 'Правовые документы',
       legalLinks: {
         terms: 'Пользовательское соглашение',
@@ -792,6 +802,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
     },
     hero: {
       eyebrow: 'Rust + Tauri · Windows 10 / 11 · x64',
+      releaseFallbackBadge: 'Release · GitHub',
       titleLead: 'IDEal — local IDE built for',
       titleAccent: 'autonomous agents',
       subtitle:
@@ -800,7 +811,9 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       downloadMeta: 'Windows 10 / 11 · x64 · NSIS Installer',
       latestReleaseLabel: 'Release',
       copyForPc: 'Copy link for PC',
+      copiedShort: 'Copied for PC',
       copiedToast: 'Installer link copied to clipboard',
+      copyManualHint: 'Select link for PC:',
       mobileHint:
         'The installer is built for Windows 10/11 x64 — copy the link to open it on your desktop.'
     },
@@ -1218,6 +1231,8 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       releasesLink: 'GitHub Releases',
       telegramLink: 'Telegram · @IDEal_harness',
       donateLink: 'Support IDEal',
+      socialsTitle: 'Official IDEal Channels',
+      socialsAriaLabel: 'Official IDEal social channels',
       legalTitle: 'Legal Documents',
       legalLinks: {
         terms: 'Terms of Service',
