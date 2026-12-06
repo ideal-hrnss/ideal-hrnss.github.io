@@ -61,32 +61,50 @@ html[data-theme='dark'] {
   /* Чистая ахроматическая тёмная база */
   --bg-canvas: #000000;
 
-  /* Стеклянные поверхности (Liquid Glass Dark) */
-  --glass-header: rgba(8, 8, 8, 0.86);
-  --glass-card: rgba(0, 0, 0, 0.72);
-  --glass-card-inner: rgba(255, 255, 255, 0.052);
-  --glass-pill: rgba(14, 14, 14, 0.82);
-  --glass-pill-hover: rgba(255, 255, 255, 0.13);
-  --glass-popover: rgba(6, 6, 6, 0.93);
+  /* Стеклянные поверхности (Liquid Glass Dark — IDEal 1.7 airy optics) */
+  --glass-header: rgba(10, 10, 12, 0.56);
+  --glass-card: rgba(8, 8, 10, 0.48);
+  --glass-card-inner: rgba(255, 255, 255, 0.042);
+  --glass-well: rgba(0, 0, 0, 0.28);
+  --glass-pill: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(255, 255, 255, 0.025) 100%
+  );
+  --glass-pill-base: rgba(255, 255, 255, 0.06);
+  --glass-pill-stroke: rgba(255, 255, 255, 0.19);
+  --glass-pill-hover: rgba(255, 255, 255, 0.11);
+  --glass-pill-hover-bg: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  --glass-popover: rgba(8, 8, 10, 0.64);
 
   /* Фаски и блики под -45° (135deg) */
-  --rim-glass: rgba(255, 255, 255, 0.24);
-  --rim-strong: rgba(255, 255, 255, 0.42);
-  --rim-subtle: rgba(255, 255, 255, 0.14);
+  --rim-glass: rgba(255, 255, 255, 0.2);
+  --rim-strong: rgba(255, 255, 255, 0.3);
+  --rim-subtle: rgba(255, 255, 255, 0.12);
   --glass-bevel:
-    0 20px 48px -14px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 rgba(255, 255, 255, 0.48),
-    inset 1px 0 0 rgba(255, 255, 255, 0.22),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+    0 14px 36px -10px rgba(0, 0, 0, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 1px 0 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
   --glass-pill-bevel:
-    0 8px 24px -8px rgba(0, 0, 0, 0.48),
-    inset 0 1px 0 rgba(255, 255, 255, 0.46),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+    0 4px 12px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
   --glass-sheen: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.11) 0%,
-    rgba(255, 255, 255, 0.03) 42%,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(255, 255, 255, 0.02) 44%,
     rgba(255, 255, 255, 0) 100%
+  );
+  --meniscus-crown: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent) 48%, rgba(255, 255, 255, 0.56)) 0%,
+    rgba(255, 255, 255, 0.14) 32%,
+    transparent 62%
   );
 
   /* Типографика */
@@ -113,7 +131,7 @@ html[data-theme='dark'] {
   --radius-card: 18px;
   --radius-header: 18px;
   --radius-btn: 11px;
-  --radius-chip: 10px;
+  --radius-chip: 11px;
   --radius-pill: 999px;
 }
 
@@ -123,32 +141,50 @@ html[data-theme='light'] {
   /* Чистая ахроматическая светлая база */
   --bg-canvas: #ffffff;
 
-  /* Стеклянные поверхности (Liquid Glass Light) */
-  --glass-header: rgba(255, 255, 255, 0.9);
-  --glass-card: rgba(255, 255, 255, 0.86);
-  --glass-card-inner: rgba(0, 0, 0, 0.04);
-  --glass-pill: rgba(255, 255, 255, 0.9);
-  --glass-pill-hover: rgba(0, 0, 0, 0.065);
-  --glass-popover: rgba(255, 255, 255, 0.95);
+  /* Стеклянные поверхности (Liquid Glass Light — IDEal 1.7 airy optics) */
+  --glass-header: rgba(255, 255, 255, 0.66);
+  --glass-card: rgba(255, 255, 255, 0.62);
+  --glass-card-inner: rgba(0, 0, 0, 0.032);
+  --glass-well: rgba(0, 0, 0, 0.045);
+  --glass-pill: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(246, 246, 248, 0.44) 100%
+  );
+  --glass-pill-base: rgba(255, 255, 255, 0.72);
+  --glass-pill-stroke: rgba(0, 0, 0, 0.13);
+  --glass-pill-hover: rgba(0, 0, 0, 0.055);
+  --glass-pill-hover-bg: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(244, 244, 247, 0.62) 100%
+  );
+  --glass-popover: rgba(255, 255, 255, 0.76);
 
-  --rim-glass: rgba(0, 0, 0, 0.14);
-  --rim-strong: rgba(0, 0, 0, 0.28);
-  --rim-subtle: rgba(0, 0, 0, 0.09);
+  --rim-glass: rgba(0, 0, 0, 0.13);
+  --rim-strong: rgba(0, 0, 0, 0.22);
+  --rim-subtle: rgba(0, 0, 0, 0.08);
   --glass-bevel:
-    0 20px 44px -14px rgba(0, 0, 0, 0.14),
-    0 0 0 0.5px rgba(0, 0, 0, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    inset 1px 0 0 rgba(255, 255, 255, 0.72),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.06);
+    0 14px 36px -12px rgba(0, 0, 0, 0.1),
+    0 0 0 0.5px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    inset 1px 0 0 rgba(255, 255, 255, 0.68),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.04);
   --glass-pill-bevel:
-    0 6px 18px -6px rgba(0, 0, 0, 0.1),
-    0 0 0 0.5px rgba(0, 0, 0, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+    0 4px 12px -3px rgba(0, 0, 0, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.03);
   --glass-sheen: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.52) 0%,
-    rgba(255, 255, 255, 0.14) 45%,
+    rgba(255, 255, 255, 0.56) 0%,
+    rgba(255, 255, 255, 0.16) 45%,
     rgba(255, 255, 255, 0) 100%
+  );
+  --meniscus-crown: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent) 34%, rgba(255, 255, 255, 0.95)) 0%,
+    rgba(255, 255, 255, 0.65) 34%,
+    transparent 64%
   );
 
   --text: #000000;

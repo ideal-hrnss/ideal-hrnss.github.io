@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { FeaturesShowcase } from './components/FeaturesShowcase'
 import { HeroSection } from './components/HeroSection'
+import { LiquidRefractSvgDefs } from './components/LiquidRefractSvgDefs'
 import { PaymentReturnBanner } from './components/PaymentReturnBanner'
 import { PricingSection } from './components/PricingSection'
 import { SiteFooter } from './components/SiteFooter'
@@ -153,6 +154,8 @@ export function App(): React.JSX.Element {
 
   return (
     <div className="site-root">
+      <LiquidRefractSvgDefs />
+
       <div className="site-backdrop-layer" aria-hidden="true">
         <SiteWallpaperCanvas
           wallpaperId={prefs.wallpaper}

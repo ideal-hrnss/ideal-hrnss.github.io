@@ -348,7 +348,7 @@ export const SiteHeader = memo(function SiteHeader({
           <div className="header-controls">
             <button
               type="button"
-              className="header-icon-btn"
+              className="header-icon-btn stroke-pill"
               onClick={prefs.toggleTheme}
               aria-label={dict.a11y.toggleTheme}
               data-testid="header-theme-toggle"
@@ -360,7 +360,7 @@ export const SiteHeader = memo(function SiteHeader({
               <button
                 ref={triggerRef}
                 type="button"
-                className={`header-chip style-trigger-btn ${isPopoverVisible ? 'is-active' : ''}`}
+                className={`header-chip stroke-pill style-trigger-btn ${isPopoverVisible ? 'is-active stroke-pill--active' : ''}`}
                 onClick={togglePopover}
                 aria-expanded={popoverPhase === 'open' || popoverPhase === 'entering'}
                 aria-controls="site-style-popover"
@@ -385,7 +385,7 @@ export const SiteHeader = memo(function SiteHeader({
 
             <button
               type="button"
-              className="header-lang-btn"
+              className="header-lang-btn stroke-pill"
               onClick={prefs.toggleLang}
               aria-label={dict.a11y.toggleLang}
               data-testid="lang-toggle"
@@ -427,7 +427,7 @@ export const SiteHeader = memo(function SiteHeader({
               </span>
               <button
                 type="button"
-                className="popover-close-btn"
+                className="popover-close-btn stroke-pill"
                 onClick={closePopover}
                 aria-label={dict.a11y.closeStylePanel}
                 data-testid="style-popover-close"

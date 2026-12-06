@@ -108,12 +108,12 @@ export const HeroSection = memo(function HeroSection({
       <div className="hero-container">
         <div className="hero-copy-col">
           <div className="hero-eyebrow-row">
-            <span className="hero-eyebrow surface-pill">
+            <span className="hero-eyebrow surface-pill stroke-pill">
               <Sparkles size={13} aria-hidden="true" />
               <span>{h.eyebrow}</span>
             </span>
             <code
-              className={`hero-version-tag surface-pill ${release.isDirectInstaller ? 'is-resolved' : ''}`}
+              className={`hero-version-tag surface-pill stroke-pill ${release.isDirectInstaller ? 'is-resolved' : ''}`}
               data-testid="hero-release-badge"
               data-direct-installer={release.isDirectInstaller ? '1' : '0'}
             >
@@ -149,7 +149,7 @@ export const HeroSection = memo(function HeroSection({
 
             <button
               type="button"
-              className={`hero-copy-btn surface-pill ${isCopyActive ? 'is-copied' : ''}`}
+              className={`hero-copy-btn surface-pill stroke-pill stroke-pill--glass-cta ${isCopyActive ? 'is-copied stroke-pill--active' : ''}`}
               onClick={() => void handleCopyLink()}
               data-testid="hero-copy-link-btn"
               data-copy-mode={copyMode}

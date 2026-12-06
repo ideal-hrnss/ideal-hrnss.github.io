@@ -427,12 +427,12 @@ const SURFACE_STYLE_TABLE: Readonly<
   dark: {
     header: {
       bezel: 13,
-      refract: 0.88,
-      dispersion: 0.22,
-      frostPx: 14.0,
-      tintAlpha: 0.52,
+      refract: 0.92,
+      dispersion: 0.24,
+      frostPx: 11.5,
+      tintAlpha: 0.42,
       sheenBoost: 1.0,
-      shadow: 0.3,
+      shadow: 0.24,
       rimBoost: 1.06
     },
     window: {
@@ -489,12 +489,12 @@ const SURFACE_STYLE_TABLE: Readonly<
   light: {
     header: {
       bezel: 13,
-      refract: 0.88,
-      dispersion: 0.22,
-      frostPx: 14.0,
-      tintAlpha: 0.68,
+      refract: 0.92,
+      dispersion: 0.24,
+      frostPx: 11.5,
+      tintAlpha: 0.54,
       sheenBoost: 1.0,
-      shadow: 0.11,
+      shadow: 0.09,
       rimBoost: 1.06
     },
     window: {
