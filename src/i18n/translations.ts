@@ -66,8 +66,13 @@ export interface SiteDictionary {
   readonly preview: {
     readonly sessionTitle: string
     readonly sessionPath: string
+    readonly projectName: string
+    readonly projectBranch: string
     readonly dockLoungeBadge: string
     readonly typingPlaceholder: string
+    readonly typingModelLabel: string
+    readonly typingEffortLabel: string
+    readonly typingModeLabel: string
     readonly typingContextPct: string
     readonly widgetMediaTitle: string
     readonly widgetMediaTrack: string
@@ -335,10 +340,15 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
         'Установщик предназначен для Windows 10/11 x64 — скопируйте ссылку, чтобы открыть на компьютере.'
     },
     preview: {
-      sessionTitle: 'IDEal · main',
-      sessionPath: 'd:/IDEal',
-      dockLoungeBadge: 'Game Lounge · Скоро',
-      typingPlaceholder: 'Опишите задачу или нажмите Tab для браузера...',
+      sessionTitle: 'Новая сессия',
+      sessionPath: 'd:/ideal-app',
+      projectName: 'ideal-app',
+      projectBranch: 'main',
+      dockLoungeBadge: 'Lounge · Скоро',
+      typingPlaceholder: 'Опишите задачу (@ файлы, / команды, Enter отправить)...',
+      typingModelLabel: 'Free Pool (Auto)',
+      typingEffortLabel: 'сред.',
+      typingModeLabel: 'Combo',
       typingContextPct: '24%',
       widgetMediaTitle: 'Auto Media',
       widgetMediaTrack: 'Focus Session',
@@ -347,17 +357,18 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
         chat: {
           label: 'Чат',
           shortLabel: 'Чат',
-          userPrompt: 'Синхронизируй шейдер Liquid Glass с Hole Mode и проверь контраст на светлой базе.',
-          assistantTitle: 'Готово — обновлены 3 модуля и проверен контраст',
+          userPrompt:
+            'Подключи фильтрацию скриптлетов IDEal Shield для пула Swarm на 50 вкладок.',
+          assistantTitle: 'Готово — модуль фильтрации Rust подключён к Swarm',
           assistantBody:
-            'Парные матрицы Liquid Glass и Hole Mode выровнены для чистой тёмной (#000000) и светлой (#FFFFFF) базы.',
-          diffFile: 'src/components/LiquidGlassCanvas.tsx',
-          diffAdded: '+42 / -6',
-          statusChip: 'Сборка чиста',
-          modelChip: 'IDEal · Neon'
+            'Сетевые правила IDEal Shield и роевой пул 10×5 вкладок синхронизированы в потоке Tauri (< 0.8 мс на запрос).',
+          diffFile: 'src-tauri/src/shield/swarm_bridge.rs',
+          diffAdded: '+38 / -4',
+          statusChip: 'Cargo check · OK',
+          modelChip: 'Free Pool · Combo'
         },
         browser: {
-          label: 'IDEal Browser · Tab',
+          label: 'Browser',
           shortLabel: 'Browser',
           address: 'localhost:5173/preview',
           shieldBadge: 'IDEal Shield',
@@ -376,18 +387,18 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           label: 'Spider Web',
           shortLabel: 'Spider',
           rootBranch: 'main',
-          nodeBackendTitle: 'Backend · Neon',
-          nodeBackendBranch: 'wt/backend-neon',
+          nodeBackendTitle: 'Rust · Shield',
+          nodeBackendBranch: 'wt/rust-shield',
           nodeBackendStatus: 'Готово',
-          nodeUiTitle: 'UI · Carbon',
-          nodeUiBranch: 'wt/ui-carbon',
+          nodeUiTitle: 'UI · Liquid',
+          nodeUiBranch: 'wt/ui-liquid',
           nodeUiStatus: 'В работе',
           gateTitle: 'Узел стыка (Gate)',
           gateSubtitle: 'Сборка чистого диффа',
           gateStatus: 'Синхронизация'
         },
         desktop: {
-          label: 'Desktop Control · V',
+          label: 'Desktop',
           shortLabel: 'Desktop',
           pillStatus: 'Desktop Command Pill',
           pillHotkey: 'Ctrl+Space',
@@ -818,10 +829,15 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
         'The installer is built for Windows 10/11 x64 — copy the link to open it on your desktop.'
     },
     preview: {
-      sessionTitle: 'IDEal · main',
-      sessionPath: 'd:/IDEal',
-      dockLoungeBadge: 'Game Lounge · Soon',
-      typingPlaceholder: 'Describe a task or press Tab for browser...',
+      sessionTitle: 'New session',
+      sessionPath: 'd:/ideal-app',
+      projectName: 'ideal-app',
+      projectBranch: 'main',
+      dockLoungeBadge: 'Lounge · Soon',
+      typingPlaceholder: 'Describe a task (@ files, / commands, Enter to send)...',
+      typingModelLabel: 'Free Pool (Auto)',
+      typingEffortLabel: 'med.',
+      typingModeLabel: 'Combo',
       typingContextPct: '24%',
       widgetMediaTitle: 'Auto Media',
       widgetMediaTrack: 'Focus Session',
@@ -831,17 +847,17 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           label: 'Chat',
           shortLabel: 'Chat',
           userPrompt:
-            'Sync the Liquid Glass shader with Hole Mode and verify contrast on the light canvas.',
-          assistantTitle: 'Done — updated 3 modules and verified contrast',
+            'Wire IDEal Shield scriptlet filtering into the 50-tab Swarm pool.',
+          assistantTitle: 'Done — Rust shield engine wired into Swarm',
           assistantBody:
-            'Paired Liquid Glass and Hole Mode matrices are aligned for pure dark (#000000) and light (#FFFFFF) bases.',
-          diffFile: 'src/components/LiquidGlassCanvas.tsx',
-          diffAdded: '+42 / -6',
-          statusChip: 'Build green',
-          modelChip: 'IDEal · Neon'
+            'IDEal Shield network rules and the 10×5 tab pool now run on a native Tauri worker (< 0.8 ms per request).',
+          diffFile: 'src-tauri/src/shield/swarm_bridge.rs',
+          diffAdded: '+38 / -4',
+          statusChip: 'Cargo check · OK',
+          modelChip: 'Free Pool · Combo'
         },
         browser: {
-          label: 'IDEal Browser · Tab',
+          label: 'Browser',
           shortLabel: 'Browser',
           address: 'localhost:5173/preview',
           shieldBadge: 'IDEal Shield',
@@ -860,18 +876,18 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           label: 'Spider Web',
           shortLabel: 'Spider',
           rootBranch: 'main',
-          nodeBackendTitle: 'Backend · Neon',
-          nodeBackendBranch: 'wt/backend-neon',
+          nodeBackendTitle: 'Rust · Shield',
+          nodeBackendBranch: 'wt/rust-shield',
           nodeBackendStatus: 'Ready',
-          nodeUiTitle: 'UI · Carbon',
-          nodeUiBranch: 'wt/ui-carbon',
+          nodeUiTitle: 'UI · Liquid',
+          nodeUiBranch: 'wt/ui-liquid',
           nodeUiStatus: 'Running',
           gateTitle: 'Junction Node (Gate)',
           gateSubtitle: 'Clean diff convergence',
           gateStatus: 'Syncing'
         },
         desktop: {
-          label: 'Desktop Control · V',
+          label: 'Desktop',
           shortLabel: 'Desktop',
           pillStatus: 'Desktop Command Pill',
           pillHotkey: 'Ctrl+Space',

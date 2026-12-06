@@ -27,6 +27,14 @@ describe('IdealPreviewWindow S3-A product truth', () => {
     const enHtml = renderToStaticMarkup(<IdealPreviewWindow dict={TRANSLATIONS.en} />)
 
     for (const html of [ruHtml, enHtml]) {
+      expect(html).toContain('data-testid="preview-session-tab"')
+      expect(html).toContain('data-testid="preview-win-controls"')
+      expect(html).toContain('data-testid="preview-lounge-soon"')
+      expect(html).toContain('ideal-app')
+      expect(html).toContain('Free Pool (Auto)')
+      expect(html).not.toContain('IDEal Free Pool')
+      expect(html).not.toMatch(/Hole Mode|IDEal\s*·\s*Neon/i)
+      expect(html).toContain('src-tauri/src/shield/swarm_bridge.rs')
       expect(html).toContain('data-testid="preview-browser-shield"')
       expect(html).toContain('IDEal Shield')
       expect(html).toContain('0.8')
@@ -34,7 +42,9 @@ describe('IdealPreviewWindow S3-A product truth', () => {
       expect(html).toContain('Personal')
       expect(html).toContain('Swarm · 10×5 (50 tabs)')
       expect(html).toContain('Direct CDP')
+      expect(html).toContain('data-testid="preview-typing-bar-chat"')
       expect(html).toContain('data-testid="preview-typing-bar-browser"')
+      expect(html).toContain('data-testid="preview-typing-bar-desktop"')
       expect(html).toContain('Desktop Command Pill')
       expect(html).toContain('Ctrl+Space')
       expect(html).toContain('Ctrl+Shift+Space')
@@ -42,6 +52,10 @@ describe('IdealPreviewWindow S3-A product truth', () => {
       expect(html).toContain('50+')
       expect(html).toContain('15')
     }
+
+    expect(ruHtml).toContain('сред.')
+    expect(enHtml).toContain('med.')
+    expect(enHtml).toContain('Combo')
 
     expect(enHtml).toContain('YT JSON &lt; 0.8 ms')
     expect(enHtml).toContain('Direct CDP · &lt; 5 ms')

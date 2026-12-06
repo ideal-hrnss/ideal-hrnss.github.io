@@ -1,8 +1,12 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import {
+  ArrowLeft,
+  ArrowRight,
   ArrowUp,
   CheckCircle2,
+  ChevronDown,
   Cpu,
+  Crown,
   Gamepad2,
   GitBranch,
   Globe,
@@ -14,6 +18,7 @@ import {
   Monitor,
   Play,
   Plus,
+  RotateCw,
   ShieldCheck,
   Square,
   Terminal,
@@ -33,13 +38,19 @@ const SWARM_CLUSTER_WEIGHTS = [100, 92, 100, 84, 96] as const
 
 const PreviewTypingBar = memo(function PreviewTypingBar({
   placeholder,
+  modelLabel,
+  effortLabel,
+  modeLabel,
   contextPct,
   activeKey,
   onSelectTab
 }: {
   readonly placeholder: string
+  readonly modelLabel: string
+  readonly effortLabel: string
+  readonly modeLabel: string
   readonly contextPct: string
-  readonly activeKey: 'chat' | 'browser' | 'desktop'
+  readonly activeKey: PreviewTabId
   readonly onSelectTab: (tab: PreviewTabId) => void
 }): React.JSX.Element {
   return (
@@ -47,58 +58,82 @@ const PreviewTypingBar = memo(function PreviewTypingBar({
       className="preview-typing-bar"
       data-testid={`preview-typing-bar-${activeKey}`}
     >
-      <div className="typing-context-ring" aria-hidden="true">
-        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-          <circle cx="14" cy="14" r="11.5" stroke="var(--rim-subtle)" strokeWidth="2" />
-          <circle
-            cx="14"
-            cy="14"
-            r="11.5"
-            stroke="var(--accent)"
-            strokeWidth="2"
-            strokeDasharray="18 72"
-            strokeLinecap="round"
-            transform="rotate(-90 14 14)"
-          />
-        </svg>
-        <span className="typing-context-pct">{contextPct}</span>
+      <div className="typing-bar-top">
+        <span className="typing-bar-placeholder">{placeholder}</span>
       </div>
 
-      <span className="typing-bar-placeholder">{placeholder}</span>
+      <div className="typing-bar-footer">
+        <div className="typing-bar-selectors" aria-hidden="true">
+          <span className="typing-sel-plus">
+            <Plus size={13} />
+          </span>
+          <span className="typing-sel-item typing-sel-item--model">
+            <span className="typing-sel-text">{modelLabel}</span>
+            <ChevronDown size={11} />
+          </span>
+          <span className="typing-sel-dot">·</span>
+          <span className="typing-sel-item typing-sel-item--effort">
+            <span>{effortLabel}</span>
+            <ChevronDown size={11} />
+          </span>
+          <span className="typing-sel-dot typing-sel-dot--combo">·</span>
+          <span className="typing-sel-item typing-sel-item--combo">
+            <span>{modeLabel}</span>
+            <ChevronDown size={11} />
+          </span>
+        </div>
 
-      <div className="typing-bar-actions">
-        <button
-          type="button"
-          className="typing-key-btn"
-          onClick={() => onSelectTab('chat')}
-          aria-label="Quick prompt Q"
-        >
-          Q
-        </button>
-        <button
-          type="button"
-          className={`typing-key-btn ${activeKey === 'browser' ? 'is-accent' : ''}`}
-          onClick={() => onSelectTab('browser')}
-          aria-label="IDEal Browser Tab"
-        >
-          Tab
-        </button>
-        <button
-          type="button"
-          className="typing-key-btn is-accent"
-          onClick={() => onSelectTab('desktop')}
-          aria-label="Desktop Control V"
-        >
-          V
-        </button>
-        <button
-          type="button"
-          className="typing-send-btn"
-          onClick={() => onSelectTab(activeKey === 'chat' ? 'spiderweb' : 'chat')}
-          aria-label="Send"
-        >
-          <ArrowUp size={13} aria-hidden="true" />
-        </button>
+        <div className="typing-bar-actions">
+          <div className="typing-context-ring" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9.5" stroke="var(--rim-subtle)" strokeWidth="1.8" />
+              <circle
+                cx="12"
+                cy="12"
+                r="9.5"
+                stroke="var(--accent)"
+                strokeWidth="1.8"
+                strokeDasharray="15 60"
+                strokeLinecap="round"
+                transform="rotate(-90 12 12)"
+              />
+            </svg>
+            <span className="typing-context-pct">{contextPct}</span>
+          </div>
+
+          <button
+            type="button"
+            className={`typing-key-btn ${activeKey === 'chat' ? 'is-soft-active' : ''}`}
+            onClick={() => onSelectTab('chat')}
+            aria-label="Quick prompt Q"
+          >
+            Q
+          </button>
+          <button
+            type="button"
+            className={`typing-key-btn ${activeKey === 'browser' ? 'is-accent' : ''}`}
+            onClick={() => onSelectTab('browser')}
+            aria-label="IDEal Browser Tab"
+          >
+            Tab
+          </button>
+          <button
+            type="button"
+            className={`typing-key-btn ${activeKey === 'desktop' ? 'is-accent' : ''}`}
+            onClick={() => onSelectTab('desktop')}
+            aria-label="Desktop Control V"
+          >
+            V
+          </button>
+          <button
+            type="button"
+            className="typing-send-btn"
+            onClick={() => onSelectTab(activeKey === 'chat' ? 'spiderweb' : 'chat')}
+            aria-label="Send"
+          >
+            <ArrowUp size={13} aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </div>
   )
@@ -331,35 +366,39 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
     >
       <span key={`rim-${String(sceneKey)}`} className="preview-rim-ignition" aria-hidden="true" />
 
-      {/* Верхняя полоса окна 1:1 с ideal.exe: логотип слева, SessionTabs по центру, 4 кнопки Windows справа */}
+      {/* Ярус 1: парящие капсулы окна 1:1 с IDEal (Refractive Aperture, однострочная .session-tab--active + [+], кнопки окна) */}
       <div className="preview-titlebar">
-        <div className="preview-titlebar-brand">
-          <IdealLogoMark size={18} variant="glyph" />
+        <div className="preview-titlebar-brand stroke-pill" aria-hidden="true">
+          <IdealLogoMark size={16} variant="glyph" />
         </div>
 
         <div className="preview-session-cluster">
           <div className="preview-session-tab" data-testid="preview-session-tab">
+            <Crown size={12} className="preview-session-crown" aria-hidden="true" />
             <span className="preview-session-title">{t.sessionTitle}</span>
+            <span className="preview-session-sep" aria-hidden="true">
+              ·
+            </span>
             <code className="preview-session-path">{t.sessionPath}</code>
           </div>
-          <span className="preview-session-plus" aria-hidden="true">
+          <span className="preview-session-plus stroke-pill" aria-hidden="true">
             <Plus size={12} />
-          </span>
-          <span className="preview-dock-lounge" data-testid="preview-lounge-soon">
-            <Gamepad2 size={12} aria-hidden="true" />
-            <span>{t.dockLoungeBadge}</span>
           </span>
         </div>
 
-        <div className="preview-win-capsule" aria-hidden="true" data-testid="preview-win-controls">
+        <div
+          className="preview-win-capsule stroke-pill"
+          aria-hidden="true"
+          data-testid="preview-win-controls"
+        >
           <span className="preview-win-btn">
             <Minus size={11} />
           </span>
           <span className="preview-win-btn">
-            <Square size={10} />
+            <Square size={9.5} />
           </span>
           <span className="preview-win-btn">
-            <Maximize2 size={10} />
+            <Maximize2 size={9.5} />
           </span>
           <span className="preview-win-btn preview-win-btn--close">
             <X size={11} />
@@ -367,16 +406,19 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
         </div>
       </div>
 
-      {/* ChatHeaderDock: 4 интерактивных режима */}
-      <div className="preview-dock-row">
+      {/* Ярус 2: парящая стеклянная полоса top-chrome-bar со световым швом */}
+      <div className="preview-top-chrome">
+        <div className="preview-project-chip" aria-hidden="true">
+          <IdealLogoMark size={12} variant="glyph" />
+          <span className="preview-project-name">{t.projectName}</span>
+          <span className="preview-project-sep">/</span>
+          <span className="preview-project-branch">
+            <GitBranch size={11} />
+            <span>{t.projectBranch}</span>
+          </span>
+        </div>
+
         <div className="preview-tabs-bar" role="tablist" aria-label={dict.a11y.previewTabs}>
-          <div
-            className="preview-tab-indicator"
-            style={{
-              transform: `translate3d(${String(activeIndex * 100)}%, 0, 0)`
-            }}
-            aria-hidden="true"
-          />
           {TAB_ORDER.map((tabId) => {
             const isSelected = activeTab === tabId
             const tabMeta = t.tabs[tabId]
@@ -392,20 +434,31 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
                 tabIndex={isSelected ? 0 : -1}
                 aria-selected={isSelected}
                 aria-controls={`preview-panel-${tabId}`}
-                className={`preview-tab-btn ${isSelected ? 'is-active' : ''}`}
+                className={`preview-tab-btn ${isSelected ? 'is-active stroke-pill--active' : ''}`}
                 onClick={() => handleSelectTab(tabId)}
                 onKeyDown={handleTabKeyDown}
                 data-testid={`preview-tab-${tabId}`}
               >
-                {tabId === 'chat' ? <MessageSquare size={14} aria-hidden="true" /> : null}
-                {tabId === 'browser' ? <Globe size={14} aria-hidden="true" /> : null}
-                {tabId === 'spiderweb' ? <GitBranch size={14} aria-hidden="true" /> : null}
-                {tabId === 'desktop' ? <Monitor size={14} aria-hidden="true" /> : null}
+                {tabId === 'chat' ? <MessageSquare size={13} aria-hidden="true" /> : null}
+                {tabId === 'browser' ? <Globe size={13} aria-hidden="true" /> : null}
+                {tabId === 'spiderweb' ? <GitBranch size={13} aria-hidden="true" /> : null}
+                {tabId === 'desktop' ? <Monitor size={13} aria-hidden="true" /> : null}
                 <span className="preview-tab-full">{tabMeta.label}</span>
                 <span className="preview-tab-short">{tabMeta.shortLabel}</span>
               </button>
             )
           })}
+        </div>
+
+        <div className="preview-chrome-right">
+          <span className="preview-dock-lounge stroke-pill" data-testid="preview-lounge-soon">
+            <Gamepad2 size={11} aria-hidden="true" />
+            <span>{t.dockLoungeBadge}</span>
+          </span>
+          <span className="preview-avatar-sep" aria-hidden="true" />
+          <span className="preview-avatar-badge" aria-hidden="true">
+            I
+          </span>
         </div>
       </div>
 
@@ -480,29 +533,30 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
                     </aside>
 
                     <div className="scene-chat-stream">
-                      <div className="chat-msg chat-msg--user">
-                        <span className="chat-msg-role">You</span>
+                      <div className="chat-user-bubble">
                         <p>{t.tabs.chat.userPrompt}</p>
                       </div>
 
-                      <div className="chat-msg chat-msg--assistant">
-                        <div className="chat-assistant-head">
+                      <div className="chat-assistant-block">
+                        <div className="chat-assistant-meta">
                           <span className="chat-msg-role chat-msg-role--accent">
                             {t.tabs.chat.modelChip}
                           </span>
-                          <span className="mono-badge">{t.tabs.chat.diffAdded}</span>
+                          <code className="chat-diff-stat">{t.tabs.chat.diffAdded}</code>
                         </div>
-                        <strong className="chat-assistant-title">
-                          {t.tabs.chat.assistantTitle}
-                        </strong>
-                        <p className="chat-assistant-body">{t.tabs.chat.assistantBody}</p>
-                        <div className="chat-diff-bar">
-                          <Terminal size={13} aria-hidden="true" />
-                          <code>{t.tabs.chat.diffFile}</code>
-                          <span className="diff-pill-ok">
-                            <CheckCircle2 size={13} aria-hidden="true" />
-                            <span>{t.tabs.chat.statusChip}</span>
-                          </span>
+                        <div className="chat-msg chat-msg--assistant">
+                          <strong className="chat-assistant-title">
+                            {t.tabs.chat.assistantTitle}
+                          </strong>
+                          <p className="chat-assistant-body">{t.tabs.chat.assistantBody}</p>
+                          <div className="chat-diff-bar">
+                            <Terminal size={12} aria-hidden="true" />
+                            <code>{t.tabs.chat.diffFile}</code>
+                            <span className="diff-pill-ok">
+                              <CheckCircle2 size={12} aria-hidden="true" />
+                              <span>{t.tabs.chat.statusChip}</span>
+                            </span>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -510,6 +564,9 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
 
                   <PreviewTypingBar
                     placeholder={t.typingPlaceholder}
+                    modelLabel={t.typingModelLabel}
+                    effortLabel={t.typingEffortLabel}
+                    modeLabel={t.typingModeLabel}
                     contextPct={t.typingContextPct}
                     activeKey="chat"
                     onSelectTab={handleSelectTab}
@@ -520,15 +577,26 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
               {tabId === 'browser' ? (
                 <div className="scene-browser">
                   <div className="browser-url-bar" data-testid="preview-browser-omnibox">
+                    <div className="browser-nav-icons" aria-hidden="true">
+                      <ArrowLeft size={13} />
+                      <ArrowRight size={13} />
+                      <RotateCw size={12} />
+                    </div>
+
+                    <div className="browser-address-pill">
+                      <Globe size={11} aria-hidden="true" />
+                      <code className="browser-address">{t.tabs.browser.address}</code>
+                    </div>
+
                     <span
-                      className="scene-chip scene-chip--accent browser-shield-chip"
+                      className="stroke-pill stroke-pill--active browser-shield-chip"
                       data-testid="preview-browser-shield"
                     >
                       <ShieldCheck size={12} aria-hidden="true" />
                       <strong>{t.tabs.browser.shieldBadge}</strong>
                       <code className="browser-shield-sub">{t.tabs.browser.shieldLatency}</code>
                     </span>
-                    <code className="browser-address">{t.tabs.browser.address}</code>
+
                     <div
                       className="browser-profile-switch"
                       data-testid="preview-browser-profiles"
@@ -564,7 +632,7 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
 
                     <div className="browser-cdp-card" data-testid="preview-browser-cdp">
                       <div className="browser-cdp-node">
-                        <IdealLogoMark size={22} variant="glyph" />
+                        <IdealLogoMark size={20} variant="glyph" />
                         <div className="browser-cdp-copy">
                           <code className="browser-cdp-selector">
                             {t.tabs.browser.cdpTargetSelector}
@@ -572,7 +640,7 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
                           <span className="browser-cdp-meta">{t.tabs.browser.cdpTargetMeta}</span>
                         </div>
                       </div>
-                      <span className="browser-cdp-badge">
+                      <span className="stroke-pill stroke-pill--active browser-cdp-badge">
                         <Zap size={11} aria-hidden="true" />
                         <span>{t.tabs.browser.cdpLatencyBadge}</span>
                       </span>
@@ -583,6 +651,9 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
 
                   <PreviewTypingBar
                     placeholder={t.typingPlaceholder}
+                    modelLabel={t.typingModelLabel}
+                    effortLabel={t.typingEffortLabel}
+                    modeLabel={t.typingModeLabel}
                     contextPct={t.typingContextPct}
                     activeKey="browser"
                     onSelectTab={handleSelectTab}
@@ -650,11 +721,11 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
                     <div className="spider-gate-col">
                       <div className="worktree-node worktree-node--gate">
                         <div className="gate-head-row">
-                          <span className="scene-chip scene-chip--accent">
-                            <GitBranch size={12} aria-hidden="true" />
-                            {t.tabs.spiderweb.rootBranch}
+                          <span className="stroke-pill stroke-pill--active gate-branch-pill">
+                            <GitBranch size={11} aria-hidden="true" />
+                            <span>{t.tabs.spiderweb.rootBranch}</span>
                           </span>
-                          <span className="mono-badge">+68 / -11</span>
+                          <code className="chat-diff-stat">+68 / -11</code>
                         </div>
                         <strong className="gate-title">{t.tabs.spiderweb.gateTitle}</strong>
                         <span className="gate-subtitle">{t.tabs.spiderweb.gateSubtitle}</span>
@@ -674,6 +745,16 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
                       </div>
                     </div>
                   </div>
+
+                  <PreviewTypingBar
+                    placeholder={t.typingPlaceholder}
+                    modelLabel={t.typingModelLabel}
+                    effortLabel={t.typingEffortLabel}
+                    modeLabel={t.typingModeLabel}
+                    contextPct={t.typingContextPct}
+                    activeKey="spiderweb"
+                    onSelectTab={handleSelectTab}
+                  />
                 </div>
               ) : null}
 
@@ -685,10 +766,12 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
                       <span className="desktop-pill-label">{t.tabs.desktop.pillStatus}</span>
                     </div>
                     <div className="desktop-pill-hotkeys">
-                      <kbd className="desktop-pill-kbd">{t.tabs.desktop.pillHotkey}</kbd>
+                      <kbd className="stroke-pill stroke-pill--active desktop-pill-kbd">
+                        {t.tabs.desktop.pillHotkey}
+                      </kbd>
                       <span className="desktop-stop-group">
                         <span className="desktop-stop-label">{t.tabs.desktop.pillStopLabel}</span>
-                        <kbd className="desktop-pill-kbd desktop-pill-kbd--stop">
+                        <kbd className="stroke-pill desktop-pill-kbd desktop-pill-kbd--stop">
                           {t.tabs.desktop.pillStopHotkey}
                         </kbd>
                       </span>
@@ -697,8 +780,8 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
 
                   <div className="desktop-index-stage" data-testid="preview-desktop-index">
                     <div className="desktop-index-bar">
-                      <span className="scene-chip scene-chip--accent desktop-index-chip">
-                        <Monitor size={12} aria-hidden="true" />
+                      <span className="stroke-pill stroke-pill--active desktop-index-chip">
+                        <Monitor size={11} aria-hidden="true" />
                         <span>{t.tabs.desktop.windowIndexBadge}</span>
                       </span>
                       <span className="desktop-clipboard-chip">
@@ -721,12 +804,22 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
                     <div className="desktop-result-head">
                       <strong>{t.tabs.desktop.summaryTitle}</strong>
                       <span className="wt-status wt-status--done">
-                        <CheckCircle2 size={13} aria-hidden="true" />
+                        <CheckCircle2 size={12} aria-hidden="true" />
                         <span>{t.tabs.desktop.summaryBadge}</span>
                       </span>
                     </div>
                     <p>{t.tabs.desktop.summaryBody}</p>
                   </div>
+
+                  <PreviewTypingBar
+                    placeholder={t.typingPlaceholder}
+                    modelLabel={t.typingModelLabel}
+                    effortLabel={t.typingEffortLabel}
+                    modeLabel={t.typingModeLabel}
+                    contextPct={t.typingContextPct}
+                    activeKey="desktop"
+                    onSelectTab={handleSelectTab}
+                  />
                 </div>
               ) : null}
             </div>
