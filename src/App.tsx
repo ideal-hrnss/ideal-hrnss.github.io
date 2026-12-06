@@ -7,6 +7,7 @@ import { SiteFooter } from './components/SiteFooter'
 import { SiteGlassAndHoleCanvas } from './components/SiteGlassAndHoleCanvas'
 import { SiteHeader } from './components/SiteHeader'
 import { SiteWallpaperCanvas } from './components/SiteWallpaperCanvas'
+import { SupportDonateModal } from './components/SupportDonateModal'
 import { IDEAL_SITE_URL } from './constants/links'
 import { useLatestRelease } from './hooks/useLatestRelease'
 import { useSitePreferences } from './hooks/useSitePreferences'
@@ -69,6 +70,7 @@ export function App(): React.JSX.Element {
   const [paymentStatus, setPaymentStatus] = useState<PaymentReturnStatus | null>(
     readInitialPaymentStatus
   )
+  const [donateModalOpen, setDonateModalOpen] = useState<boolean>(false)
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -141,6 +143,14 @@ export function App(): React.JSX.Element {
     clearPaymentParamFromHistory()
   }, [])
 
+  const handleOpenDonate = useCallback(() => {
+    setDonateModalOpen(true)
+  }, [])
+
+  const handleCloseDonate = useCallback(() => {
+    setDonateModalOpen(false)
+  }, [])
+
   return (
     <div className="site-root">
       <div className="site-backdrop-layer" aria-hidden="true">
@@ -176,14 +186,30 @@ export function App(): React.JSX.Element {
           onPrefetchLegal={prefetchLegalModal}
         />
         <FeaturesShowcase dict={dict} />
-        <PricingSection lang={prefs.lang} dict={dict} downloadUrl={release.downloadUrl} />
+        <PricingSection
+          lang={prefs.lang}
+          dict={dict}
+          downloadUrl={release.downloadUrl}
+          onOpenDonate={handleOpenDonate}
+        />
         <SiteFooter
           dict={dict}
           basePath={basePath}
           onOpenLegal={handleOpenLegal}
+          onOpenDonate={handleOpenDonate}
           onPrefetchLegal={prefetchLegalModal}
         />
       </main>
+
+      <SupportDonateModal
+        open={donateModalOpen}
+        lang={prefs.lang}
+        dict={dict}
+        basePath={basePath}
+        onOpenLegal={handleOpenLegal}
+        onPrefetchLegal={prefetchLegalModal}
+        onClose={handleCloseDonate}
+      />
 
       {legalMounted ? (
         <Suspense fallback={null}>

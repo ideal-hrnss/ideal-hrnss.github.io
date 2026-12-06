@@ -116,8 +116,6 @@ export const LegalDocumentModal = memo(function LegalDocumentModal({
 
   useEffect(() => {
     if (phase === 'closed' || typeof document === 'undefined') return
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
 
     const onKeyDown = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') {
@@ -126,7 +124,6 @@ export const LegalDocumentModal = memo(function LegalDocumentModal({
     }
     window.addEventListener('keydown', onKeyDown)
     return () => {
-      document.body.style.overflow = prevOverflow
       window.removeEventListener('keydown', onKeyDown)
     }
   }, [phase, onClose])

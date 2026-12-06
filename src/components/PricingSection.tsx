@@ -12,12 +12,14 @@ export interface PricingSectionProps {
   readonly lang: SiteLang
   readonly dict: SiteDictionary
   readonly downloadUrl: string
+  readonly onOpenDonate?: () => void
 }
 
 export const PricingSection = memo(function PricingSection({
   lang,
   dict,
-  downloadUrl
+  downloadUrl,
+  onOpenDonate
 }: PricingSectionProps): React.JSX.Element {
   const [currencyOverride, setCurrencyOverride] = useState<CurrencyCode | null>(null)
   const { ref, isVisible } = useScrollReveal<HTMLElement>()
@@ -254,7 +256,7 @@ export const PricingSection = memo(function PricingSection({
         </article>
       </div>
 
-      {/* Voluntary Support Card (Lava.top) */}
+      {/* Voluntary Support Card (Lava.top + RollyPay Crypto) */}
       <div
         className="donate-banner surface-card reveal-support"
         data-lg-surface="card"
@@ -274,17 +276,30 @@ export const PricingSection = memo(function PricingSection({
             </div>
           </div>
 
-          <a
-            href={IDEAL_DONATE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="donate-cta-btn surface-pill"
-            data-testid="site-donate-btn"
-          >
-            <Heart size={16} className="donate-cta-heart" aria-hidden="true" />
-            <span>{p.donate.cta}</span>
-            <ArrowUpRight size={16} aria-hidden="true" />
-          </a>
+          {onOpenDonate ? (
+            <button
+              type="button"
+              onClick={onOpenDonate}
+              className="donate-cta-btn surface-pill"
+              data-testid="site-donate-btn"
+            >
+              <Heart size={16} className="donate-cta-heart" aria-hidden="true" />
+              <span>{p.donate.cta}</span>
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </button>
+          ) : (
+            <a
+              href={IDEAL_DONATE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="donate-cta-btn surface-pill"
+              data-testid="site-donate-btn"
+            >
+              <Heart size={16} className="donate-cta-heart" aria-hidden="true" />
+              <span>{p.donate.cta}</span>
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          )}
         </div>
       </div>
     </section>

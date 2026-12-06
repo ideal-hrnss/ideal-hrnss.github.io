@@ -21,6 +21,7 @@ const SITE_ROOT = path.resolve(__dirname, '..')
 const DEFAULT_DIST_DIR = path.join(SITE_ROOT, 'dist')
 const LEGAL_SRC_DIR = path.join(SITE_ROOT, 'src', 'content', 'legal')
 const DEFAULT_SITE_URL = 'https://getideal.space/'
+const IDEAL_LICENSE_API_URL = 'https://d5dics8vbaeta99ssvac.laqt4bj7.apigw.yandexcloud.net'
 
 const LEGAL_SLUGS = ['terms', 'privacy', 'refund', 'eula', 'cookies']
 
@@ -269,6 +270,22 @@ function applyAbsoluteSeoUrls(html, siteUrl, pageRelativePath) {
   return out
 }
 
+function ensureLicenseApiInCsp(html) {
+  return html.replace(
+    /(<meta\s+http-equiv="Content-Security-Policy"\s+content=")([^"]+)(")/i,
+    (fullMatch, prefix, content, suffix) => {
+      if (!content.includes('connect-src') || content.includes(IDEAL_LICENSE_API_URL)) {
+        return fullMatch
+      }
+      const updated = content.replace(
+        /(connect-src\s+[^;]+)/i,
+        `$1 ${IDEAL_LICENSE_API_URL}`
+      )
+      return `${prefix}${updated}${suffix}`
+    }
+  )
+}
+
 function applyNoIndexMeta(html) {
   return upsertHeadTag(
     html,
@@ -468,7 +485,7 @@ export function runPrerender(options = {}) {
 
   const noIndex = resolveNoIndex(env)
   const siteUrl = resolveSiteUrl(env)
-  const rawBaseTemplate = fs.readFileSync(indexHtmlPath, 'utf8')
+  const rawBaseTemplate = ensureLicenseApiInCsp(fs.readFileSync(indexHtmlPath, 'utf8'))
   const homeStaticHtml = buildStaticHomeFallback('./')
 
   let homeHtml = rawBaseTemplate.replace(

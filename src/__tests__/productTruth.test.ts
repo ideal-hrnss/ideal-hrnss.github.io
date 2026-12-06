@@ -10,6 +10,7 @@ import { PaymentReturnBanner } from '../components/PaymentReturnBanner'
 import { PricingSection } from '../components/PricingSection'
 import { SiteFooter } from '../components/SiteFooter'
 import { SiteHeader } from '../components/SiteHeader'
+import { SupportDonateModal } from '../components/SupportDonateModal'
 import { IDEAL_RELEASES_URL } from '../constants/links'
 import type { SitePreferences } from '../hooks/useSitePreferences'
 import { TRANSLATIONS, type InfoClueCopy } from '../i18n/translations'
@@ -119,6 +120,30 @@ describe('S3-C Product Truth & RU/EN Copy Synchronization', () => {
           dict: TRANSLATIONS.en,
           onDismiss: noop
         })
+      ),
+      renderToStaticMarkup(
+        createElement(SupportDonateModal, {
+          open: true,
+          ssrForceMount: true,
+          initialTab: 'fiat',
+          lang: 'en',
+          dict: TRANSLATIONS.en,
+          basePath: '/',
+          onOpenLegal: noop,
+          onClose: noop
+        })
+      ),
+      renderToStaticMarkup(
+        createElement(SupportDonateModal, {
+          open: true,
+          ssrForceMount: true,
+          initialTab: 'crypto',
+          lang: 'en',
+          dict: TRANSLATIONS.en,
+          basePath: '/',
+          onOpenLegal: noop,
+          onClose: noop
+        })
       )
     ].join('\n')
 
@@ -140,7 +165,9 @@ describe('S3-C Product Truth & RU/EN Copy Synchronization', () => {
       'src/components/PricingSection.tsx',
       'src/components/SiteFooter.tsx',
       'src/components/PaymentReturnBanner.tsx',
+      'src/components/SupportDonateModal.tsx',
       'src/utils/paymentReturn.ts',
+      'src/utils/cryptoDonate.ts',
       'index.html'
     ] as const
 

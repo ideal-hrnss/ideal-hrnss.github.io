@@ -69,7 +69,9 @@ export const PaymentReturnBanner = memo(function PaymentReturnBanner({
       if (e.key !== 'Escape') return
       if (
         typeof document !== 'undefined' &&
-        document.querySelector('[data-testid="legal-modal"], [data-testid="style-popover"]')
+        document.querySelector(
+          '[data-testid="legal-modal"], [data-testid="style-popover"], [data-testid="support-donate-modal"]'
+        )
       ) {
         return
       }

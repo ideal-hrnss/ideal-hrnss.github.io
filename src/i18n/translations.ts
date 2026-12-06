@@ -201,6 +201,34 @@ export interface SiteDictionary {
       readonly badge: string
     }
   }
+  readonly donateModal: {
+    readonly title: string
+    readonly closeLabel: string
+    readonly clue: InfoClueCopy
+    readonly tabsLabel: string
+    readonly fiatTabTitle: string
+    readonly fiatTabSub: string
+    readonly cryptoTabTitle: string
+    readonly cryptoTabSub: string
+    readonly fiatNote: string
+    readonly fiatCta: string
+    readonly currencySwitchLabel: string
+    readonly presetsLabel: string
+    readonly amountLabel: string
+    readonly customPlaceholder: string
+    readonly rangeHintRub: string
+    readonly rangeHintUsd: string
+    readonly invalidAmountRub: string
+    readonly invalidAmountUsd: string
+    readonly legalDisclaimer: string
+    readonly refundPolicyLink: string
+    readonly cryptoCta: string
+    readonly cryptoCreating: string
+    readonly apiErrorText: string
+    readonly apiTimeoutText: string
+    readonly retryCta: string
+    readonly fallbackFiatCta: string
+  }
   readonly paymentReturn: {
     readonly regionLabel: string
     readonly closeLabel: string
@@ -621,9 +649,50 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       donate: {
         title: 'Поддержать IDEal',
         description: 'Ваша поддержка поможет IDEal делать продукт быстрее и качественнее',
-        cta: 'Поддержать на Lava.top',
+        cta: 'Поддержать IDEal',
         badge: 'Добровольный донат'
       }
+    },
+    donateModal: {
+      title: 'Поддержать IDEal',
+      closeLabel: 'Закрыть окно поддержки',
+      clue: {
+        title: 'Добровольная поддержка IDEal',
+        body: 'Пожертвование полностью добровольно, безвозмездно и безвозвратно. Оно направлено на ускорение разработки IDEal, не является покупкой подписки и не создаёт автосписаний.',
+        bullets: [
+          'Карты РФ, СБП и зарубежные карты (RUB · USD · EUR) через Lava.top',
+          'Криптовалюта (USDT · TON · Crypto) через защищённую форму RollyPay'
+        ]
+      },
+      tabsLabel: 'Способ добровольной поддержки',
+      fiatTabTitle: 'Карты / СБП',
+      fiatTabSub: 'RUB · USD · EUR · Lava.top',
+      cryptoTabTitle: 'Криптовалюта',
+      cryptoTabSub: 'USDT · TON · RollyPay',
+      fiatNote:
+        'Выберите любую удобную сумму на защищённой странице Lava.top (карты РФ, зарубежные карты и СБП в RUB, USD или EUR).',
+      fiatCta: 'Открыть Lava.top (Карты / СБП)',
+      currencySwitchLabel: 'Расчётный эквивалент суммы',
+      presetsLabel: 'Быстрый выбор суммы поддержки',
+      amountLabel: 'Сумма поддержки',
+      customPlaceholder: 'Своя сумма',
+      rangeHintRub:
+        'От 100 ₽ до 500 000 ₽ · автоконвертация в USDT / TON на форме RollyPay',
+      rangeHintUsd:
+        'От $1 до $5 000 · автоконвертация в USDT / TON на форме RollyPay',
+      invalidAmountRub: 'Укажите сумму от 100 ₽ до 500 000 ₽.',
+      invalidAmountUsd: 'Укажите сумму от $1 до $5 000.',
+      legalDisclaimer:
+        'Перечисление является добровольным безвозмездным и безвозвратным пожертвованием на развитие проекта и не активирует подписку IDEal in deal.',
+      refundPolicyLink: 'Политика возвратов',
+      cryptoCta: 'Перейти к оплате в Crypto',
+      cryptoCreating: 'Создаём защищённую ссылку…',
+      apiErrorText:
+        'Крипто-шлюз временно недоступен. Повторите попытку или поддержите проект картой / СБП.',
+      apiTimeoutText:
+        'Превышено время ожидания ответа сервера. Проверьте соединение или выберите Lava.top.',
+      retryCta: 'Повторить',
+      fallbackFiatCta: 'Картой / СБП (Lava.top)'
     },
     paymentReturn: {
       regionLabel: 'Статус оплаты IDEal',
@@ -1059,9 +1128,50 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       donate: {
         title: 'Support IDEal',
         description: 'Your support helps IDEal build the product faster and better',
-        cta: 'Support on Lava.top',
+        cta: 'Support IDEal',
         badge: 'Voluntary Support'
       }
+    },
+    donateModal: {
+      title: 'Support IDEal',
+      closeLabel: 'Close support dialog',
+      clue: {
+        title: 'Voluntary Support for IDEal',
+        body: 'Donations are completely voluntary, gratuitous, and non-refundable. They go toward IDEal development, do not unlock a paid subscription, and never create recurring charges.',
+        bullets: [
+          'Cards & SBP (RUB · USD · EUR) on the secure Lava.top checkout page',
+          'Cryptocurrency (USDT · TON · Crypto) via RollyPay one-time checkout'
+        ]
+      },
+      tabsLabel: 'Voluntary support method',
+      fiatTabTitle: 'Cards & SBP',
+      fiatTabSub: 'RUB · USD · EUR · Lava.top',
+      cryptoTabTitle: 'Crypto',
+      cryptoTabSub: 'USDT · TON · RollyPay',
+      fiatNote:
+        'Choose any convenient amount on the secure Lava.top page (cards & SBP in RUB, USD, or EUR).',
+      fiatCta: 'Open Lava.top (Cards & SBP)',
+      currencySwitchLabel: 'Equivalent calculation currency',
+      presetsLabel: 'Preset donation amounts',
+      amountLabel: 'Donation amount',
+      customPlaceholder: 'Custom amount',
+      rangeHintRub:
+        '100 RUB to 500,000 RUB · auto-converted to USDT / TON at RollyPay',
+      rangeHintUsd:
+        '$1 to $5,000 · auto-converted to USDT / TON at RollyPay',
+      invalidAmountRub: 'Enter an amount between 100 RUB and 500,000 RUB.',
+      invalidAmountUsd: 'Enter an amount between $1 and $5,000.',
+      legalDisclaimer:
+        'This transfer is a voluntary, gratuitous, and non-refundable donation toward project development and does not activate an IDEal in deal subscription.',
+      refundPolicyLink: 'Refund Policy',
+      cryptoCta: 'Continue to Crypto checkout',
+      cryptoCreating: 'Creating secure checkout…',
+      apiErrorText:
+        'Crypto checkout is temporarily unavailable. Retry or support via Card / SBP.',
+      apiTimeoutText:
+        'Request timed out. Check your connection and retry, or use Lava.top instead.',
+      retryCta: 'Try again',
+      fallbackFiatCta: 'Card / SBP (Lava.top)'
     },
     paymentReturn: {
       regionLabel: 'IDEal payment status',

@@ -14,6 +14,7 @@ export interface SiteFooterProps {
   readonly dict: SiteDictionary
   readonly basePath: string
   readonly onOpenLegal: (slug: LegalSlug) => void
+  readonly onOpenDonate?: () => void
   readonly onPrefetchLegal?: () => void
 }
 
@@ -21,6 +22,7 @@ export const SiteFooter = memo(function SiteFooter({
   dict,
   basePath,
   onOpenLegal,
+  onOpenDonate,
   onPrefetchLegal
 }: SiteFooterProps): React.JSX.Element {
   const f = dict.footer
@@ -31,6 +33,15 @@ export const SiteFooter = memo(function SiteFooter({
     }
     e.preventDefault()
     onOpenLegal(slug)
+  }
+
+  const handleDonateClick = (e: React.MouseEvent<HTMLAnchorElement>): void => {
+    if (!onOpenDonate) return
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return
+    }
+    e.preventDefault()
+    onOpenDonate()
   }
 
   return (
@@ -107,6 +118,8 @@ export const SiteFooter = memo(function SiteFooter({
                   target="_blank"
                   rel="noopener noreferrer"
                   className="footer-link"
+                  onClick={handleDonateClick}
+                  data-testid="footer-donate-link"
                 >
                   <Heart size={14} aria-hidden="true" />
                   <span>{f.donateLink}</span>
