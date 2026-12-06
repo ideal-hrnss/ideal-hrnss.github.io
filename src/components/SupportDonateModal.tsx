@@ -131,6 +131,9 @@ export const SupportDonateModal = memo(function SupportDonateModal({
       wasOpenRef.current = true
       setPhase((current) => {
         if (current === 'open') return 'open'
+        if (typeof document !== 'undefined' && document.hidden) {
+          return 'open'
+        }
         enterRafRef.current = window.requestAnimationFrame(() => {
           setPhase('open')
           enterRafRef.current = null

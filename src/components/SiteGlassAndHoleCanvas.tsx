@@ -17,6 +17,17 @@ export interface SiteGlassAndHoleCanvasProps {
 
 type SiteSurfaceKind = 'header' | 'window' | 'widget' | 'card' | 'bubble' | 'bar'
 
+interface SurfaceStyleParams {
+  readonly bezel: number
+  readonly refract: number
+  readonly dispersion: number
+  readonly frostPx: number
+  readonly tintAlpha: number
+  readonly sheenBoost: number
+  readonly shadow: number
+  readonly rimBoost: number
+}
+
 interface TrackedSurface {
   readonly el: HTMLElement
   readonly kind: SiteSurfaceKind
@@ -32,15 +43,74 @@ interface TrackedSurface {
   visible: boolean
 }
 
-interface BlurTarget {
+export interface BlurTarget {
   readonly fbo: WebGLFramebuffer
   readonly tex: WebGLTexture
   readonly width: number
   readonly height: number
 }
 
+export interface GlassMainLocations {
+  readonly uWallpaper: WebGLUniformLocation | null
+  readonly uBlurHalf: WebGLUniformLocation | null
+  readonly uBlurQuarter: WebGLUniformLocation | null
+  readonly uHasMipBlur: WebGLUniformLocation | null
+  readonly uResolution: WebGLUniformLocation | null
+  readonly uBufferSize: WebGLUniformLocation | null
+  readonly uWallpaperSize: WebGLUniformLocation | null
+  readonly uRect: WebGLUniformLocation | null
+  readonly uPad: WebGLUniformLocation | null
+  readonly uRadius: WebGLUniformLocation | null
+  readonly uBezel: WebGLUniformLocation | null
+  readonly uRefract: WebGLUniformLocation | null
+  readonly uDispersion: WebGLUniformLocation | null
+  readonly uFrostPx: WebGLUniformLocation | null
+  readonly uTintAlpha: WebGLUniformLocation | null
+  readonly uSheenBoost: WebGLUniformLocation | null
+  readonly uShadowStrength: WebGLUniformLocation | null
+  readonly uRimBoost: WebGLUniformLocation | null
+  readonly uSurfaceAlpha: WebGLUniformLocation | null
+  readonly uIsLight: WebGLUniformLocation | null
+  readonly uIsFeatured: WebGLUniformLocation | null
+  readonly uAccentRgb: WebGLUniformLocation | null
+  readonly uCursor: WebGLUniformLocation | null
+}
+
+export interface GlassKawaseLocations {
+  readonly uSource: WebGLUniformLocation | null
+  readonly uHalfPixel: WebGLUniformLocation | null
+  readonly uOffset: WebGLUniformLocation | null
+}
+
+export interface GlassGpuPipeline {
+  readonly mainProg: WebGLProgram
+  readonly kawaseProg: WebGLProgram
+  readonly quadVao: WebGLVertexArrayObject
+  readonly quadBuf: WebGLBuffer
+  readonly wpTex: WebGLTexture
+  readonly mainLoc: GlassMainLocations
+  readonly kawaseLoc: GlassKawaseLocations
+}
+
 const GLASS_PAD_PX = 14
 const MAX_CAPTURE_WIDTH = 960
+const QUAD_VERTS = new Float32Array([0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1])
+const INIT_PIXEL_BLACK = new Uint8Array([0, 0, 0, 255])
+
+const NON_LAYOUT_TRANSITION_PROPS = new Set<string>([
+  'color',
+  'background-color',
+  'border-color',
+  'border-top-color',
+  'border-right-color',
+  'border-bottom-color',
+  'border-left-color',
+  'outline-color',
+  'box-shadow',
+  'fill',
+  'stroke',
+  'text-decoration-color'
+])
 
 const VERT_SRC = `#version 300 es
 precision highp float;
@@ -351,6 +421,135 @@ void main() {
 }
 `
 
+const SURFACE_STYLE_TABLE: Readonly<
+  Record<ThemeMode, Readonly<Record<SiteSurfaceKind, SurfaceStyleParams>>>
+> = {
+  dark: {
+    header: {
+      bezel: 13,
+      refract: 0.88,
+      dispersion: 0.22,
+      frostPx: 14.0,
+      tintAlpha: 0.52,
+      sheenBoost: 1.0,
+      shadow: 0.3,
+      rimBoost: 1.06
+    },
+    window: {
+      bezel: 16,
+      refract: 0.94,
+      dispersion: 0.24,
+      frostPx: 16.5,
+      tintAlpha: 0.58,
+      sheenBoost: 1.02,
+      shadow: 0.34,
+      rimBoost: 1.08
+    },
+    widget: {
+      bezel: 13,
+      refract: 0.84,
+      dispersion: 0.2,
+      frostPx: 15.0,
+      tintAlpha: 0.48,
+      sheenBoost: 1.0,
+      shadow: 0.22,
+      rimBoost: 1.02
+    },
+    bubble: {
+      bezel: 14,
+      refract: 0.88,
+      dispersion: 0.22,
+      frostPx: 17.0,
+      tintAlpha: 0.58,
+      sheenBoost: 1.04,
+      shadow: 0.26,
+      rimBoost: 1.08
+    },
+    bar: {
+      bezel: 12,
+      refract: 0.9,
+      dispersion: 0.22,
+      frostPx: 17.0,
+      tintAlpha: 0.6,
+      sheenBoost: 1.04,
+      shadow: 0.28,
+      rimBoost: 1.1
+    },
+    card: {
+      bezel: 14,
+      refract: 0.9,
+      dispersion: 0.22,
+      frostPx: 17.5,
+      tintAlpha: 0.58,
+      sheenBoost: 1.02,
+      shadow: 0.3,
+      rimBoost: 1.08
+    }
+  },
+  light: {
+    header: {
+      bezel: 13,
+      refract: 0.88,
+      dispersion: 0.22,
+      frostPx: 14.0,
+      tintAlpha: 0.68,
+      sheenBoost: 1.0,
+      shadow: 0.11,
+      rimBoost: 1.06
+    },
+    window: {
+      bezel: 16,
+      refract: 0.94,
+      dispersion: 0.24,
+      frostPx: 16.5,
+      tintAlpha: 0.72,
+      sheenBoost: 1.02,
+      shadow: 0.13,
+      rimBoost: 1.08
+    },
+    widget: {
+      bezel: 13,
+      refract: 0.84,
+      dispersion: 0.2,
+      frostPx: 15.0,
+      tintAlpha: 0.64,
+      sheenBoost: 1.0,
+      shadow: 0.09,
+      rimBoost: 1.02
+    },
+    bubble: {
+      bezel: 14,
+      refract: 0.88,
+      dispersion: 0.22,
+      frostPx: 17.0,
+      tintAlpha: 0.72,
+      sheenBoost: 1.04,
+      shadow: 0.1,
+      rimBoost: 1.08
+    },
+    bar: {
+      bezel: 12,
+      refract: 0.9,
+      dispersion: 0.22,
+      frostPx: 17.0,
+      tintAlpha: 0.74,
+      sheenBoost: 1.04,
+      shadow: 0.11,
+      rimBoost: 1.1
+    },
+    card: {
+      bezel: 14,
+      refract: 0.9,
+      dispersion: 0.22,
+      frostPx: 17.5,
+      tintAlpha: 0.72,
+      sheenBoost: 1.02,
+      shadow: 0.12,
+      rimBoost: 1.08
+    }
+  }
+}
+
 function compileShader(gl: WebGL2RenderingContext, type: number, src: string): WebGLShader | null {
   const shader = gl.createShader(type)
   if (!shader) return null
@@ -376,6 +575,11 @@ function linkProgram(
     return null
   }
   const prog = gl.createProgram()
+  if (!prog) {
+    gl.deleteShader(vs)
+    gl.deleteShader(fs)
+    return null
+  }
   gl.attachShader(prog, vs)
   gl.attachShader(prog, fs)
   gl.linkProgram(prog)
@@ -388,13 +592,136 @@ function linkProgram(
   return prog
 }
 
-function createBlurTarget(
+export function createGlassGpuPipeline(gl: WebGL2RenderingContext): GlassGpuPipeline | null {
+  if (typeof gl.isContextLost === 'function' && gl.isContextLost()) {
+    return null
+  }
+  const mainProg = linkProgram(gl, VERT_SRC, FRAG_SRC)
+  const kawaseProg = linkProgram(gl, KAWASE_VERT_SRC, KAWASE_FRAG_SRC)
+  if (!mainProg || !kawaseProg) {
+    if (mainProg) gl.deleteProgram(mainProg)
+    if (kawaseProg) gl.deleteProgram(kawaseProg)
+    return null
+  }
+
+  const quadVao = gl.createVertexArray()
+  const quadBuf = gl.createBuffer()
+  const wpTex = gl.createTexture()
+  if (!quadVao || !quadBuf || !wpTex) {
+    if (quadVao) gl.deleteVertexArray(quadVao)
+    if (quadBuf) gl.deleteBuffer(quadBuf)
+    if (wpTex) gl.deleteTexture(wpTex)
+    gl.deleteProgram(mainProg)
+    gl.deleteProgram(kawaseProg)
+    return null
+  }
+
+  gl.bindVertexArray(quadVao)
+  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf)
+  gl.bufferData(gl.ARRAY_BUFFER, QUAD_VERTS, gl.STATIC_DRAW)
+  gl.enableVertexAttribArray(0)
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
+  gl.bindVertexArray(null)
+
+  gl.bindTexture(gl.TEXTURE_2D, wpTex)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+  gl.texImage2D(
+    gl.TEXTURE_2D,
+    0,
+    gl.RGBA,
+    1,
+    1,
+    0,
+    gl.RGBA,
+    gl.UNSIGNED_BYTE,
+    INIT_PIXEL_BLACK
+  )
+
+  const mainLoc: GlassMainLocations = {
+    uWallpaper: gl.getUniformLocation(mainProg, 'uWallpaper'),
+    uBlurHalf: gl.getUniformLocation(mainProg, 'uBlurHalf'),
+    uBlurQuarter: gl.getUniformLocation(mainProg, 'uBlurQuarter'),
+    uHasMipBlur: gl.getUniformLocation(mainProg, 'uHasMipBlur'),
+    uResolution: gl.getUniformLocation(mainProg, 'uResolution'),
+    uBufferSize: gl.getUniformLocation(mainProg, 'uBufferSize'),
+    uWallpaperSize: gl.getUniformLocation(mainProg, 'uWallpaperSize'),
+    uRect: gl.getUniformLocation(mainProg, 'uRect'),
+    uPad: gl.getUniformLocation(mainProg, 'uPad'),
+    uRadius: gl.getUniformLocation(mainProg, 'uRadius'),
+    uBezel: gl.getUniformLocation(mainProg, 'uBezel'),
+    uRefract: gl.getUniformLocation(mainProg, 'uRefract'),
+    uDispersion: gl.getUniformLocation(mainProg, 'uDispersion'),
+    uFrostPx: gl.getUniformLocation(mainProg, 'uFrostPx'),
+    uTintAlpha: gl.getUniformLocation(mainProg, 'uTintAlpha'),
+    uSheenBoost: gl.getUniformLocation(mainProg, 'uSheenBoost'),
+    uShadowStrength: gl.getUniformLocation(mainProg, 'uShadowStrength'),
+    uRimBoost: gl.getUniformLocation(mainProg, 'uRimBoost'),
+    uSurfaceAlpha: gl.getUniformLocation(mainProg, 'uSurfaceAlpha'),
+    uIsLight: gl.getUniformLocation(mainProg, 'uIsLight'),
+    uIsFeatured: gl.getUniformLocation(mainProg, 'uIsFeatured'),
+    uAccentRgb: gl.getUniformLocation(mainProg, 'uAccentRgb'),
+    uCursor: gl.getUniformLocation(mainProg, 'uCursor')
+  }
+
+  const kawaseLoc: GlassKawaseLocations = {
+    uSource: gl.getUniformLocation(kawaseProg, 'uSource'),
+    uHalfPixel: gl.getUniformLocation(kawaseProg, 'uHalfPixel'),
+    uOffset: gl.getUniformLocation(kawaseProg, 'uOffset')
+  }
+
+  return {
+    mainProg,
+    kawaseProg,
+    quadVao,
+    quadBuf,
+    wpTex,
+    mainLoc,
+    kawaseLoc
+  }
+}
+
+export function destroyGlassGpuPipeline(
+  gl: WebGL2RenderingContext,
+  pipeline: GlassGpuPipeline | null,
+  blurHalf: BlurTarget | null,
+  blurQuarter: BlurTarget | null
+): void {
+  if (typeof gl.isContextLost === 'function' && gl.isContextLost()) {
+    return
+  }
+  deleteBlurTarget(gl, blurHalf)
+  deleteBlurTarget(gl, blurQuarter)
+  if (!pipeline) return
+  gl.deleteTexture(pipeline.wpTex)
+  gl.deleteBuffer(pipeline.quadBuf)
+  gl.deleteVertexArray(pipeline.quadVao)
+  gl.deleteProgram(pipeline.mainProg)
+  gl.deleteProgram(pipeline.kawaseProg)
+}
+
+export function applyWebglGlassRootState(root: HTMLElement, active: boolean): void {
+  root.dataset.lgWebgl = active ? '1' : '0'
+  root.dataset.webglGlass = active ? 'active' : 'fallback'
+}
+
+export function createBlurTarget(
   gl: WebGL2RenderingContext,
   width: number,
   height: number
 ): BlurTarget | null {
+  if (typeof gl.isContextLost === 'function' && gl.isContextLost()) {
+    return null
+  }
   const tex = gl.createTexture()
   const fbo = gl.createFramebuffer()
+  if (!tex || !fbo) {
+    if (tex) gl.deleteTexture(tex)
+    if (fbo) gl.deleteFramebuffer(fbo)
+    return null
+  }
   gl.bindTexture(gl.TEXTURE_2D, tex)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
@@ -432,91 +759,6 @@ function parseSurfaceKind(value: string | undefined): SiteSurfaceKind | null {
     return value
   }
   return null
-}
-
-function getSurfaceStyleParams(
-  kind: SiteSurfaceKind,
-  isLight: boolean
-): {
-  readonly bezel: number
-  readonly refract: number
-  readonly dispersion: number
-  readonly frostPx: number
-  readonly tintAlpha: number
-  readonly sheenBoost: number
-  readonly shadow: number
-  readonly rimBoost: number
-} {
-  if (kind === 'header') {
-    return {
-      bezel: 13,
-      refract: 0.88,
-      dispersion: 0.22,
-      frostPx: 14.0,
-      tintAlpha: isLight ? 0.68 : 0.52,
-      sheenBoost: 1.0,
-      shadow: isLight ? 0.11 : 0.3,
-      rimBoost: 1.06
-    }
-  }
-  if (kind === 'window') {
-    return {
-      bezel: 16,
-      refract: 0.94,
-      dispersion: 0.24,
-      frostPx: 16.5,
-      tintAlpha: isLight ? 0.72 : 0.58,
-      sheenBoost: 1.02,
-      shadow: isLight ? 0.13 : 0.34,
-      rimBoost: 1.08
-    }
-  }
-  if (kind === 'widget') {
-    return {
-      bezel: 13,
-      refract: 0.84,
-      dispersion: 0.2,
-      frostPx: 15.0,
-      tintAlpha: isLight ? 0.64 : 0.48,
-      sheenBoost: 1.0,
-      shadow: isLight ? 0.09 : 0.22,
-      rimBoost: 1.02
-    }
-  }
-  if (kind === 'bubble') {
-    return {
-      bezel: 14,
-      refract: 0.88,
-      dispersion: 0.22,
-      frostPx: 17.0,
-      tintAlpha: isLight ? 0.72 : 0.58,
-      sheenBoost: 1.04,
-      shadow: isLight ? 0.1 : 0.26,
-      rimBoost: 1.08
-    }
-  }
-  if (kind === 'bar') {
-    return {
-      bezel: 12,
-      refract: 0.9,
-      dispersion: 0.22,
-      frostPx: 17.0,
-      tintAlpha: isLight ? 0.74 : 0.6,
-      sheenBoost: 1.04,
-      shadow: isLight ? 0.11 : 0.28,
-      rimBoost: 1.1
-    }
-  }
-  return {
-    bezel: 14,
-    refract: 0.9,
-    dispersion: 0.22,
-    frostPx: 17.5,
-    tintAlpha: isLight ? 0.72 : 0.58,
-    sheenBoost: 1.02,
-    shadow: isLight ? 0.12 : 0.3,
-    rimBoost: 1.08
-  }
 }
 
 export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
@@ -575,92 +817,45 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
         })
 
     if (!gl) {
-      document.documentElement.dataset.lgWebgl = '0'
+      applyWebglGlassRootState(document.documentElement, false)
+      canvas.dataset.gpuReady = '0'
       return
     }
 
-    const mainProg = linkProgram(gl, VERT_SRC, FRAG_SRC)
-    const kawaseProg = linkProgram(gl, KAWASE_VERT_SRC, KAWASE_FRAG_SRC)
-    if (!mainProg || !kawaseProg) {
-      if (mainProg) gl.deleteProgram(mainProg)
-      if (kawaseProg) gl.deleteProgram(kawaseProg)
-      document.documentElement.dataset.lgWebgl = '0'
+    let gpu: GlassGpuPipeline | null = createGlassGpuPipeline(gl)
+    if (!gpu) {
+      applyWebglGlassRootState(document.documentElement, false)
+      canvas.dataset.gpuReady = '0'
       return
     }
 
-    document.documentElement.dataset.lgWebgl = '1'
-    canvas.dataset.programLinks = '1'
+    applyWebglGlassRootState(document.documentElement, true)
+    let programLinks = 1
     let fboAllocations = 0
     let bufferResizes = 0
+    let contextLosses = 0
+    let contextRestores = 0
+    canvas.dataset.programLinks = '1'
     canvas.dataset.fboAllocations = '0'
     canvas.dataset.bufferResizes = '0'
-
-    const quadVao = gl.createVertexArray()
-    const quadBuf = gl.createBuffer()
-    gl.bindVertexArray(quadVao)
-    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf)
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
-      new Float32Array([0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1]),
-      gl.STATIC_DRAW
-    )
-    gl.enableVertexAttribArray(0)
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
-    gl.bindVertexArray(null)
-
-    const wpTex = gl.createTexture()
-    gl.bindTexture(gl.TEXTURE_2D, wpTex)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-    gl.texImage2D(
-      gl.TEXTURE_2D,
-      0,
-      gl.RGBA,
-      1,
-      1,
-      0,
-      gl.RGBA,
-      gl.UNSIGNED_BYTE,
-      new Uint8Array([0, 0, 0, 255])
-    )
+    canvas.dataset.contextLosses = '0'
+    canvas.dataset.contextRestores = '0'
+    canvas.dataset.gpuReady = '1'
 
     // Компактный промежуточный буфер захвата для мгновенного GPU->GPU даунскейла обоев перед Dual-Kawase
     const captureCanvas = document.createElement('canvas')
     const captureCtx = captureCanvas.getContext('2d', { alpha: false })
 
-    const mainLoc = {
-      uWallpaper: gl.getUniformLocation(mainProg, 'uWallpaper'),
-      uBlurHalf: gl.getUniformLocation(mainProg, 'uBlurHalf'),
-      uBlurQuarter: gl.getUniformLocation(mainProg, 'uBlurQuarter'),
-      uHasMipBlur: gl.getUniformLocation(mainProg, 'uHasMipBlur'),
-      uResolution: gl.getUniformLocation(mainProg, 'uResolution'),
-      uBufferSize: gl.getUniformLocation(mainProg, 'uBufferSize'),
-      uWallpaperSize: gl.getUniformLocation(mainProg, 'uWallpaperSize'),
-      uRect: gl.getUniformLocation(mainProg, 'uRect'),
-      uPad: gl.getUniformLocation(mainProg, 'uPad'),
-      uRadius: gl.getUniformLocation(mainProg, 'uRadius'),
-      uBezel: gl.getUniformLocation(mainProg, 'uBezel'),
-      uRefract: gl.getUniformLocation(mainProg, 'uRefract'),
-      uDispersion: gl.getUniformLocation(mainProg, 'uDispersion'),
-      uFrostPx: gl.getUniformLocation(mainProg, 'uFrostPx'),
-      uTintAlpha: gl.getUniformLocation(mainProg, 'uTintAlpha'),
-      uSheenBoost: gl.getUniformLocation(mainProg, 'uSheenBoost'),
-      uShadowStrength: gl.getUniformLocation(mainProg, 'uShadowStrength'),
-      uRimBoost: gl.getUniformLocation(mainProg, 'uRimBoost'),
-      uSurfaceAlpha: gl.getUniformLocation(mainProg, 'uSurfaceAlpha'),
-      uIsLight: gl.getUniformLocation(mainProg, 'uIsLight'),
-      uIsFeatured: gl.getUniformLocation(mainProg, 'uIsFeatured'),
-      uAccentRgb: gl.getUniformLocation(mainProg, 'uAccentRgb'),
-      uCursor: gl.getUniformLocation(mainProg, 'uCursor')
+    // Предвыделенный кэш нормализованного RGB активного акцента (0 парсинга строк в горячем цикле rAF)
+    const accentRgbFloat = new Float32Array(3)
+    const syncCachedAccentRgb = (): void => {
+      const cur = propsRef.current
+      const palette = getWallpaperPalette(cur.themeMode, cur.themeAccent, cur.customAccentHex)
+      accentRgbFloat[0] = palette.primaryUnitRgb[0]
+      accentRgbFloat[1] = palette.primaryUnitRgb[1]
+      accentRgbFloat[2] = palette.primaryUnitRgb[2]
     }
-
-    const kawaseLoc = {
-      uSource: gl.getUniformLocation(kawaseProg, 'uSource'),
-      uHalfPixel: gl.getUniformLocation(kawaseProg, 'uHalfPixel'),
-      uOffset: gl.getUniformLocation(kawaseProg, 'uOffset')
-    }
+    syncCachedAccentRgb()
 
     const initRect = canvas.getBoundingClientRect()
     let cssW = Math.max(1, initRect.width || document.documentElement.clientWidth || window.innerWidth)
@@ -679,6 +874,9 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
     let needsDraw = true
     let rectsDirty = true
     let stylesDirtyAll = true
+    let resizeDirty = false
+    let forceUnlockResize = false
+    let pendingStyleHeight: string | null = null
     let scrollUntilMs = 0
     let motionUntilMs = 0
     let canvasClearedEmpty = false
@@ -696,13 +894,22 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
         ? performance.now()
         : Date.now()
 
+    const applyPendingStyleHeight = (): void => {
+      if (pendingStyleHeight === null) return
+      const nextH = pendingStyleHeight
+      pendingStyleHeight = null
+      if (canvas.style.height !== nextH) {
+        canvas.style.height = nextH
+      }
+    }
+
     const wakeLayout = (refreshStyles = false): void => {
       rectsDirty = true
       if (refreshStyles) {
         stylesDirtyAll = true
       }
       needsDraw = true
-      if (!reducedMotion) {
+      if (!reducedMotion && !contextLost && !reducedTransparency) {
         readSub.setActive(true)
       }
     }
@@ -814,20 +1021,24 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
         : null
     mo?.observe(document.body, { childList: true, subtree: true })
 
-    const resize = (forceUnlock = false): void => {
-      if (forceUnlock) {
-        canvas.style.height = ''
-      }
+    /**
+     * Чтение геометрии ресайза БЕЗ мутаций `canvas.style.height` до чтения -> 0 Forced Reflow.
+     * Запись `canvas.style.height` при необходимости откладывается в `pendingStyleHeight` на фазу `WRITE_DOM`.
+     */
+    const readAndResizeCanvasBuffer = (forceUnlock: boolean): void => {
       const cRect = canvas.getBoundingClientRect()
-      const measuredW = Math.max(
+      const viewportW = Math.max(
         1,
-        cRect.width || document.documentElement.clientWidth || window.innerWidth
+        document.documentElement.clientWidth || window.innerWidth || cRect.width || 1
       )
       const viewportH = Math.max(
         1,
         window.innerHeight || document.documentElement.clientHeight || 1
       )
-      const measuredH = Math.max(1, cRect.height || viewportH, viewportH)
+      const measuredW = Math.max(1, cRect.width || viewportW)
+      const naturalH = forceUnlock
+        ? viewportH
+        : Math.max(1, cRect.height || viewportH, viewportH)
       canvasOffsetX = cRect.left
       canvasOffsetY = cRect.top
 
@@ -839,36 +1050,23 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
         if (!forceUnlock && lockedCssW > 0 && Math.abs(measuredW - lockedCssW) <= 2) {
           // При колебаниях высоты адресной строки на мобильных не уменьшаем ни CSS-высоту, ни буфер WebGL2
           nextCssW = lockedCssW
-          nextCssH = Math.max(lockedCssH, measuredH)
+          nextCssH = Math.max(lockedCssH, naturalH)
           lockedCssH = nextCssH
         } else {
-          canvas.style.height = ''
-          const freshRect = canvas.getBoundingClientRect()
-          canvasOffsetX = freshRect.left
-          canvasOffsetY = freshRect.top
-          nextCssW = Math.max(
-            1,
-            freshRect.width || document.documentElement.clientWidth || window.innerWidth
-          )
-          nextCssH = Math.max(1, freshRect.height || viewportH, viewportH)
+          nextCssW = viewportW
+          nextCssH = viewportH
           lockedCssW = nextCssW
           lockedCssH = nextCssH
         }
         const targetStyleH = `${String(Math.round(nextCssH))}px`
         if (canvas.style.height !== targetStyleH) {
-          canvas.style.height = targetStyleH
+          pendingStyleHeight = targetStyleH
         }
       } else {
         if (canvas.style.height !== '') {
-          canvas.style.height = ''
-          const freshRect = canvas.getBoundingClientRect()
-          canvasOffsetX = freshRect.left
-          canvasOffsetY = freshRect.top
-          nextCssW = Math.max(
-            1,
-            freshRect.width || document.documentElement.clientWidth || window.innerWidth
-          )
-          nextCssH = Math.max(1, freshRect.height || viewportH)
+          pendingStyleHeight = ''
+          nextCssW = viewportW
+          nextCssH = viewportH
         }
         lockedCssW = nextCssW
         lockedCssH = nextCssH
@@ -889,18 +1087,33 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
         canvas.dataset.bufferResizes = String(bufferResizes)
       }
       const cssChanged = Math.abs(prevW - cssW) > 0.5 || Math.abs(prevH - cssH) > 0.5
-      wakeLayout(bufChanged || cssChanged)
+      if (bufChanged || cssChanged) {
+        rectsDirty = true
+        stylesDirtyAll = true
+        needsDraw = true
+      }
     }
 
+    let skipInitialCanvasRo = true
     const canvasRo =
       typeof ResizeObserver !== 'undefined'
         ? new ResizeObserver(() => {
-            resize(false)
-            paintOnce(true)
+            if (skipInitialCanvasRo) {
+              skipInitialCanvasRo = false
+              return
+            }
+            resizeDirty = true
+            wakeLayout(true)
+            if (reducedMotion && !contextLost) {
+              readLayout(getNow())
+              renderComposite(1 / 60)
+              applyPendingStyleHeight()
+            }
           })
         : null
 
     const ensureBlurTargets = (srcW: number, srcH: number): void => {
+      if (contextLost) return
       const hw = Math.max(2, Math.round(srcW * 0.5))
       const hh = Math.max(2, Math.round(srcH * 0.5))
       const qw = Math.max(2, Math.round(srcW * 0.25))
@@ -909,12 +1122,12 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       if (!blurHalf || blurHalf.width !== hw || blurHalf.height !== hh) {
         deleteBlurTarget(gl, blurHalf)
         blurHalf = createBlurTarget(gl, hw, hh)
-        reallocated = true
+        reallocated = blurHalf !== null
       }
       if (!blurQuarter || blurQuarter.width !== qw || blurQuarter.height !== qh) {
         deleteBlurTarget(gl, blurQuarter)
         blurQuarter = createBlurTarget(gl, qw, qh)
-        reallocated = true
+        reallocated = reallocated || blurQuarter !== null
       }
       if (reallocated) {
         fboAllocations += 1
@@ -922,7 +1135,7 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       }
     }
 
-    const uploadWallpaperAndBlur = (): boolean => {
+    const uploadWallpaperAndBlur = (activeGpu: GlassGpuPipeline): boolean => {
       const wpCanvas = getLiveWallpaperCanvas()
       if (!wpCanvas || wpCanvas.width < 2 || wpCanvas.height < 2) return false
       const seq = getWallpaperFrameSeq()
@@ -931,7 +1144,13 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       const targetW = Math.max(2, Math.round(wpCanvas.width * capScale))
       const targetH = Math.max(2, Math.round(wpCanvas.height * capScale))
 
-      if (seq === lastUploadedSeq && wpTexW === targetW && wpTexH === targetH) {
+      if (
+        seq === lastUploadedSeq &&
+        wpTexW === targetW &&
+        wpTexH === targetH &&
+        blurHalf !== null &&
+        blurQuarter !== null
+      ) {
         return true
       }
 
@@ -944,8 +1163,8 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       }
 
       gl.activeTexture(gl.TEXTURE0)
-      gl.bindTexture(gl.TEXTURE_2D, wpTex)
-      if (wpTexW !== uploadSource.width || wpTexH !== uploadSource.height) {
+      gl.bindTexture(gl.TEXTURE_2D, activeGpu.wpTex)
+      if (wpTexW !== uploadSource.width || wpTexH !== uploadSource.height || !blurHalf || !blurQuarter) {
         wpTexW = uploadSource.width
         wpTexH = uploadSource.height
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, uploadSource)
@@ -956,9 +1175,10 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       lastUploadedSeq = seq
 
       if (blurHalf && blurQuarter) {
+        const kawaseLoc = activeGpu.kawaseLoc
         gl.disable(gl.BLEND)
-        gl.useProgram(kawaseProg)
-        gl.bindVertexArray(quadVao)
+        gl.useProgram(activeGpu.kawaseProg)
+        gl.bindVertexArray(activeGpu.quadVao)
         gl.uniform1i(kawaseLoc.uSource, 0)
 
         // Pass 1: source -> half
@@ -993,6 +1213,16 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
     }
 
     const readLayout = (now: number): void => {
+      if (resizeDirty) {
+        const unlock = forceUnlockResize
+        resizeDirty = false
+        forceUnlockResize = false
+        readAndResizeCanvasBuffer(unlock)
+        if (pendingStyleHeight !== null) {
+          writeSub.setActive(true)
+        }
+      }
+
       const hasMoving = pruneMovingTargets(now)
       const movingNow = hasMoving || now < scrollUntilMs || now < motionUntilMs
       if (!rectsDirty && !stylesDirtyAll && !movingNow) {
@@ -1068,7 +1298,7 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
     }
 
     const renderComposite = (dtSec: number): void => {
-      if (contextLost || reducedTransparency) return
+      if (contextLost || reducedTransparency || !gpu) return
 
       const current = propsRef.current
       const seq = getWallpaperFrameSeq()
@@ -1106,32 +1336,27 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
         return
       }
 
-      const hasWp = uploadWallpaperAndBlur()
+      const hasWp = uploadWallpaperAndBlur(gpu)
       if (!hasWp) return
 
+      const mainLoc = gpu.mainLoc
       canvasClearedEmpty = false
       gl.bindFramebuffer(gl.FRAMEBUFFER, null)
       gl.viewport(0, 0, canvas.width, canvas.height)
       gl.clearColor(0, 0, 0, 0)
       gl.clear(gl.COLOR_BUFFER_BIT)
 
-      const isLight = current.themeMode === 'light'
-      const palette = getWallpaperPalette(
-        current.themeMode,
-        current.themeAccent,
-        current.customAccentHex
-      )
-      const accR = palette.primaryRgb[0] / 255
-      const accG = palette.primaryRgb[1] / 255
-      const accB = palette.primaryRgb[2] / 255
+      const modeKey: ThemeMode = current.themeMode === 'light' ? 'light' : 'dark'
+      const isLight = modeKey === 'light'
+      const styleMap = SURFACE_STYLE_TABLE[modeKey]
 
       gl.enable(gl.BLEND)
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
-      gl.useProgram(mainProg)
-      gl.bindVertexArray(quadVao)
+      gl.useProgram(gpu.mainProg)
+      gl.bindVertexArray(gpu.quadVao)
 
       gl.activeTexture(gl.TEXTURE0)
-      gl.bindTexture(gl.TEXTURE_2D, wpTex)
+      gl.bindTexture(gl.TEXTURE_2D, gpu.wpTex)
       gl.uniform1i(mainLoc.uWallpaper, 0)
 
       const hasMip = blurHalf !== null && blurQuarter !== null
@@ -1151,7 +1376,12 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       gl.uniform2f(mainLoc.uBufferSize, canvas.width, canvas.height)
       gl.uniform2f(mainLoc.uWallpaperSize, wpSize.width, wpSize.height)
       gl.uniform1f(mainLoc.uIsLight, isLight ? 1 : 0)
-      gl.uniform3f(mainLoc.uAccentRgb, accR, accG, accB)
+      gl.uniform3f(
+        mainLoc.uAccentRgb,
+        accentRgbFloat[0] ?? 0.95,
+        accentRgbFloat[1] ?? 0.96,
+        accentRgbFloat[2] ?? 0.99
+      )
       gl.uniform3f(
         mainLoc.uCursor,
         cursor.x - canvasOffsetX,
@@ -1162,7 +1392,7 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       for (let i = 0; i < activeDrawList.length; i++) {
         const s = activeDrawList[i]
         if (!s) continue
-        const params = getSurfaceStyleParams(s.kind, isLight)
+        const params = styleMap[s.kind]
 
         gl.uniform4f(mainLoc.uRect, s.x, s.y, s.w, s.h)
         gl.uniform1f(mainLoc.uPad, GLASS_PAD_PX)
@@ -1213,21 +1443,32 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       !reducedMotion
     )
 
+    const writeSub = masterFrameScheduler.subscribe(
+      'WRITE_DOM',
+      () => {
+        applyPendingStyleHeight()
+        writeSub.setActive(false)
+      },
+      false
+    )
+
     const paintOnce = (refreshStyles = false): void => {
       wakeLayout(refreshStyles)
-      if (reducedMotion) {
+      if (reducedMotion && !contextLost && !reducedTransparency && !document.hidden) {
         readLayout(getNow())
         renderComposite(1 / 60)
+        applyPendingStyleHeight()
       }
     }
 
     wakeRef.current = (themeChanged: boolean) => {
+      syncCachedAccentRgb()
       if (themeChanged) {
         paintOnce(true)
         return
       }
       needsDraw = true
-      if (reducedMotion) {
+      if (reducedMotion && !contextLost && !reducedTransparency && !document.hidden) {
         if (frameSurfaces.length === 0) {
           readLayout(getNow())
         }
@@ -1236,26 +1477,34 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
     }
 
     const onScroll = (): void => {
+      if (contextLost || reducedTransparency) return
       scrollUntilMs = getNow() + 260
       paintOnce(false)
     }
 
     const onResize = (): void => {
-      resize(false)
-      if (reducedMotion) {
+      resizeDirty = true
+      wakeLayout(true)
+      if (reducedMotion && !contextLost && !reducedTransparency && !document.hidden) {
         readLayout(getNow())
         renderComposite(1 / 60)
+        applyPendingStyleHeight()
       }
     }
 
     const onOrientationChange = (): void => {
       lockedCssW = 0
       lockedCssH = 0
-      resize(true)
+      resizeDirty = true
+      forceUnlockResize = true
       paintOnce(true)
     }
 
-    const isRelevantMotionTarget = (target: EventTarget | null): HTMLElement | null => {
+    const isRelevantMotionTarget = (e: Event): HTMLElement | null => {
+      if (e instanceof TransitionEvent && NON_LAYOUT_TRANSITION_PROPS.has(e.propertyName)) {
+        return null
+      }
+      const target = e.target
       if (!(target instanceof HTMLElement)) return null
       if (target.hasAttribute('data-lg-surface')) return target
       if (target.querySelector('[data-lg-surface]') !== null) return target
@@ -1263,7 +1512,8 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
     }
 
     const onMotionStart = (e: Event): void => {
-      const rel = isRelevantMotionTarget(e.target)
+      if (contextLost || reducedTransparency) return
+      const rel = isRelevantMotionTarget(e)
       if (!rel) return
       const now = getNow()
       movingTargets.set(rel, now + 680)
@@ -1272,7 +1522,8 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
     }
 
     const onMotionEnd = (e: Event): void => {
-      const rel = isRelevantMotionTarget(e.target)
+      if (contextLost || reducedTransparency) return
+      const rel = isRelevantMotionTarget(e)
       if (!rel) return
       movingTargets.delete(rel)
       motionUntilMs = getNow() + 70
@@ -1280,7 +1531,7 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
     }
 
     const onPointerMove = (e: PointerEvent): void => {
-      if (!finePointer || e.pointerType !== 'mouse') return
+      if (!finePointer || e.pointerType !== 'mouse' || contextLost || document.hidden) return
       cursor.x = e.clientX
       cursor.y = e.clientY
       cursor.targetActive = 1
@@ -1295,19 +1546,53 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
     const onContextLost = (e: Event): void => {
       e.preventDefault()
       contextLost = true
-      document.documentElement.dataset.lgWebgl = '0'
+      // Все ресурсы потерянного WebGL2 контекста уже инвалидированы драйвером — не вызываем gl.delete*
+      gpu = null
+      blurHalf = null
+      blurQuarter = null
+      wpTexW = 0
+      wpTexH = 0
+      lastUploadedSeq = -1
+      canvasClearedEmpty = false
+      contextLosses += 1
+      canvas.dataset.contextLosses = String(contextLosses)
+      canvas.dataset.gpuReady = '0'
+      readSub.setActive(false)
+      compositeSub.setActive(false)
+      writeSub.setActive(false)
+      applyWebglGlassRootState(document.documentElement, false)
     }
 
     const onContextRestored = (): void => {
+      const rebuilt = createGlassGpuPipeline(gl)
+      if (!rebuilt) {
+        contextLost = true
+        canvas.dataset.gpuReady = '0'
+        applyWebglGlassRootState(document.documentElement, false)
+        return
+      }
+      gpu = rebuilt
       contextLost = false
-      document.documentElement.dataset.lgWebgl = '1'
+      programLinks += 1
+      contextRestores += 1
+      canvas.dataset.programLinks = String(programLinks)
+      canvas.dataset.contextRestores = String(contextRestores)
+      canvas.dataset.gpuReady = '1'
+      wpTexW = 1
+      wpTexH = 1
       lastUploadedSeq = -1
+      blurHalf = null
+      blurQuarter = null
+      canvasClearedEmpty = false
+      syncCachedAccentRgb()
+      applyWebglGlassRootState(document.documentElement, !reducedTransparency)
+      compositeSub.setActive(!reducedMotion && !reducedTransparency)
       paintOnce(true)
     }
 
     const onReducedMotionChange = (e: MediaQueryListEvent): void => {
       reducedMotion = e.matches
-      compositeSub.setActive(!reducedMotion)
+      compositeSub.setActive(!reducedMotion && !contextLost && !reducedTransparency)
       if (reducedMotion) {
         readSub.setActive(false)
       }
@@ -1316,7 +1601,8 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
 
     const onReducedTransparencyChange = (e: MediaQueryListEvent): void => {
       reducedTransparency = e.matches
-      document.documentElement.dataset.lgWebgl = reducedTransparency ? '0' : '1'
+      applyWebglGlassRootState(document.documentElement, !reducedTransparency && !contextLost)
+      compositeSub.setActive(!reducedMotion && !contextLost && !reducedTransparency)
       paintOnce(true)
     }
 
@@ -1325,7 +1611,15 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       if (!finePointer) cursor.targetActive = 0
     }
 
-    resize(true)
+    const onVisibilityChange = (): void => {
+      if (!document.hidden && !contextLost && !reducedTransparency) {
+        needsDraw = true
+        wakeLayout(false)
+      }
+    }
+
+    readAndResizeCanvasBuffer(true)
+    applyPendingStyleHeight()
     canvasRo?.observe(canvas)
     syncTrackedElements()
     // Страхующий стартовый захват после завершения входной волны Hero (<= 320ms)
@@ -1340,6 +1634,7 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
     window.addEventListener('orientationchange', onOrientationChange, { passive: true })
     window.addEventListener('pointermove', onPointerMove, { passive: true })
     window.addEventListener('pointerleave', onPointerLeave, { passive: true })
+    document.addEventListener('visibilitychange', onVisibilityChange)
     document.addEventListener('transitionrun', onMotionStart, { passive: true })
     document.addEventListener('transitionend', onMotionEnd, { passive: true })
     document.addEventListener('transitioncancel', onMotionEnd, { passive: true })
@@ -1356,6 +1651,7 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       wakeRef.current = () => undefined
       readSub.unsubscribe()
       compositeSub.unsubscribe()
+      writeSub.unsubscribe()
       io?.disconnect()
       ro?.disconnect()
       canvasRo?.disconnect()
@@ -1367,6 +1663,7 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       window.removeEventListener('orientationchange', onOrientationChange)
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('pointerleave', onPointerLeave)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
       document.removeEventListener('transitionrun', onMotionStart)
       document.removeEventListener('transitionend', onMotionEnd)
       document.removeEventListener('transitioncancel', onMotionEnd)
@@ -1378,13 +1675,9 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       reducedMotionQuery?.removeEventListener('change', onReducedMotionChange)
       reducedTransparencyQuery?.removeEventListener('change', onReducedTransparencyChange)
       finePointerQuery?.removeEventListener('change', onFinePointerChange)
-      deleteBlurTarget(gl, blurHalf)
-      deleteBlurTarget(gl, blurQuarter)
-      gl.deleteTexture(wpTex)
-      gl.deleteBuffer(quadBuf)
-      gl.deleteVertexArray(quadVao)
-      gl.deleteProgram(mainProg)
-      gl.deleteProgram(kawaseProg)
+      if (!contextLost) {
+        destroyGlassGpuPipeline(gl, gpu, blurHalf, blurQuarter)
+      }
     }
   }, [])
 

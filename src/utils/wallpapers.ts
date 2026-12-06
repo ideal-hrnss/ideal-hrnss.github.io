@@ -124,6 +124,7 @@ export interface WallpaperPalette {
   readonly secondary: string
   readonly primaryRgb: readonly [number, number, number]
   readonly secondaryRgb: readonly [number, number, number]
+  readonly primaryUnitRgb: readonly [number, number, number]
 }
 
 function parseHexRgb(hex: string): readonly [number, number, number] {
@@ -139,6 +140,11 @@ function parseHexRgb(hex: string): readonly [number, number, number] {
 }
 
 const PALETTE_CACHE = new Map<string, WallpaperPalette>()
+let hotMode: ThemeMode | null = null
+let hotAccent: ThemeAccent | null = null
+let hotCustomRaw: string | undefined = undefined
+let hotWpKey: 'kinetic-silk' | 'default' | null = null
+let hotPalette: WallpaperPalette | null = null
 
 export function getWallpaperPalette(
   mode: ThemeMode,
@@ -146,12 +152,30 @@ export function getWallpaperPalette(
   customAccentHex?: string,
   wallpaperId?: WallpaperId
 ): WallpaperPalette {
+  const wpKey: 'kinetic-silk' | 'default' =
+    wallpaperId === 'kinetic-silk' ? 'kinetic-silk' : 'default'
+  if (
+    hotPalette !== null &&
+    hotMode === mode &&
+    hotAccent === accent &&
+    hotWpKey === wpKey &&
+    (accent !== 'custom' || hotCustomRaw === customAccentHex)
+  ) {
+    return hotPalette
+  }
+
   const cleanCustom = normalizeHexColor(customAccentHex, DEFAULT_CUSTOM_ACCENT_HEX)
-  const wpKey = wallpaperId === 'kinetic-silk' ? 'kinetic-silk' : 'default'
   const cacheTag = accent === 'custom' ? `${mode}:custom:${cleanCustom}` : `${mode}:${accent}`
   const key = `${cacheTag}:${wpKey}`
   const cached = PALETTE_CACHE.get(key)
-  if (cached) return cached
+  if (cached) {
+    hotMode = mode
+    hotAccent = accent
+    hotCustomRaw = customAccentHex
+    hotWpKey = wpKey
+    hotPalette = cached
+    return cached
+  }
 
   const tokens = resolveSiteAccentTokens(mode, accent, cleanCustom)
   const isLight = mode === 'light'
@@ -173,6 +197,8 @@ export function getWallpaperPalette(
     }
   }
 
+  const primaryRgb = parseHexRgb(primary)
+  const secondaryRgb = parseHexRgb(secondary)
   const palette: WallpaperPalette = {
     mode,
     accent,
@@ -182,26 +208,35 @@ export function getWallpaperPalette(
     bgEnd,
     primary,
     secondary,
-    primaryRgb: parseHexRgb(primary),
-    secondaryRgb: parseHexRgb(secondary)
+    primaryRgb,
+    secondaryRgb,
+    primaryUnitRgb: [primaryRgb[0] / 255, primaryRgb[1] / 255, primaryRgb[2] / 255]
   }
   if (PALETTE_CACHE.size > 256) {
     PALETTE_CACHE.clear()
   }
   PALETTE_CACHE.set(key, palette)
+  hotMode = mode
+  hotAccent = accent
+  hotCustomRaw = customAccentHex
+  hotWpKey = wpKey
+  hotPalette = palette
   return palette
 }
 
-const RGBA_CACHE = new Map<string, string>()
+const RGBA_TUPLE_LUT = new WeakMap<readonly [number, number, number], (string | undefined)[]>()
 
 function rgba(rgb: readonly [number, number, number], alpha: number): string {
   const q = Math.max(0, Math.min(200, Math.round(alpha * 200)))
-  const key = `${String(rgb[0])},${String(rgb[1])},${String(rgb[2])},${String(q)}`
-  const existing = RGBA_CACHE.get(key)
-  if (existing) return existing
+  let lut = RGBA_TUPLE_LUT.get(rgb)
+  if (!lut) {
+    lut = new Array<string | undefined>(201)
+    RGBA_TUPLE_LUT.set(rgb, lut)
+  }
+  const existing = lut[q]
+  if (existing !== undefined) return existing
   const value = `rgba(${String(rgb[0])}, ${String(rgb[1])}, ${String(rgb[2])}, ${(q / 200).toFixed(3)})`
-  if (RGBA_CACHE.size > 4096) RGBA_CACHE.clear()
-  RGBA_CACHE.set(key, value)
+  lut[q] = value
   return value
 }
 
@@ -317,9 +352,47 @@ const SUMI_PETALS: readonly PetalDef[] = (() => {
   return list
 })()
 
+interface CtxHotGradState {
+  bgW: number
+  bgH: number
+  bgStart: string
+  bgEnd: string
+  bgGrad: CanvasGradient | null
+  silkW: number
+  silkH: number
+  silkPalette: WallpaperPalette | null
+  silkAuraR: number
+  silkAuraGrad: CanvasGradient | null
+  silkCounterGrads: (CanvasGradient | undefined)[]
+  silkMainGrads: (CanvasGradient | undefined)[]
+}
+
+const hotGradByCtx = new WeakMap<WallpaperDrawContext, CtxHotGradState>()
 const gradCacheByCtx = new WeakMap<WallpaperDrawContext, Map<string, CanvasGradient>>()
 let neoTokyoStampCanvas: HTMLCanvasElement | null = null
 let neoTokyoStampKey = ''
+
+function getHotGradState(ctx: WallpaperDrawContext): CtxHotGradState {
+  let state = hotGradByCtx.get(ctx)
+  if (!state) {
+    state = {
+      bgW: 0,
+      bgH: 0,
+      bgStart: '',
+      bgEnd: '',
+      bgGrad: null,
+      silkW: 0,
+      silkH: 0,
+      silkPalette: null,
+      silkAuraR: 0,
+      silkAuraGrad: null,
+      silkCounterGrads: new Array<CanvasGradient | undefined>(7),
+      silkMainGrads: new Array<CanvasGradient | undefined>(17)
+    }
+    hotGradByCtx.set(ctx, state)
+  }
+  return state
+}
 
 function getCachedGradient(
   ctx: WallpaperDrawContext,
@@ -339,6 +412,25 @@ function getCachedGradient(
   return created
 }
 
+const SIDES_PAIR = [-1, 1] as const
+const SHARED_TEXT_OPTS: {
+  align: 'left' | 'center' | 'right'
+  color: string
+  lineWidth: number
+  trackingEm: number
+} = {
+  align: 'center',
+  color: '#ffffff',
+  lineWidth: 1,
+  trackingEm: 0.14
+}
+const THUMB_POINTER_STATE: WallpaperPointerState = {
+  nx: 0.5,
+  ny: 0.5,
+  active: 0,
+  vx: 0,
+  vy: 0
+}
 const ASTRO_RING_DASH: number[] = [4, 6]
 const EMPTY_DASH: number[] = []
 const DASH_2: [number, number] = [1, 1]
@@ -372,14 +464,24 @@ function fillBackground(
 ): void {
   const cw = Math.max(1, Math.round(w))
   const ch = Math.max(1, Math.round(h))
-  const key = `bg:${String(cw)}x${String(ch)}:${palette.bgStart}:${palette.bgEnd}`
-  const grad = getCachedGradient(ctx, key, () => {
+  const hot = getHotGradState(ctx)
+  if (
+    hot.bgGrad === null ||
+    hot.bgW !== cw ||
+    hot.bgH !== ch ||
+    hot.bgStart !== palette.bgStart ||
+    hot.bgEnd !== palette.bgEnd
+  ) {
     const g = ctx.createLinearGradient(0, 0, cw, ch)
     g.addColorStop(0, palette.bgStart)
     g.addColorStop(1, palette.bgEnd)
-    return g
-  })
-  ctx.fillStyle = grad
+    hot.bgW = cw
+    hot.bgH = ch
+    hot.bgStart = palette.bgStart
+    hot.bgEnd = palette.bgEnd
+    hot.bgGrad = g
+  }
+  ctx.fillStyle = hot.bgGrad
   ctx.fillRect(0, 0, w, h)
 }
 
@@ -555,7 +657,8 @@ function drawCybersigilismGothic(
   }
 
   ctx.save()
-  for (const side of [-1, 1]) {
+  for (let sIdx = 0; sIdx < SIDES_PAIR.length; sIdx++) {
+    const side = SIDES_PAIR[sIdx] ?? 1
     for (let layer = 0; layer < 3; layer++) {
       const k = 1 + layer * 0.34
       const flex = Math.sin((t * Math.PI * 2) / 12 + layer) * minDim * 0.016
@@ -641,12 +744,11 @@ function drawCybersigilismGothic(
         glow > 0.2 ? palette.primaryRgb : palette.secondaryRgb,
         Math.min(1, (isLight ? 0.54 : 0.5) + glow * 0.5)
       )
-      drawVectorPathText(ctx, glyph, rx, ry, fontSize, 'gothic', {
-        align: 'center',
-        color,
-        lineWidth: lw * (1.25 + glow * 0.45),
-        trackingEm: 0.14
-      })
+      SHARED_TEXT_OPTS.align = 'center'
+      SHARED_TEXT_OPTS.color = color
+      SHARED_TEXT_OPTS.lineWidth = lw * (1.25 + glow * 0.45)
+      SHARED_TEXT_OPTS.trackingEm = 0.14
+      drawVectorPathText(ctx, glyph, rx, ry, fontSize, 'gothic', SHARED_TEXT_OPTS)
     }
   }
 }
@@ -890,6 +992,10 @@ function drawOrbitalAstrolabe(
     const hudColor = rgba(palette.secondaryRgb, isLight ? 0.52 : 0.5)
     const hudXRight = cx + minDim * 0.195
     const hudYTop = cy - minDim * 0.195
+    SHARED_TEXT_OPTS.color = hudColor
+    SHARED_TEXT_OPTS.lineWidth = lw * 1.1
+    SHARED_TEXT_OPTS.trackingEm = 0.14
+    SHARED_TEXT_OPTS.align = 'left'
     drawVectorPathText(
       ctx,
       `AZ  ${az.toFixed(1).padStart(5, '0')}°`,
@@ -897,12 +1003,7 @@ function drawOrbitalAstrolabe(
       hudYTop,
       fz,
       'hud',
-      {
-        align: 'left',
-        color: hudColor,
-        lineWidth: lw * 1.1,
-        trackingEm: 0.14
-      }
+      SHARED_TEXT_OPTS
     )
     drawVectorPathText(
       ctx,
@@ -911,13 +1012,9 @@ function drawOrbitalAstrolabe(
       hudYTop + fz * 1.5,
       fz,
       'hud',
-      {
-        align: 'left',
-        color: hudColor,
-        lineWidth: lw * 1.1,
-        trackingEm: 0.14
-      }
+      SHARED_TEXT_OPTS
     )
+    SHARED_TEXT_OPTS.align = 'right'
     drawVectorPathText(
       ctx,
       `ORB LOCK 0${String(closestOrbitIdx >= 0 ? closestOrbitIdx + 1 : 1)}`,
@@ -925,12 +1022,7 @@ function drawOrbitalAstrolabe(
       cy + minDim * 0.21,
       fz,
       'hud',
-      {
-        align: 'right',
-        color: hudColor,
-        lineWidth: lw * 1.1,
-        trackingEm: 0.14
-      }
+      SHARED_TEXT_OPTS
     )
   }
 }
@@ -1244,7 +1336,9 @@ function drawNeoTokyoSumiE(
 
   ctx.rotate(t * 0.055)
   ctx.beginPath()
-  ctx.setLineDash([minDim * 0.016, minDim * 0.014])
+  DASH_2[0] = minDim * 0.016
+  DASH_2[1] = minDim * 0.014
+  ctx.setLineDash(DASH_2)
   ctx.arc(0, 0, moonR * 0.87, 0, Math.PI * 2)
   ctx.strokeStyle = rgba(palette.secondaryRgb, isLight ? 0.55 : 0.5)
   ctx.lineWidth = lw * 1.05
@@ -1287,7 +1381,8 @@ function drawNeoTokyoSumiE(
   ctx.fillStyle = rgba(palette.secondaryRgb, isLight ? 0.85 : 0.88)
   ctx.fillRect(tx - gateW * 0.038, ty - gateH * 0.3, gateW * 0.076, gateH * 0.13)
 
-  for (const side of [-1, 1]) {
+  for (let sIdx = 0; sIdx < SIDES_PAIR.length; sIdx++) {
+    const side = SIDES_PAIR[sIdx] ?? 1
     ctx.beginPath()
     ctx.moveTo(tx + side * gateW * 0.27, ty - gateH * 0.32)
     ctx.lineTo(tx + side * gateW * 0.3, ty + gateH * 0.46)
@@ -1481,7 +1576,8 @@ function drawSacredAlchemyMandala(
 
   if (!preview) {
     const pillarX = minDim * 0.66
-    for (const side of [-1, 1]) {
+    for (let sIdx = 0; sIdx < SIDES_PAIR.length; sIdx++) {
+      const side = SIDES_PAIR[sIdx] ?? 1
       const x = cx + side * pillarX
       if (x < 24 || x > w - 24) continue
       ctx.save()
@@ -1527,7 +1623,9 @@ function drawSacredAlchemyMandala(
   ctx.save()
   ctx.rotate(-t * 0.04)
   ctx.beginPath()
-  ctx.setLineDash([minDim * 0.012, minDim * 0.011])
+  DASH_2[0] = minDim * 0.012
+  DASH_2[1] = minDim * 0.011
+  ctx.setLineDash(DASH_2)
   ctx.arc(0, 0, outerR * 0.84, 0, Math.PI * 2)
   ctx.strokeStyle = rgba(palette.secondaryRgb, isLight ? 0.56 : 0.52)
   ctx.lineWidth = lw * 1.15
@@ -1635,18 +1733,12 @@ function drawSacredAlchemyMandala(
   if (!preview) {
     const fz = Math.max(12, Math.round(minDim * 0.0175))
     const inscColor = rgba(palette.secondaryRgb, isLight ? 0.72 : 0.7)
-    drawVectorPathText(ctx, 'SOLVE · ET · COAGULA', 0, -outerR - fz * 1.45, fz, 'lapidary', {
-      align: 'center',
-      color: inscColor,
-      lineWidth: lw * 1.15,
-      trackingEm: 0.24
-    })
-    drawVectorPathText(ctx, 'IGNIS · AER · AQUA · TERRA', 0, outerR + fz * 1.45, fz, 'lapidary', {
-      align: 'center',
-      color: inscColor,
-      lineWidth: lw * 1.15,
-      trackingEm: 0.24
-    })
+    SHARED_TEXT_OPTS.align = 'center'
+    SHARED_TEXT_OPTS.color = inscColor
+    SHARED_TEXT_OPTS.lineWidth = lw * 1.15
+    SHARED_TEXT_OPTS.trackingEm = 0.24
+    drawVectorPathText(ctx, 'SOLVE · ET · COAGULA', 0, -outerR - fz * 1.45, fz, 'lapidary', SHARED_TEXT_OPTS)
+    drawVectorPathText(ctx, 'IGNIS · AER · AQUA · TERRA', 0, outerR + fz * 1.45, fz, 'lapidary', SHARED_TEXT_OPTS)
   }
 
   ctx.restore()
@@ -1691,23 +1783,36 @@ function drawKineticSilk(
     ctx.lineTo(xs[n - 1] ?? x0, ys[n - 1] ?? y0)
   }
 
+  const hot = getHotGradState(ctx)
+  const cw = Math.max(1, Math.round(w))
+  const ch = Math.max(1, Math.round(h))
+  if (hot.silkW !== cw || hot.silkH !== ch || hot.silkPalette !== palette) {
+    hot.silkW = cw
+    hot.silkH = ch
+    hot.silkPalette = palette
+    hot.silkAuraGrad = null
+    hot.silkCounterGrads.fill(undefined)
+    hot.silkMainGrads.fill(undefined)
+  }
+
   if (!preview) {
     const auraAlpha = isLight ? 0.055 : 0.08
     const auraR = diag * 0.44
-    const auraKey = `silk-aura:${palette.cacheTag}:${String(Math.round(auraR))}`
-    const auraGrad = getCachedGradient(ctx, auraKey, () => {
+    const roundedAuraR = Math.round(auraR)
+    if (hot.silkAuraGrad === null || hot.silkAuraR !== roundedAuraR) {
       const g = ctx.createRadialGradient(0, 0, 0, 0, 0, auraR)
       g.addColorStop(0, rgba(palette.primaryRgb, auraAlpha))
       g.addColorStop(0.55, rgba(palette.secondaryRgb, auraAlpha * 0.42))
       g.addColorStop(1, rgba(palette.primaryRgb, 0))
-      return g
-    })
+      hot.silkAuraR = roundedAuraR
+      hot.silkAuraGrad = g
+    }
     ctx.save()
     ctx.translate(
       w * 0.56 + Math.sin(t * 0.22) * w * 0.04,
       h * 0.46 + Math.cos(t * 0.19) * h * 0.03
     )
-    ctx.fillStyle = auraGrad
+    ctx.fillStyle = hot.silkAuraGrad
     ctx.fillRect(-auraR, -auraR, auraR * 2, auraR * 2)
     ctx.restore()
   }
@@ -1723,7 +1828,6 @@ function drawKineticSilk(
   ctx.lineJoin = 'round'
   const counterCount = 7
   const counterStrokeAlpha = isLight ? 0.42 : 0.34
-  const dimTag = `${String(Math.round(w))}x${String(Math.round(h))}:${palette.cacheTag}`
 
   for (let i = 0; i < counterCount; i++) {
     const frac = (i + 0.5) / counterCount
@@ -1736,15 +1840,15 @@ function drawKineticSilk(
       drift
     const counterSide = counterYAtPtr >= py ? 1 : -1
 
-    const gradKey = `silk-c:${dimTag}:${String(i)}`
-    const grad = getCachedGradient(ctx, gradKey, () => {
-      const g = ctx.createLinearGradient(0, baseY, w, baseY + h * 0.24)
-      g.addColorStop(0, rgba(palette.secondaryRgb, 0))
-      g.addColorStop(0.18, rgba(palette.secondaryRgb, counterStrokeAlpha))
-      g.addColorStop(0.82, rgba(palette.secondaryRgb, counterStrokeAlpha))
-      g.addColorStop(1, rgba(palette.secondaryRgb, 0))
-      return g
-    })
+    let grad = hot.silkCounterGrads[i]
+    if (!grad) {
+      grad = ctx.createLinearGradient(0, baseY, w, baseY + h * 0.24)
+      grad.addColorStop(0, rgba(palette.secondaryRgb, 0))
+      grad.addColorStop(0.18, rgba(palette.secondaryRgb, counterStrokeAlpha))
+      grad.addColorStop(0.82, rgba(palette.secondaryRgb, counterStrokeAlpha))
+      grad.addColorStop(1, rgba(palette.secondaryRgb, 0))
+      hot.silkCounterGrads[i] = grad
+    }
 
     for (let s = 0; s <= samples; s++) {
       const u = s / samples
@@ -1803,16 +1907,16 @@ function drawKineticSilk(
       Math.sin(ptrU * 4.3 * Math.PI - t * 0.34 + i * 0.37) * (amp * 0.24)
     const strandSide = strandYAtPtr >= py ? 1 : -1
 
-    const gradKey = `silk-m:${dimTag}:${String(i)}`
-    const grad = getCachedGradient(ctx, gradKey, () => {
-      const g = ctx.createLinearGradient(0, baseY + h * 0.16, w, baseY - h * 0.22)
-      g.addColorStop(0, rgba(rgb, 0))
-      g.addColorStop(0.14, rgba(rgb, baseAlpha * 0.72))
-      g.addColorStop(0.5, rgba(rgb, baseAlpha))
-      g.addColorStop(0.86, rgba(rgb, baseAlpha * 0.72))
-      g.addColorStop(1, rgba(rgb, 0))
-      return g
-    })
+    let grad = hot.silkMainGrads[i]
+    if (!grad) {
+      grad = ctx.createLinearGradient(0, baseY + h * 0.16, w, baseY - h * 0.22)
+      grad.addColorStop(0, rgba(rgb, 0))
+      grad.addColorStop(0.14, rgba(rgb, baseAlpha * 0.72))
+      grad.addColorStop(0.5, rgba(rgb, baseAlpha))
+      grad.addColorStop(0.86, rgba(rgb, baseAlpha * 0.72))
+      grad.addColorStop(1, rgba(rgb, 0))
+      hot.silkMainGrads[i] = grad
+    }
 
     let maxBend = 0
     let crestIdx = 0
@@ -1933,7 +2037,7 @@ export function renderWallpaperThumbnail(
     accent,
     customAccentHex,
     2.4,
-    { nx: 0.5, ny: 0.5, active: 0, vx: 0, vy: 0 },
+    THUMB_POINTER_STATE,
     true
   )
 }

@@ -9,6 +9,7 @@ import {
   type CSSProperties
 } from 'react'
 import { createPortal } from 'react-dom'
+import { masterFrameScheduler } from '../utils/frameScheduler'
 import { computeInfoCluePlacement } from '../utils/infoCluePosition'
 
 type CluePhase = 'closed' | 'entering' | 'open' | 'exiting'
@@ -103,6 +104,7 @@ export const InfoClue = memo(function InfoClue({
 
   const triggerRef = useRef<HTMLButtonElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
+  const cardHeightRef = useRef<number>(148)
   const enterRafRef = useRef<number | null>(null)
   const exitTimerRef = useRef<number | null>(null)
   const hoverCloseTimerRef = useRef<number | null>(null)
@@ -122,12 +124,15 @@ export const InfoClue = memo(function InfoClue({
     }
   }, [])
 
-  const syncPosition = useCallback(() => {
+  const syncPosition = useCallback((measureCardDom = false) => {
     const trigger = triggerRef.current
     if (!trigger || typeof window === 'undefined') return
     const trigRect = trigger.getBoundingClientRect()
     const cardEl = cardRef.current
-    const measuredHeight = cardEl ? Math.max(88, cardEl.offsetHeight) : 148
+    if (measureCardDom && cardEl) {
+      cardHeightRef.current = Math.max(88, cardEl.offsetHeight)
+    }
+    const measuredHeight = cardEl ? Math.max(88, cardHeightRef.current) : 148
     const computed = computeInfoCluePlacement({
       trigger: trigRect,
       cardWidth: 312,
@@ -161,9 +166,10 @@ export const InfoClue = memo(function InfoClue({
           hoverCloseTimerRef.current = null
         }
         const instantFlag = clueState.instant
+        cardHeightRef.current = 148
         setIsInstant(instantFlag)
-        syncPosition()
-        if (instantFlag) {
+        syncPosition(false)
+        if (instantFlag || (typeof document !== 'undefined' && document.hidden)) {
           setPhase('open')
         } else {
           setPhase('entering')
@@ -208,11 +214,34 @@ export const InfoClue = memo(function InfoClue({
 
   useLayoutEffect(() => {
     if (phase === 'closed') return
-    syncPosition()
+    syncPosition(true)
   }, [phase, title, body, bullets, syncPosition])
 
   useEffect(() => {
     if (phase === 'closed') return
+
+    const cardEl = cardRef.current
+    const ro =
+      cardEl && typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver((entries) => {
+            const h = entries[0]?.borderBoxSize?.[0]?.blockSize ?? entries[0]?.contentRect.height ?? 0
+            if (h > 40) {
+              cardHeightRef.current = Math.max(88, Math.round(h))
+            }
+          })
+        : null
+    if (cardEl && ro) {
+      ro.observe(cardEl)
+    }
+
+    const readSub = masterFrameScheduler.subscribe(
+      'READ_LAYOUT',
+      () => {
+        readSub.setActive(false)
+        syncPosition(false)
+      },
+      false
+    )
 
     const onKeyDown = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') {
@@ -231,7 +260,7 @@ export const InfoClue = memo(function InfoClue({
     }
 
     const onViewportChange = (): void => {
-      syncPosition()
+      readSub.setActive(true)
     }
 
     window.addEventListener('keydown', onKeyDown)
@@ -240,6 +269,8 @@ export const InfoClue = memo(function InfoClue({
     window.addEventListener('scroll', onViewportChange, { passive: true, capture: true })
 
     return () => {
+      ro?.disconnect()
+      readSub.unsubscribe()
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('pointerdown', onPointerDown)
       window.removeEventListener('resize', onViewportChange)

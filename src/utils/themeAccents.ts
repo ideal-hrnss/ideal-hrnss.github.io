@@ -615,10 +615,20 @@ export function applySiteAccentTokens(
     delete root.dataset.customAccentHex
   }
 
-  const vars = generateSiteAccentCssVariables(mode, accent, cleanHex)
-  for (const [key, value] of Object.entries(vars)) {
-    root.style.setProperty(key, value)
+  const t = resolveSiteAccentTokens(mode, accent, cleanHex)
+  const setIfChanged = (prop: string, val: string): void => {
+    if (root.style.getPropertyValue(prop) !== val) {
+      root.style.setProperty(prop, val)
+    }
   }
+  setIfChanged('--accent', t.accent)
+  setIfChanged('--accent-ink', t.accentInk)
+  setIfChanged('--accent-on', t.accentOn)
+  setIfChanged('--accent-soft', t.accentSoft)
+  setIfChanged('--accent-border', t.accentBorder)
+  setIfChanged('--accent-glow', t.accentGlow)
+  setIfChanged('--accent-deep', t.accentDeep)
+  setIfChanged('--logo-core', t.logoCore)
 
-  return resolveSiteAccentTokens(mode, accent, cleanHex)
+  return t
 }

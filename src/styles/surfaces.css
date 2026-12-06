@@ -78,8 +78,14 @@ code {
   display: block;
 }
 
-/* Когда WebGL2 активен в Liquid Glass на первом экране, шапку целиком рисует WebGL2-линза Снелла (0 двойных рамок и 0 двойного blur!), а при скролле включается плотная матовая защита над проезжающим текстом */
-html[data-lg-webgl='1']:not([data-scrolled='1']) .site-header {
+html[data-lg-webgl='0'] .site-glass-webgl-canvas,
+html[data-webgl-glass='fallback'] .site-glass-webgl-canvas {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Когда WebGL2 активен в Liquid Glass на первом экране, шапку целиком рисует WebGL2-линза Снелла (0 двойных рамок и 0 двойного blur!), а при скролле или потере WebGL2-контекста включается плотный матовый CSS-фолбек */
+html[data-lg-webgl='1']:not([data-webgl-glass='fallback']):not([data-scrolled='1']) .site-header {
   background: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -87,7 +93,7 @@ html[data-lg-webgl='1']:not([data-scrolled='1']) .site-header {
   box-shadow: none;
 }
 
-html[data-lg-webgl='1'][data-scrolled='1'] .site-header {
+html[data-lg-webgl='1']:not([data-webgl-glass='fallback'])[data-scrolled='1'] .site-header {
   background: var(--glass-header);
   backdrop-filter: blur(14px) saturate(140%);
   -webkit-backdrop-filter: blur(14px) saturate(140%);
@@ -95,11 +101,11 @@ html[data-lg-webgl='1'][data-scrolled='1'] .site-header {
   box-shadow: var(--glass-bevel);
 }
 
-html[data-lg-webgl='1'] .preview-window,
-html[data-lg-webgl='1'] .bento-card,
-html[data-lg-webgl='1'] .pricing-card,
-html[data-lg-webgl='1'] .donate-banner,
-html[data-lg-webgl='1'] .site-footer {
+html[data-lg-webgl='1']:not([data-webgl-glass='fallback']) .preview-window,
+html[data-lg-webgl='1']:not([data-webgl-glass='fallback']) .bento-card,
+html[data-lg-webgl='1']:not([data-webgl-glass='fallback']) .pricing-card,
+html[data-lg-webgl='1']:not([data-webgl-glass='fallback']) .donate-banner,
+html[data-lg-webgl='1']:not([data-webgl-glass='fallback']) .site-footer {
   background: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -107,12 +113,20 @@ html[data-lg-webgl='1'] .site-footer {
   box-shadow: none;
 }
 
-html[data-lg-webgl='1'] .preview-window::before,
-html[data-lg-webgl='1'] .bento-card::before,
-html[data-lg-webgl='1'] .pricing-card::before,
-html[data-lg-webgl='1'] .donate-banner::before,
-html[data-lg-webgl='1'] .site-footer::before {
+html[data-lg-webgl='1']:not([data-webgl-glass='fallback']) .preview-window::before,
+html[data-lg-webgl='1']:not([data-webgl-glass='fallback']) .bento-card::before,
+html[data-lg-webgl='1']:not([data-webgl-glass='fallback']) .pricing-card::before,
+html[data-lg-webgl='1']:not([data-webgl-glass='fallback']) .donate-banner::before,
+html[data-lg-webgl='1']:not([data-webgl-glass='fallback']) .site-footer::before {
   display: none;
+}
+
+html[data-lg-webgl='0'] .pricing-card--featured,
+html[data-webgl-glass='fallback'] .pricing-card--featured {
+  border-color: var(--accent-border);
+  box-shadow:
+    var(--glass-bevel),
+    inset 0 0 0 0.5px var(--accent-soft);
 }
 
 /* ── Liquid Glass Surfaces ── */

@@ -410,15 +410,24 @@ export function measureVectorTextWidth(
 ): number {
   const table = resolveGlyphTable(style)
   const scale = fontSizePx / 100
-  const chars = Array.from(text)
+  const len = text.length
   let totalUnits = 0
-  for (let i = 0; i < chars.length; i++) {
-    const ch = chars[i] ?? ''
-    const def = table[ch] ?? table[ch.toUpperCase()]
-    totalUnits += def ? def.width : 46
-    if (i < chars.length - 1) {
-      totalUnits += trackingEm * 100
+  let glyphCount = 0
+  for (let i = 0; i < len; i++) {
+    const code = text.charCodeAt(i)
+    let ch: string
+    if (code >= 0xd800 && code <= 0xdbff && i + 1 < len) {
+      ch = text.slice(i, i + 2)
+      i += 1
+    } else {
+      ch = text.charAt(i)
     }
+    const def = table[ch] ?? (code >= 97 && code <= 122 ? table[ch.toUpperCase()] : undefined)
+    totalUnits += def ? def.width : 46
+    glyphCount += 1
+  }
+  if (glyphCount > 1) {
+    totalUnits += (glyphCount - 1) * trackingEm * 100
   }
   return totalUnits * scale
 }
@@ -472,9 +481,17 @@ export function drawVectorPathText(
   ctx.lineWidth = Math.max(0.75, opts.lineWidth) / Math.max(0.001, scale)
 
   let cursorX = startX
-  const chars = Array.from(text)
-  for (const ch of chars) {
-    const def = table[ch] ?? table[ch.toUpperCase()]
+  const len = text.length
+  for (let i = 0; i < len; i++) {
+    const code = text.charCodeAt(i)
+    let ch: string
+    if (code >= 0xd800 && code <= 0xdbff && i + 1 < len) {
+      ch = text.slice(i, i + 2)
+      i += 1
+    } else {
+      ch = text.charAt(i)
+    }
+    const def = table[ch] ?? (code >= 97 && code <= 122 ? table[ch.toUpperCase()] : undefined)
     if (!def) {
       cursorX += (46 + tracking) * scale
       continue
@@ -482,14 +499,18 @@ export function drawVectorPathText(
     ctx.save()
     ctx.translate(cursorX, startY)
     ctx.scale(scale, scale)
-    for (const d of def.paths) {
+    for (let p = 0; p < def.paths.length; p++) {
+      const d = def.paths[p]
+      if (!d) continue
       const p2d = getCachedPath2D(d)
       if (p2d) {
         ctx.stroke(p2d)
       }
     }
     if (def.fillPaths) {
-      for (const d of def.fillPaths) {
+      for (let p = 0; p < def.fillPaths.length; p++) {
+        const d = def.fillPaths[p]
+        if (!d) continue
         const p2d = getCachedPath2D(d)
         if (p2d) {
           ctx.fill(p2d)

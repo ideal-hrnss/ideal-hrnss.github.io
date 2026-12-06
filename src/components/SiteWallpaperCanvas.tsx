@@ -6,7 +6,7 @@ import {
   registerWallpaperCanvas,
   setWallpaperCssSize
 } from '../utils/surfaceMorphBus'
-import { drawSiteWallpaper, type WallpaperPointerState } from '../utils/wallpapers'
+import { drawSiteWallpaper, getWallpaperPalette, type WallpaperPointerState } from '../utils/wallpapers'
 
 export interface SiteWallpaperCanvasProps {
   wallpaperId: WallpaperId
@@ -35,6 +35,8 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
 
   useEffect(() => {
     propsRef.current = { wallpaperId, themeMode, themeAccent, customAccentHex }
+    // Прогреваем кэш палитры и RGBA LUT сразу при смене настройки вне горячего rAF
+    getWallpaperPalette(themeMode, themeAccent, customAccentHex, wallpaperId)
     redrawRef.current()
   }, [wallpaperId, themeMode, themeAccent, customAccentHex])
 
@@ -66,21 +68,48 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
 
     let width = 1
     let height = 1
+    let canvasLeft = 0
+    let canvasTop = 0
     let lockedWidth = 0
     let lockedHeight = 0
     let dpr = 1
     let lastElapsedSec = 0
     let bufferResizes = 0
+    let resizeDirty = false
+    let forceUnlockNext = false
+    let needsStaticPaint = false
+    let pendingStyleHeight: string | null = null
     canvas.dataset.bufferResizes = '0'
 
     const targetPtr = { nx: 0.5, ny: 0.5, active: 0 }
     const smoothPtr: WallpaperPointerState = { nx: 0.5, ny: 0.5, active: 0, vx: 0, vy: 0 }
 
-    const resize = (forceUnlock = false): boolean => {
-      if (forceUnlock) {
-        canvas.style.height = ''
+    const initialProps = propsRef.current
+    getWallpaperPalette(
+      initialProps.themeMode,
+      initialProps.themeAccent,
+      initialProps.customAccentHex,
+      initialProps.wallpaperId
+    )
+
+    const applyPendingStyleHeight = (): void => {
+      if (pendingStyleHeight === null) return
+      const targetStyle = pendingStyleHeight
+      pendingStyleHeight = null
+      if (canvas.style.height !== targetStyle) {
+        canvas.style.height = targetStyle
       }
-      const rect = canvas.getBoundingClientRect()
+    }
+
+    /**
+     * Замер геометрии через родительский `.site-backdrop-layer` (`height: 100lvh`):
+     * строго 1 чтение без мутаций `canvas.style.height` до чтения -> 0 Forced Synchronous Reflow.
+     */
+    const readAndResizeBuffer = (forceUnlock: boolean): boolean => {
+      const host = canvas.parentElement ?? canvas
+      const rect = host.getBoundingClientRect()
+      canvasLeft = rect.left
+      canvasTop = rect.top
       const measuredW = Math.max(
         1,
         Math.round(rect.width || document.documentElement.clientWidth || window.innerWidth)
@@ -89,7 +118,7 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
         1,
         Math.round(window.innerHeight || document.documentElement.clientHeight || 1)
       )
-      const measuredH = Math.max(1, Math.round(rect.height || viewportH), viewportH)
+      const naturalH = Math.max(1, Math.round(rect.height || viewportH), viewportH)
       isTouchViewport = coarsePointerQuery?.matches === true || measuredW < 768
 
       let cssW = measuredW
@@ -99,32 +128,21 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
         if (!forceUnlock && lockedWidth > 0 && Math.abs(measuredW - lockedWidth) <= 2) {
           // На мобильных / тач-устройствах при неизменной ширине не уменьшаем ни буфер, ни CSS-высоту холста
           cssW = lockedWidth
-          cssH = Math.max(lockedHeight, measuredH)
+          cssH = Math.max(lockedHeight, naturalH)
           lockedHeight = cssH
         } else {
-          canvas.style.height = ''
-          const freshRect = canvas.getBoundingClientRect()
-          cssW = Math.max(
-            1,
-            Math.round(freshRect.width || document.documentElement.clientWidth || window.innerWidth)
-          )
-          cssH = Math.max(1, Math.round(freshRect.height || viewportH), viewportH)
+          cssW = measuredW
+          cssH = naturalH
           lockedWidth = cssW
           lockedHeight = cssH
         }
         const targetStyleH = `${String(cssH)}px`
         if (canvas.style.height !== targetStyleH) {
-          canvas.style.height = targetStyleH
+          pendingStyleHeight = targetStyleH
         }
       } else {
         if (canvas.style.height !== '') {
-          canvas.style.height = ''
-          const freshRect = canvas.getBoundingClientRect()
-          cssW = Math.max(
-            1,
-            Math.round(freshRect.width || document.documentElement.clientWidth || window.innerWidth)
-          )
-          cssH = Math.max(1, Math.round(freshRect.height || viewportH))
+          pendingStyleHeight = ''
         }
         lockedWidth = cssW
         lockedHeight = cssH
@@ -181,9 +199,41 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
 
     const shouldAnimate = (): boolean => inViewport && !reducedMotion
 
-    const subscription = masterFrameScheduler.subscribe(
+    const readSub = masterFrameScheduler.subscribe(
+      'READ_LAYOUT',
+      () => {
+        if (!resizeDirty) {
+          readSub.setActive(false)
+          return
+        }
+        const unlock = forceUnlockNext
+        resizeDirty = false
+        forceUnlockNext = false
+        const changed = readAndResizeBuffer(unlock)
+        if (pendingStyleHeight !== null) {
+          writeSub.setActive(true)
+        }
+        if (changed && !shouldAnimate()) {
+          needsStaticPaint = true
+          drawSub.setActive(true)
+        }
+        readSub.setActive(false)
+      },
+      false
+    )
+
+    const drawSub = masterFrameScheduler.subscribe(
       'DRAW_BACKDROP',
       ({ dtSec, elapsedSec }) => {
+        if (!shouldAnimate()) {
+          if (needsStaticPaint) {
+            needsStaticPaint = false
+            paint(reducedMotion ? 0 : lastElapsedSec, finePointer ? smoothPtr : RESTING_POINTER)
+          }
+          drawSub.setActive(false)
+          return
+        }
+        needsStaticPaint = false
         if (finePointer) {
           const prevNx = smoothPtr.nx
           const prevNy = smoothPtr.ny
@@ -211,30 +261,40 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
       false
     )
 
+    const writeSub = masterFrameScheduler.subscribe(
+      'WRITE_DOM',
+      () => {
+        applyPendingStyleHeight()
+        writeSub.setActive(false)
+      },
+      false
+    )
+
     const syncRunningState = (): void => {
       const active = shouldAnimate()
-      subscription.setActive(active)
+      drawSub.setActive(active)
       canvas.dataset.animated = active ? '1' : '0'
-      if (!active) {
+      if (!active && (typeof document === 'undefined' || !document.hidden)) {
         paint(reducedMotion ? 0 : lastElapsedSec, RESTING_POINTER)
       }
     }
 
     redrawRef.current = () => {
-      if (!shouldAnimate() || (typeof document !== 'undefined' && document.hidden)) {
-        if (typeof document === 'undefined' || !document.hidden) {
-          paint(reducedMotion ? 0 : lastElapsedSec, RESTING_POINTER)
-        }
+      if (typeof document !== 'undefined' && document.hidden) {
+        return
+      }
+      if (!shouldAnimate()) {
+        paint(reducedMotion ? 0 : lastElapsedSec, RESTING_POINTER)
       }
     }
 
     const onPointerMove = (e: PointerEvent): void => {
       if (!finePointer || reducedMotion || e.pointerType !== 'mouse') return
-      const rect = canvas.getBoundingClientRect()
-      const w = Math.max(1, rect.width || width)
-      const h = Math.max(1, rect.height || height)
-      targetPtr.nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / w))
-      targetPtr.ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / h))
+      if (typeof document !== 'undefined' && document.hidden) return
+      const w = Math.max(1, width)
+      const h = Math.max(1, height)
+      targetPtr.nx = Math.max(0, Math.min(1, (e.clientX - canvasLeft) / w))
+      targetPtr.ny = Math.max(0, Math.min(1, (e.clientY - canvasTop) / h))
       targetPtr.active = 1
     }
 
@@ -244,17 +304,22 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
       targetPtr.active = 0
     }
 
-    const onResize = (): void => {
-      if (resize(false)) {
-        paint(reducedMotion ? 0 : lastElapsedSec, finePointer ? smoothPtr : RESTING_POINTER)
+    const scheduleResize = (forceUnlock: boolean): void => {
+      resizeDirty = true
+      if (forceUnlock) {
+        lockedWidth = 0
+        lockedHeight = 0
+        forceUnlockNext = true
       }
+      readSub.setActive(true)
+    }
+
+    const onResize = (): void => {
+      scheduleResize(false)
     }
 
     const onOrientationChange = (): void => {
-      lockedWidth = 0
-      lockedHeight = 0
-      resize(true)
-      paint(reducedMotion ? 0 : lastElapsedSec, finePointer ? smoothPtr : RESTING_POINTER)
+      scheduleResize(true)
     }
 
     const onReducedMotionChange = (e: MediaQueryListEvent): void => {
@@ -283,14 +348,21 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
     }
 
     let resizeObserver: ResizeObserver | null = null
+    let skipInitialRo = true
     if (typeof ResizeObserver !== 'undefined') {
       resizeObserver = new ResizeObserver(() => {
-        onResize()
+        if (skipInitialRo) {
+          skipInitialRo = false
+          return
+        }
+        scheduleResize(false)
       })
-      resizeObserver.observe(canvas)
+      resizeObserver.observe(canvas.parentElement ?? canvas)
     }
 
-    resize(true)
+    // Однократная стартовая инициализация при монтировании
+    readAndResizeBuffer(true)
+    applyPendingStyleHeight()
     paint(0, RESTING_POINTER)
     syncRunningState()
 
@@ -304,7 +376,9 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
     return () => {
       redrawRef.current = () => undefined
       registerWallpaperCanvas(null)
-      subscription.unsubscribe()
+      readSub.unsubscribe()
+      drawSub.unsubscribe()
+      writeSub.unsubscribe()
       observer?.disconnect()
       resizeObserver?.disconnect()
       window.removeEventListener('pointermove', onPointerMove)

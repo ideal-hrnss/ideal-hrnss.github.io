@@ -1,6 +1,7 @@
 import {
   memo,
   useCallback,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -72,19 +73,41 @@ const HsvTrackSlider = memo(function HsvTrackSlider({
 }: HsvTrackSliderProps): React.JSX.Element {
   const trackRef = useRef<HTMLDivElement>(null)
   const activePointerIdRef = useRef<number | null>(null)
+  const dragBoundsRef = useRef<{ left: number; width: number } | null>(null)
+
+  useEffect(() => {
+    const el = trackRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => {
+      dragBoundsRef.current = null
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  const measureTrackBounds = useCallback((): { left: number; width: number } | null => {
+    const el = trackRef.current
+    if (!el) return null
+    const rect = el.getBoundingClientRect()
+    if (rect.width <= 1) return null
+    const bounds = { left: rect.left, width: rect.width }
+    dragBoundsRef.current = bounds
+    return bounds
+  }, [])
 
   const resolveFromClientX = useCallback(
-    (clientX: number): number => {
-      const el = trackRef.current
-      if (!el) return value
-      const rect = el.getBoundingClientRect()
-      if (rect.width <= 1) return value
-      const thumbPad = Math.min(11, rect.width * 0.1)
-      const usableWidth = Math.max(1, rect.width - thumbPad * 2)
-      const ratio = Math.max(0, Math.min(1, (clientX - (rect.left + thumbPad)) / usableWidth))
+    (clientX: number, useCachedBounds: boolean): number => {
+      const bounds =
+        useCachedBounds && dragBoundsRef.current !== null
+          ? dragBoundsRef.current
+          : measureTrackBounds()
+      if (!bounds || bounds.width <= 1) return value
+      const thumbPad = Math.min(11, bounds.width * 0.1)
+      const usableWidth = Math.max(1, bounds.width - thumbPad * 2)
+      const ratio = Math.max(0, Math.min(1, (clientX - (bounds.left + thumbPad)) / usableWidth))
       return Math.round(min + ratio * (max - min))
     },
-    [min, max, value]
+    [measureTrackBounds, min, max, value]
   )
 
   const handlePointerDown = useCallback(
@@ -93,20 +116,21 @@ const HsvTrackSlider = memo(function HsvTrackSlider({
       e.preventDefault()
       e.currentTarget.focus({ preventScroll: true })
       activePointerIdRef.current = e.pointerId
+      measureTrackBounds()
       try {
         e.currentTarget.setPointerCapture(e.pointerId)
       } catch {
         // synthetic pointer event without active capture target
       }
-      onChange(resolveFromClientX(e.clientX))
+      onChange(resolveFromClientX(e.clientX, true))
     },
-    [onChange, resolveFromClientX]
+    [measureTrackBounds, onChange, resolveFromClientX]
   )
 
   const handlePointerMove = useCallback(
     (e: PointerEvent<HTMLDivElement>) => {
       if (activePointerIdRef.current !== e.pointerId) return
-      const next = resolveFromClientX(e.clientX)
+      const next = resolveFromClientX(e.clientX, true)
       if (next === value) return
       onChange(next)
     },
@@ -116,6 +140,7 @@ const HsvTrackSlider = memo(function HsvTrackSlider({
   const finishPointerDrag = useCallback((e: PointerEvent<HTMLDivElement>) => {
     if (activePointerIdRef.current !== e.pointerId) return
     activePointerIdRef.current = null
+    dragBoundsRef.current = null
     try {
       if (e.currentTarget.hasPointerCapture(e.pointerId)) {
         e.currentTarget.releasePointerCapture(e.pointerId)
@@ -127,6 +152,7 @@ const HsvTrackSlider = memo(function HsvTrackSlider({
 
   const handleLostCapture = useCallback(() => {
     activePointerIdRef.current = null
+    dragBoundsRef.current = null
   }, [])
 
   const handleKeyDown = useCallback(

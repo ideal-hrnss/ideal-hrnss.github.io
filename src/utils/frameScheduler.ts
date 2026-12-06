@@ -26,6 +26,12 @@ interface Subscription {
   active: boolean
 }
 
+interface MutableFrameContext {
+  now: number
+  dtSec: number
+  elapsedSec: number
+}
+
 const PHASE_ORDER: readonly FramePhase[] = [
   'READ_LAYOUT',
   'DRAW_BACKDROP',
@@ -33,19 +39,43 @@ const PHASE_ORDER: readonly FramePhase[] = [
   'WRITE_DOM'
 ] as const
 
+function isDocumentHiddenNow(): boolean {
+  if (typeof document === 'undefined') return false
+  return document.hidden === true || document.visibilityState === 'hidden'
+}
+
 export class MasterFrameScheduler {
   private readonly subscriptions = new Map<number, Subscription>()
+  private readonly readTasks: Subscription[] = []
+  private readonly backdropTasks: Subscription[] = []
+  private readonly compositeTasks: Subscription[] = []
+  private readonly writeTasks: Subscription[] = []
+  private readonly sharedCtx: MutableFrameContext = {
+    now: 0,
+    dtSec: 1 / 60,
+    elapsedSec: 0
+  }
   private nextId = 1
+  private activeCount = 0
   private rafId: number | null = null
   private lastFrameMs = 0
   private pausedAtMs = 0
   private originMs = 0
   private hidden = false
   private visibilityAttached = false
+  private currentPhase: FramePhase | null = null
+  private tickCount = 0
 
   private readonly onVisibilityChange = (): void => {
-    const isHidden = typeof document !== 'undefined' && document.hidden
-    this.setHidden(isHidden)
+    this.setHidden(isDocumentHiddenNow())
+  }
+
+  private readonly onPageHide = (): void => {
+    this.setHidden(true)
+  }
+
+  private readonly onPageShow = (): void => {
+    this.setHidden(isDocumentHiddenNow())
   }
 
   private ensureVisibilityListener(): void {
@@ -53,9 +83,26 @@ export class MasterFrameScheduler {
     if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') {
       return
     }
-    this.hidden = document.hidden
+    this.hidden = isDocumentHiddenNow()
     document.addEventListener('visibilitychange', this.onVisibilityChange)
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('pagehide', this.onPageHide)
+      window.addEventListener('pageshow', this.onPageShow)
+    }
     this.visibilityAttached = true
+  }
+
+  private getPhaseBucket(phase: FramePhase): Subscription[] {
+    switch (phase) {
+      case 'READ_LAYOUT':
+        return this.readTasks
+      case 'DRAW_BACKDROP':
+        return this.backdropTasks
+      case 'COMPOSITE_FX':
+        return this.compositeTasks
+      case 'WRITE_DOM':
+        return this.writeTasks
+    }
   }
 
   public setHidden(isHidden: boolean): void {
@@ -63,9 +110,24 @@ export class MasterFrameScheduler {
     this.hidden = isHidden
     if (isHidden) {
       this.stopLoop(this.getNow())
-    } else if (this.hasActiveTasks()) {
+    } else if (this.activeCount > 0) {
       this.startLoop()
     }
+  }
+
+  public isHidden(): boolean {
+    if (this.visibilityAttached) {
+      this.hidden = isDocumentHiddenNow() || this.hidden
+    }
+    return this.hidden
+  }
+
+  public getCurrentPhase(): FramePhase | null {
+    return this.currentPhase
+  }
+
+  public getTickCount(): number {
+    return this.tickCount
   }
 
   public subscribe(phase: FramePhase, callback: FrameTask, initiallyActive = true): {
@@ -73,6 +135,12 @@ export class MasterFrameScheduler {
     readonly unsubscribe: () => void
   } {
     this.ensureVisibilityListener()
+    if (this.visibilityAttached) {
+      const docHidden = isDocumentHiddenNow()
+      if (docHidden !== this.hidden) {
+        this.setHidden(docHidden)
+      }
+    }
     const id = this.nextId
     this.nextId += 1
     const sub: Subscription = {
@@ -82,6 +150,10 @@ export class MasterFrameScheduler {
       active: initiallyActive
     }
     this.subscriptions.set(id, sub)
+    this.getPhaseBucket(phase).push(sub)
+    if (initiallyActive) {
+      this.activeCount += 1
+    }
 
     if (initiallyActive && !this.hidden) {
       this.startLoop()
@@ -92,15 +164,34 @@ export class MasterFrameScheduler {
         const current = this.subscriptions.get(id)
         if (!current || current.active === active) return
         current.active = active
+        this.activeCount += active ? 1 : -1
+        if (this.activeCount < 0) this.activeCount = 0
+        if (this.visibilityAttached) {
+          const docHidden = isDocumentHiddenNow()
+          if (docHidden !== this.hidden) {
+            this.setHidden(docHidden)
+          }
+        }
         if (active && !this.hidden) {
           this.startLoop()
-        } else if (!this.hasActiveTasks()) {
+        } else if (this.activeCount === 0) {
           this.stopLoop(this.getNow())
         }
       },
       unsubscribe: () => {
+        const existing = this.subscriptions.get(id)
+        if (!existing) return
+        if (existing.active) {
+          existing.active = false
+          this.activeCount = Math.max(0, this.activeCount - 1)
+        }
         this.subscriptions.delete(id)
-        if (!this.hasActiveTasks()) {
+        const bucket = this.getPhaseBucket(phase)
+        const idx = bucket.indexOf(existing)
+        if (idx !== -1) {
+          bucket.splice(idx, 1)
+        }
+        if (this.activeCount === 0) {
           this.stopLoop(this.getNow())
         }
       }
@@ -108,11 +199,7 @@ export class MasterFrameScheduler {
   }
 
   public getActiveCount(): number {
-    let count = 0
-    for (const sub of this.subscriptions.values()) {
-      if (sub.active) count += 1
-    }
-    return count
+    return this.activeCount
   }
 
   public isRunning(): boolean {
@@ -133,35 +220,56 @@ export class MasterFrameScheduler {
         : 1 / 60
     this.lastFrameMs = now
     const elapsedSec = Math.max(0, (now - this.originMs) / 1000)
-    const frameCtx: FrameContext = { now, dtSec, elapsedSec }
 
-    for (const phase of PHASE_ORDER) {
-      for (const sub of this.subscriptions.values()) {
-        if (sub.active && sub.phase === phase) {
-          sub.callback(frameCtx)
+    const ctx = this.sharedCtx
+    ctx.now = now
+    ctx.dtSec = dtSec
+    ctx.elapsedSec = elapsedSec
+    this.tickCount += 1
+
+    try {
+      for (let p = 0; p < PHASE_ORDER.length; p++) {
+        const phase = PHASE_ORDER[p]
+        if (!phase) continue
+        this.currentPhase = phase
+        const bucket = this.getPhaseBucket(phase)
+        for (let i = 0; i < bucket.length; i++) {
+          const sub = bucket[i]
+          if (sub && sub.active) {
+            sub.callback(ctx)
+          }
         }
       }
+    } finally {
+      this.currentPhase = null
     }
   }
 
   public dispose(): void {
     this.stopLoop(this.getNow())
     this.subscriptions.clear()
+    this.readTasks.length = 0
+    this.backdropTasks.length = 0
+    this.compositeTasks.length = 0
+    this.writeTasks.length = 0
+    this.activeCount = 0
+    this.currentPhase = null
     if (
       this.visibilityAttached &&
       typeof document !== 'undefined' &&
       typeof document.removeEventListener === 'function'
     ) {
       document.removeEventListener('visibilitychange', this.onVisibilityChange)
+      if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+        window.removeEventListener('pagehide', this.onPageHide)
+        window.removeEventListener('pageshow', this.onPageShow)
+      }
       this.visibilityAttached = false
     }
   }
 
   private hasActiveTasks(): boolean {
-    for (const sub of this.subscriptions.values()) {
-      if (sub.active) return true
-    }
-    return false
+    return this.activeCount > 0
   }
 
   private getNow(): number {
@@ -172,6 +280,10 @@ export class MasterFrameScheduler {
 
   private startLoop(): void {
     if (this.rafId !== null || this.hidden || !this.hasActiveTasks()) return
+    if (this.visibilityAttached && isDocumentHiddenNow()) {
+      this.hidden = true
+      return
+    }
     if (typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') {
       return
     }
@@ -192,13 +304,19 @@ export class MasterFrameScheduler {
 
   private readonly tick = (now: number): void => {
     this.rafId = null
+    if (this.visibilityAttached && isDocumentHiddenNow()) {
+      this.hidden = true
+    }
     if (this.hidden || !this.hasActiveTasks()) {
       this.stopLoop(now)
       return
     }
     this.runSingleTick(now)
-    if (!this.hidden && this.hasActiveTasks() && typeof window !== 'undefined') {
+    if (!this.hidden && !isDocumentHiddenNow() && this.hasActiveTasks() && typeof window !== 'undefined') {
       this.rafId = window.requestAnimationFrame(this.tick)
+    } else if (isDocumentHiddenNow()) {
+      this.hidden = true
+      this.stopLoop(now)
     }
   }
 }

@@ -88,6 +88,9 @@ export const LegalDocumentModal = memo(function LegalDocumentModal({
       setRenderedSlug(activeSlug)
       setPhase((current) => {
         if (current === 'open') return 'open'
+        if (typeof document !== 'undefined' && document.hidden) {
+          return 'open'
+        }
         enterRafRef.current = window.requestAnimationFrame(() => {
           setPhase('open')
           enterRafRef.current = null

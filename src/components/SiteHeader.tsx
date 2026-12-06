@@ -17,6 +17,7 @@ import {
   type ThemeMode,
   type WallpaperId
 } from '../types/theme'
+import { masterFrameScheduler } from '../utils/frameScheduler'
 import { renderWallpaperThumbnail, WALLPAPER_CATALOG } from '../utils/wallpapers'
 import { CustomAccentPicker } from './CustomAccentPicker'
 import { IdealLogoMark } from './IdealLogoMark'
@@ -222,18 +223,46 @@ export const SiteHeader = memo(function SiteHeader({
   useEffect(() => {
     if (typeof window === 'undefined' || typeof document === 'undefined') return
     const root = document.documentElement
-    let prevScrolled = ''
-    const syncScrolled = (): void => {
-      const next = window.scrollY > 12 ? '1' : '0'
-      if (next !== prevScrolled) {
-        prevScrolled = next
-        root.dataset.scrolled = next
-      }
+    const initial = window.scrollY > 12 ? '1' : '0'
+    let prevScrolled = initial
+    let pendingScrolled: string | null = null
+    root.dataset.scrolled = initial
+
+    const readSub = masterFrameScheduler.subscribe(
+      'READ_LAYOUT',
+      () => {
+        const next = window.scrollY > 12 ? '1' : '0'
+        if (next !== prevScrolled) {
+          prevScrolled = next
+          pendingScrolled = next
+          writeSub.setActive(true)
+        }
+        readSub.setActive(false)
+      },
+      false
+    )
+
+    const writeSub = masterFrameScheduler.subscribe(
+      'WRITE_DOM',
+      () => {
+        if (pendingScrolled !== null) {
+          root.dataset.scrolled = pendingScrolled
+          pendingScrolled = null
+        }
+        writeSub.setActive(false)
+      },
+      false
+    )
+
+    const onScroll = (): void => {
+      readSub.setActive(true)
     }
-    syncScrolled()
-    window.addEventListener('scroll', syncScrolled, { passive: true })
+
+    window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
-      window.removeEventListener('scroll', syncScrolled)
+      readSub.unsubscribe()
+      writeSub.unsubscribe()
+      window.removeEventListener('scroll', onScroll)
       delete root.dataset.scrolled
     }
   }, [])
@@ -262,14 +291,24 @@ export const SiteHeader = memo(function SiteHeader({
       closePopover()
     }
 
+    const readResizeSub = masterFrameScheduler.subscribe(
+      'READ_LAYOUT',
+      () => {
+        readResizeSub.setActive(false)
+        syncPopoverPlacement()
+      },
+      false
+    )
+
     const onResize = (): void => {
-      syncPopoverPlacement()
+      readResizeSub.setActive(true)
     }
 
     window.addEventListener('keydown', onKeyDown)
     window.addEventListener('pointerdown', onPointerDown)
     window.addEventListener('resize', onResize, { passive: true })
     return () => {
+      readResizeSub.unsubscribe()
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('pointerdown', onPointerDown)
       window.removeEventListener('resize', onResize)

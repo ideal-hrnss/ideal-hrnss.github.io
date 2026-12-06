@@ -209,6 +209,40 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
     if (!finePointer.matches || reducedMotion.matches) return
 
     let pendingWrite = false
+    let rectDirty = true
+    let pointerDirty = false
+    let rawClientX = 0
+    let rawClientY = 0
+    let cachedLeft = 0
+    let cachedTop = 0
+    let cachedWidth = 0
+    let cachedHeight = 0
+
+    const readSub = masterFrameScheduler.subscribe(
+      'READ_LAYOUT',
+      () => {
+        if (rectDirty) {
+          const rect = shell.getBoundingClientRect()
+          cachedLeft = rect.left
+          cachedTop = rect.top
+          cachedWidth = rect.width
+          cachedHeight = rect.height
+          rectDirty = false
+        }
+        if (pointerDirty) {
+          pointerDirty = false
+          if (cachedWidth > 0 && cachedHeight > 0) {
+            pointerStateRef.current.targetX = ((rawClientX - cachedLeft) / cachedWidth) * 100
+            pointerStateRef.current.targetY = ((rawClientY - cachedTop) / cachedHeight) * 100
+          }
+        }
+        if (!rectDirty && !pointerDirty) {
+          readSub.setActive(false)
+        }
+      },
+      false
+    )
+
     const compositeSub = masterFrameScheduler.subscribe(
       'COMPOSITE_FX',
       ({ dtSec }) => {
@@ -242,13 +276,20 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
       false
     )
 
+    const markRectDirty = (): void => {
+      rectDirty = true
+      if (pointerStateRef.current.active) {
+        readSub.setActive(true)
+      }
+    }
+
     const onPointerMove = (e: PointerEvent): void => {
       if (e.pointerType !== 'mouse') return
-      const rect = shell.getBoundingClientRect()
-      if (rect.width <= 0 || rect.height <= 0) return
-      pointerStateRef.current.targetX = ((e.clientX - rect.left) / rect.width) * 100
-      pointerStateRef.current.targetY = ((e.clientY - rect.top) / rect.height) * 100
+      rawClientX = e.clientX
+      rawClientY = e.clientY
+      pointerDirty = true
       pointerStateRef.current.active = true
+      readSub.setActive(true)
       compositeSub.setActive(true)
       writeSub.setActive(true)
     }
@@ -259,13 +300,23 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
       writeSub.setActive(true)
     }
 
+    const ro =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(markRectDirty) : null
+    ro?.observe(shell)
+
     shell.addEventListener('pointermove', onPointerMove, { passive: true })
     shell.addEventListener('pointerleave', onPointerLeave, { passive: true })
+    window.addEventListener('scroll', markRectDirty, { passive: true })
+    window.addEventListener('resize', markRectDirty, { passive: true })
     return () => {
+      readSub.unsubscribe()
       compositeSub.unsubscribe()
       writeSub.unsubscribe()
+      ro?.disconnect()
       shell.removeEventListener('pointermove', onPointerMove)
       shell.removeEventListener('pointerleave', onPointerLeave)
+      window.removeEventListener('scroll', markRectDirty)
+      window.removeEventListener('resize', markRectDirty)
     }
   }, [])
 

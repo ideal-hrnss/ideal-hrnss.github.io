@@ -41,6 +41,9 @@ export const PaymentReturnBanner = memo(function PaymentReturnBanner({
       setRenderedStatus(status)
       setPhase((current) => {
         if (current === 'open') return 'open'
+        if (typeof document !== 'undefined' && document.hidden) {
+          return 'open'
+        }
         enterRafRef.current = window.requestAnimationFrame(() => {
           setPhase('open')
           enterRafRef.current = null
