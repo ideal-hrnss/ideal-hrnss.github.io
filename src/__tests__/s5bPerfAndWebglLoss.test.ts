@@ -287,6 +287,10 @@ describe('S5-B: MasterFrameScheduler hot-path caches, WebGL2 context loss/restor
       path.resolve(process.cwd(), 'src/components/IdealPreviewWindow.tsx'),
       'utf8'
     )
+    const liquidRefractSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/LiquidRefractSvgDefs.tsx'),
+      'utf8'
+    )
     const pickerSrc = fs.readFileSync(
       path.resolve(process.cwd(), 'src/components/CustomAccentPicker.tsx'),
       'utf8'
@@ -300,12 +304,21 @@ describe('S5-B: MasterFrameScheduler hot-path caches, WebGL2 context loss/restor
       'utf8'
     )
 
-    // В onPointerMove обоев и превью нет синхронных вызовов getBoundingClientRect()
-    const wpPtrBlock = wpCanvasSrc.slice(wpCanvasSrc.indexOf('const onPointerMove'))
-    expect(wpPtrBlock.slice(0, 320)).not.toContain('getBoundingClientRect')
+    // В onPointerMove обоев и единого курсорного трекера нет синхронных вызовов getBoundingClientRect()
+    const wpPtrIdx = wpCanvasSrc.indexOf('const onPointerMove')
+    expect(wpPtrIdx).toBeGreaterThan(-1)
+    expect(wpCanvasSrc.slice(wpPtrIdx, wpPtrIdx + 360)).not.toContain('getBoundingClientRect')
 
-    const previewPtrBlock = previewWinSrc.slice(previewWinSrc.indexOf('const onPointerMove'))
-    expect(previewPtrBlock.slice(0, 320)).not.toContain('getBoundingClientRect')
+    const liquidPtrIdx = liquidRefractSrc.indexOf('const onPointerMove')
+    expect(liquidPtrIdx).toBeGreaterThan(-1)
+    const liquidLeaveIdx = liquidRefractSrc.indexOf('const onMouseLeave', liquidPtrIdx)
+    expect(liquidRefractSrc.slice(liquidPtrIdx, liquidLeaveIdx)).not.toContain(
+      'getBoundingClientRect'
+    )
+
+    // Дублирующий pointermove / --spot-x lerp удалён из IdealPreviewWindow
+    expect(previewWinSrc).not.toContain('onPointerMove')
+    expect(previewWinSrc).not.toContain('--spot-x')
 
     // В CustomAccentPicker границы дорожки кэшируются в dragBoundsRef на pointerdown
     expect(pickerSrc).toContain('dragBoundsRef')

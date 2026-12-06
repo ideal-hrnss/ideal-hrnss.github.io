@@ -172,6 +172,7 @@
 
 .info-clue-card {
   position: relative;
+  isolation: isolate;
   width: 100%;
   pointer-events: auto;
   max-height: calc(100dvh - 24px);
@@ -219,47 +220,6 @@ html[data-theme='light'] .info-clue-card {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .info-clue-card {
-    background:
-      radial-gradient(
-        180px circle at var(--ideal-cursor-x, -9999px) var(--ideal-cursor-y, -9999px),
-        color-mix(in srgb, var(--accent) 26%, rgba(255, 255, 255, 0.14)) 0%,
-        transparent 100%
-      ) fixed,
-      var(--glass-sheen),
-      var(--glass-popover);
-  }
-
-  html[data-theme='light'] .info-clue-card {
-    background:
-      radial-gradient(
-        180px circle at var(--ideal-cursor-x, -9999px) var(--ideal-cursor-y, -9999px),
-        color-mix(in srgb, var(--accent) 14%, rgba(255, 255, 255, 0.52)) 0%,
-        transparent 100%
-      ) fixed,
-      var(--glass-sheen),
-      var(--glass-popover);
-  }
-
-  .info-clue-card::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: var(--meniscus-crown);
-    mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    mask-composite: exclude;
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    pointer-events: none;
-    z-index: 1;
-  }
-
   @supports (backdrop-filter: url(#ideal-liquid-meniscus-refract) blur(22px) saturate(185%)) {
     html .info-clue-card {
       -webkit-backdrop-filter: blur(22px) saturate(185%);
@@ -337,7 +297,7 @@ html[data-theme='light'] .info-clue-card {
 .bento-card {
   border-radius: var(--radius-card);
   padding: 20px;
-  overflow: hidden;
+  overflow: clip;
   display: flex;
   flex-direction: column;
 }
@@ -1166,7 +1126,9 @@ html[data-theme='light'] .currency-toggle {
 .pricing-card {
   border-radius: var(--radius-window);
   padding: 20px;
-  overflow: hidden;
+  overflow: clip;
+  transform: translateZ(0);
+  backface-visibility: hidden;
   display: flex;
   flex-direction: column;
   background: var(--glass-sheen), rgba(8, 8, 12, 0.36);
@@ -1225,66 +1187,6 @@ html[data-theme='light'] .pricing-card--featured {
 
 .pricing-card--future {
   opacity: 0.95;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .pricing-card,
-  .donate-banner,
-  .site-footer {
-    background:
-      radial-gradient(
-        260px circle at var(--ideal-cursor-x, -9999px) var(--ideal-cursor-y, -9999px),
-        color-mix(in srgb, var(--accent) 22%, rgba(255, 255, 255, 0.12)) 0%,
-        transparent 100%
-      ) fixed,
-      var(--glass-sheen),
-      rgba(8, 8, 12, 0.36);
-  }
-
-  html[data-theme='light'] .pricing-card,
-  html[data-theme='light'] .donate-banner,
-  html[data-theme='light'] .site-footer {
-    background:
-      radial-gradient(
-        260px circle at var(--ideal-cursor-x, -9999px) var(--ideal-cursor-y, -9999px),
-        color-mix(in srgb, var(--accent) 12%, rgba(255, 255, 255, 0.5)) 0%,
-        transparent 100%
-      ) fixed,
-      var(--glass-sheen),
-      rgba(255, 255, 255, 0.48);
-  }
-
-  .pricing-card--featured {
-    background:
-      radial-gradient(
-        260px circle at var(--ideal-cursor-x, -9999px) var(--ideal-cursor-y, -9999px),
-        color-mix(in srgb, var(--accent) 24%, rgba(255, 255, 255, 0.14)) 0%,
-        transparent 100%
-      ) fixed,
-      radial-gradient(
-        340px 140px at 50% 0%,
-        color-mix(in srgb, var(--accent) 11%, transparent) 0%,
-        transparent 78%
-      ),
-      var(--glass-sheen),
-      rgba(8, 8, 12, 0.38);
-  }
-
-  html[data-theme='light'] .pricing-card--featured {
-    background:
-      radial-gradient(
-        260px circle at var(--ideal-cursor-x, -9999px) var(--ideal-cursor-y, -9999px),
-        color-mix(in srgb, var(--accent) 14%, rgba(255, 255, 255, 0.54)) 0%,
-        transparent 100%
-      ) fixed,
-      radial-gradient(
-        340px 140px at 50% 0%,
-        color-mix(in srgb, var(--accent) 9%, transparent) 0%,
-        transparent 78%
-      ),
-      var(--glass-sheen),
-      rgba(255, 255, 255, 0.52);
-  }
 }
 
 .pricing-card-body {
@@ -1646,7 +1548,9 @@ html[data-theme='light'] .pricing-soon-pill {
   margin-top: 20px;
   border-radius: var(--radius-window);
   padding: 20px;
-  overflow: hidden;
+  overflow: clip;
+  transform: translateZ(0);
+  backface-visibility: hidden;
   background: var(--glass-sheen), rgba(8, 8, 12, 0.36);
   border-color: color-mix(in srgb, var(--accent) 28%, var(--rim-glass));
 }
@@ -1656,6 +1560,7 @@ html[data-theme='light'] .donate-strip {
   background: var(--glass-sheen), rgba(255, 255, 255, 0.48);
 }
 
+.donate-banner::after,
 .donate-strip::after {
   content: '';
   position: absolute;
@@ -1833,7 +1738,9 @@ html[data-theme='light'] .donate-cta-btn {
 .site-footer {
   border-radius: var(--radius-window);
   padding: 24px;
-  overflow: hidden;
+  overflow: clip;
+  transform: translateZ(0);
+  backface-visibility: hidden;
   background: var(--glass-sheen), rgba(8, 8, 12, 0.36);
 }
 
@@ -2234,6 +2141,7 @@ html[data-theme='light'] .payment-return-scrim {
 
 .payment-return-banner {
   position: fixed;
+  isolation: isolate;
   top: 86px;
   left: 0;
   right: 0;
@@ -2579,6 +2487,7 @@ html[data-theme='light'] .support-donate-scrim {
 
 .support-donate-modal {
   position: fixed;
+  isolation: isolate;
   top: 50%;
   left: 50%;
   width: min(504px, calc(100vw - 24px));
@@ -3243,6 +3152,8 @@ html[data-theme='light'] .legal-modal-backdrop {
 
 .legal-modal-shell {
   position: relative;
+  isolation: isolate;
+  backface-visibility: hidden;
   width: min(1040px, calc(100vw - 24px));
   height: min(86dvh, 820px);
   border-radius: var(--radius-window);

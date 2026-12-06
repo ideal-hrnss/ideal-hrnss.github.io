@@ -3,14 +3,33 @@ import { masterFrameScheduler, type MasterFrameScheduler } from '../utils/frameS
 
 export const MENISCUS_MAP_SIZE = 64
 export const MENISCUS_DISPLACEMENT_SCALE = 18
+export const CURSOR_SPOT_RADIUS_PX = 220
+export const LIQUID_CURSOR_SURFACE_SELECTOR =
+  '.surface-card, .glass-capsule, .surface-popover, .info-clue-card, .support-donate-modal, .legal-modal-shell, .payment-return-banner'
 const FINE_POINTER_MEDIA_QUERY = '(hover: hover) and (pointer: fine)'
 
 let cachedMeniscusDataUrl: string | null = null
+
+export interface CursorSurfaceRectLike {
+  readonly left: number
+  readonly top: number
+}
+
+export interface CursorSurfaceElementLike {
+  getBoundingClientRect: () => CursorSurfaceRectLike
+  setAttribute: (qualifiedName: string, value: string) => void
+  removeAttribute: (qualifiedName: string) => void
+  readonly style: {
+    setProperty: (property: string, value: string) => void
+    removeProperty: (property: string) => void
+  }
+}
 
 export interface CursorPointerEventLike {
   readonly clientX: number
   readonly clientY: number
   readonly pointerType?: string
+  readonly target?: EventTarget | null
 }
 
 export interface MediaQueryListLike {
@@ -35,12 +54,46 @@ export interface CursorTrackerDocumentLike {
       setProperty: (property: string, value: string) => void
     }
   }
+  readonly querySelector?: (selectors: string) => unknown
   addEventListener: (
     type: 'mouseleave',
     listener: () => void,
     options?: AddEventListenerOptions
   ) => void
   removeEventListener: (type: 'mouseleave', listener: () => void) => void
+}
+
+function isCursorSurfaceElementLike(val: unknown): val is CursorSurfaceElementLike {
+  if (typeof val !== 'object' || val === null) return false
+  if (typeof Reflect.get(val, 'getBoundingClientRect') !== 'function') return false
+  if (typeof Reflect.get(val, 'setAttribute') !== 'function') return false
+  if (typeof Reflect.get(val, 'removeAttribute') !== 'function') return false
+  const styleObj: unknown = Reflect.get(val, 'style')
+  if (typeof styleObj !== 'object' || styleObj === null) return false
+  return (
+    typeof Reflect.get(styleObj, 'setProperty') === 'function' &&
+    typeof Reflect.get(styleObj, 'removeProperty') === 'function'
+  )
+}
+
+function resolveHoveredSurface(target: unknown): CursorSurfaceElementLike | null {
+  if (typeof Element !== 'undefined' && target instanceof Element) {
+    const found = target.closest(LIQUID_CURSOR_SURFACE_SELECTOR)
+    if (typeof HTMLElement !== 'undefined' && found instanceof HTMLElement) {
+      return found
+    }
+    return null
+  }
+  if (typeof target === 'object' && target !== null) {
+    const closestFn: unknown = Reflect.get(target, 'closest')
+    if (typeof closestFn === 'function') {
+      const found: unknown = closestFn.call(target, LIQUID_CURSOR_SURFACE_SELECTOR)
+      if (isCursorSurfaceElementLike(found)) {
+        return found
+      }
+    }
+  }
+  return null
 }
 
 /**
@@ -140,9 +193,10 @@ export function buildMeniscusDisplacementDataUrl(doc?: Document): string {
 }
 
 /**
- * Подписывает обновление `--ideal-cursor-x` / `--ideal-cursor-y` строго на фазу `WRITE_DOM`
- * планировщика `MasterFrameScheduler`. Активируется исключительно на кадр движения мыши
- * при `(hover: hover) and (pointer: fine)` — 0 вызовов rAF в покое и на тач-экранах.
+ * Подписывает локальный GPU-композитный курсорный блик (`transform: translate3d`) строго
+ * на одну активную плашку под курсором через фазы `READ_LAYOUT` -> `WRITE_DOM`
+ * планировщика `MasterFrameScheduler`. На живой странице `document.documentElement.style`
+ * никогда не мутируется (`0` глобальных Style Recalc и `0` вызовов rAF в покое / на тач-экранах).
  */
 export function attachLiquidCursorTracker(
   scheduler: MasterFrameScheduler = masterFrameScheduler,
@@ -157,6 +211,11 @@ export function attachLiquidCursorTracker(
     return () => undefined
   }
 
+  const isLegacyRootFallbackDoc =
+    doc !== undefined &&
+    (typeof Document === 'undefined' || !(doc instanceof Document)) &&
+    typeof doc.querySelector !== 'function'
+
   const rootStyle = targetDoc.documentElement.style
   const mq =
     typeof targetWin.matchMedia === 'function'
@@ -165,37 +224,133 @@ export function attachLiquidCursorTracker(
 
   let pendingX = -9999
   let pendingY = -9999
-  let dirty = false
+  let pointerDirty = false
+  let rectDirty = true
+  let hasCachedRect = false
+  let cachedLeft = 0
+  let cachedTop = 0
+  let nextHoveredEl: CursorSurfaceElementLike | null = null
+  let activeEl: CursorSurfaceElementLike | null = null
+  let prevHotEl: CursorSurfaceElementLike | null = null
   let listenersAttached = false
 
-  const cursorSub = scheduler.subscribe(
-    'WRITE_DOM',
+  const clearSurfaceHotState = (el: CursorSurfaceElementLike): void => {
+    el.removeAttribute('data-cursor-hot')
+    el.style.removeProperty('--spot-tx')
+    el.style.removeProperty('--spot-ty')
+  }
+
+  const readSub = scheduler.subscribe(
+    'READ_LAYOUT',
     () => {
-      if (!dirty) {
-        cursorSub.setActive(false)
-        return
+      if (
+        !isLegacyRootFallbackDoc &&
+        nextHoveredEl !== null &&
+        (rectDirty || !hasCachedRect || nextHoveredEl !== activeEl)
+      ) {
+        const rect = nextHoveredEl.getBoundingClientRect()
+        cachedLeft = rect.left
+        cachedTop = rect.top
+        activeEl = nextHoveredEl
+        hasCachedRect = true
+        rectDirty = false
       }
-      dirty = false
-      rootStyle.setProperty('--ideal-cursor-x', `${pendingX.toFixed(1)}px`)
-      rootStyle.setProperty('--ideal-cursor-y', `${pendingY.toFixed(1)}px`)
-      cursorSub.setActive(false)
+      readSub.setActive(false)
     },
     false
   )
+
+  const writeSub = scheduler.subscribe(
+    'WRITE_DOM',
+    () => {
+      if (!pointerDirty) {
+        writeSub.setActive(false)
+        return
+      }
+      pointerDirty = false
+
+      if (isLegacyRootFallbackDoc) {
+        rootStyle.setProperty('--ideal-cursor-x', `${pendingX.toFixed(1)}px`)
+        rootStyle.setProperty('--ideal-cursor-y', `${pendingY.toFixed(1)}px`)
+        writeSub.setActive(false)
+        return
+      }
+
+      if (prevHotEl !== null && prevHotEl !== nextHoveredEl) {
+        clearSurfaceHotState(prevHotEl)
+        prevHotEl = null
+      }
+
+      if (nextHoveredEl !== null && hasCachedRect) {
+        const tx = pendingX - cachedLeft - CURSOR_SPOT_RADIUS_PX
+        const ty = pendingY - cachedTop - CURSOR_SPOT_RADIUS_PX
+        if (prevHotEl !== nextHoveredEl) {
+          nextHoveredEl.setAttribute('data-cursor-hot', '1')
+          prevHotEl = nextHoveredEl
+        }
+        nextHoveredEl.style.setProperty('--spot-tx', `${tx.toFixed(1)}px`)
+        nextHoveredEl.style.setProperty('--spot-ty', `${ty.toFixed(1)}px`)
+      }
+
+      writeSub.setActive(false)
+    },
+    false
+  )
+
+  const markRectDirty = (): void => {
+    rectDirty = true
+  }
 
   const onPointerMove = (ev: PointerEvent): void => {
     if (ev.pointerType === 'touch') return
     pendingX = ev.clientX
     pendingY = ev.clientY
-    dirty = true
-    cursorSub.setActive(true)
+
+    if (isLegacyRootFallbackDoc) {
+      pointerDirty = true
+      writeSub.setActive(true)
+      return
+    }
+
+    const hit = resolveHoveredSurface(ev.target)
+    if (hit !== nextHoveredEl) {
+      nextHoveredEl = hit
+      if (hit !== null) {
+        rectDirty = true
+      } else {
+        activeEl = null
+        hasCachedRect = false
+      }
+    }
+
+    if (hit === null && prevHotEl === null) {
+      return
+    }
+
+    pointerDirty = true
+    if (hit !== null && (rectDirty || !hasCachedRect || hit !== activeEl)) {
+      readSub.setActive(true)
+    }
+    writeSub.setActive(true)
   }
 
   const onMouseLeave = (): void => {
     pendingX = -9999
     pendingY = -9999
-    dirty = true
-    cursorSub.setActive(true)
+
+    if (isLegacyRootFallbackDoc) {
+      pointerDirty = true
+      writeSub.setActive(true)
+      return
+    }
+
+    nextHoveredEl = null
+    activeEl = null
+    hasCachedRect = false
+    if (prevHotEl !== null) {
+      pointerDirty = true
+      writeSub.setActive(true)
+    }
   }
 
   const syncPointerListeners = (): void => {
@@ -203,15 +358,32 @@ export function attachLiquidCursorTracker(
     if (shouldAttach && !listenersAttached) {
       targetWin.addEventListener('pointermove', onPointerMove, { passive: true })
       targetDoc.addEventListener('mouseleave', onMouseLeave, { passive: true })
+      if (typeof EventTarget !== 'undefined' && targetWin instanceof EventTarget) {
+        targetWin.addEventListener('scroll', markRectDirty, { passive: true, capture: true })
+        targetWin.addEventListener('resize', markRectDirty, { passive: true })
+      }
       listenersAttached = true
     } else if (!shouldAttach && listenersAttached) {
       targetWin.removeEventListener('pointermove', onPointerMove)
       targetDoc.removeEventListener('mouseleave', onMouseLeave)
+      if (typeof EventTarget !== 'undefined' && targetWin instanceof EventTarget) {
+        targetWin.removeEventListener('scroll', markRectDirty, true)
+        targetWin.removeEventListener('resize', markRectDirty)
+      }
       listenersAttached = false
-      dirty = false
-      cursorSub.setActive(false)
-      rootStyle.setProperty('--ideal-cursor-x', '-9999px')
-      rootStyle.setProperty('--ideal-cursor-y', '-9999px')
+      pointerDirty = false
+      readSub.setActive(false)
+      writeSub.setActive(false)
+      if (isLegacyRootFallbackDoc) {
+        rootStyle.setProperty('--ideal-cursor-x', '-9999px')
+        rootStyle.setProperty('--ideal-cursor-y', '-9999px')
+      } else if (prevHotEl !== null) {
+        clearSurfaceHotState(prevHotEl)
+        prevHotEl = null
+      }
+      nextHoveredEl = null
+      activeEl = null
+      hasCachedRect = false
     }
   }
 
@@ -227,9 +399,20 @@ export function attachLiquidCursorTracker(
     if (listenersAttached) {
       targetWin.removeEventListener('pointermove', onPointerMove)
       targetDoc.removeEventListener('mouseleave', onMouseLeave)
+      if (typeof EventTarget !== 'undefined' && targetWin instanceof EventTarget) {
+        targetWin.removeEventListener('scroll', markRectDirty, true)
+        targetWin.removeEventListener('resize', markRectDirty)
+      }
       listenersAttached = false
     }
-    cursorSub.unsubscribe()
+    if (!isLegacyRootFallbackDoc && prevHotEl !== null) {
+      clearSurfaceHotState(prevHotEl)
+      prevHotEl = null
+    }
+    nextHoveredEl = null
+    activeEl = null
+    readSub.unsubscribe()
+    writeSub.unsubscribe()
   }
 }
 

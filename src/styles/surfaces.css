@@ -96,7 +96,8 @@ html[data-webgl-glass='fallback'] .site-glass-webgl-canvas {
     box-shadow: none;
   }
 
-  html[data-lg-webgl='1']:not([data-webgl-glass='fallback']):not([data-scrolled='1']) .site-header::before {
+  html[data-lg-webgl='1']:not([data-webgl-glass='fallback']):not([data-scrolled='1']) .site-header::before,
+  html[data-lg-webgl='1']:not([data-webgl-glass='fallback']):not([data-scrolled='1']) .site-header[data-cursor-hot='1']::before {
     opacity: 0;
   }
 }
@@ -113,6 +114,8 @@ html[data-lg-webgl='1']:not([data-webgl-glass='fallback'])[data-scrolled='1'] .s
 
 .glass-capsule {
   position: relative;
+  isolation: isolate;
+  overflow: clip;
   background: var(--glass-sheen), var(--glass-header);
   -webkit-backdrop-filter: blur(18px) saturate(165%);
   backdrop-filter: blur(18px) saturate(165%);
@@ -150,7 +153,9 @@ html[data-lg-webgl='1']:not([data-webgl-glass='fallback'])[data-scrolled='1'] .s
   position: relative;
   isolation: isolate;
   transform: translateZ(0);
-  background: var(--glass-card);
+  backface-visibility: hidden;
+  overflow: clip;
+  background: var(--glass-sheen), var(--glass-card);
   -webkit-backdrop-filter: blur(18px) saturate(165%);
   backdrop-filter: blur(18px) saturate(165%);
   border: 1px solid var(--rim-glass);
@@ -165,16 +170,6 @@ html[data-lg-webgl='1']:not([data-webgl-glass='fallback'])[data-scrolled='1'] .s
     var(--glass-bevel),
     inset 0 0 0 0.5px var(--accent-soft),
     inset 0 0 24px color-mix(in srgb, var(--accent) 10%, transparent);
-}
-
-.surface-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--glass-sheen);
-  pointer-events: none;
-  z-index: 0;
 }
 
 /* Perimeter Rim Ignition (320ms световой импульс по 1px периметру окна превью при появлении / смене вкладки) */
@@ -208,34 +203,6 @@ html[data-lg-webgl='1']:not([data-webgl-glass='fallback'])[data-scrolled='1'] .s
   }
   100% {
     opacity: 0;
-  }
-}
-
-/* Specular Rim Spotlight строго на устройствах с точной мышью */
-@media (hover: hover) and (pointer: fine) {
-  .preview-window::after {
-    content: '';
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    pointer-events: none;
-    z-index: 1;
-    opacity: var(--spot-alpha, 0);
-    transition: opacity 200ms ease-out;
-    background: radial-gradient(
-      340px circle at var(--spot-x, 50%) var(--spot-y, 20%),
-      var(--accent-glow) 0%,
-      transparent 66%
-    );
-    mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    mask-composite: exclude;
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    padding: 1.5px;
   }
 }
 
@@ -371,143 +338,66 @@ html[data-theme='light'] .surface-popover {
   }
 }
 
-/* Реактивный курсорный отсвет кромки + световая корона мениска -45° + прогрессивное SVG-преломление Снелла */
+/* Реактивный локальный GPU-композитный курсорный диск (translate3d, 0 Paint) + прогрессивное SVG-преломление Снелла */
 @media (hover: hover) and (pointer: fine) {
-  .glass-capsule,
-  html[data-lg-webgl='1']:not([data-webgl-glass='fallback'])[data-scrolled='1'] .site-header {
-    background:
-      radial-gradient(
-        240px circle at var(--ideal-cursor-x, -9999px) var(--ideal-cursor-y, -9999px),
-        color-mix(in srgb, var(--accent) 22%, rgba(255, 255, 255, 0.12)) 0%,
-        transparent 100%
-      ) fixed,
-      var(--glass-sheen),
-      var(--glass-header);
-  }
-
-  .surface-card {
-    transform: none;
-    background:
-      radial-gradient(
-        240px circle at var(--ideal-cursor-x, -9999px) var(--ideal-cursor-y, -9999px),
-        color-mix(in srgb, var(--accent) 22%, rgba(255, 255, 255, 0.12)) 0%,
-        transparent 100%
-      ) fixed,
-      var(--glass-sheen),
-      var(--glass-card);
-  }
-
-  .surface-popover {
-    background:
-      radial-gradient(
-        240px circle at var(--ideal-cursor-x, -9999px) var(--ideal-cursor-y, -9999px),
-        color-mix(in srgb, var(--accent) 22%, rgba(255, 255, 255, 0.12)) 0%,
-        transparent 100%
-      ) fixed,
-      var(--glass-sheen),
-      var(--glass-popover);
-  }
-
-  html[data-theme='light'] .glass-capsule,
-  html[data-theme='light'][data-lg-webgl='1']:not([data-webgl-glass='fallback'])[data-scrolled='1'] .site-header {
-    background:
-      radial-gradient(
-        240px circle at var(--ideal-cursor-x, -9999px) var(--ideal-cursor-y, -9999px),
-        color-mix(in srgb, var(--accent) 12%, rgba(255, 255, 255, 0.48)) 0%,
-        transparent 100%
-      ) fixed,
-      var(--glass-sheen),
-      var(--glass-header);
-  }
-
-  html[data-theme='light'] .surface-card {
-    background:
-      radial-gradient(
-        240px circle at var(--ideal-cursor-x, -9999px) var(--ideal-cursor-y, -9999px),
-        color-mix(in srgb, var(--accent) 12%, rgba(255, 255, 255, 0.48)) 0%,
-        transparent 100%
-      ) fixed,
-      var(--glass-sheen),
-      var(--glass-card);
-  }
-
-  html[data-theme='light'] .surface-popover {
-    background:
-      radial-gradient(
-        240px circle at var(--ideal-cursor-x, -9999px) var(--ideal-cursor-y, -9999px),
-        color-mix(in srgb, var(--accent) 12%, rgba(255, 255, 255, 0.48)) 0%,
-        transparent 100%
-      ) fixed,
-      var(--glass-sheen),
-      var(--glass-popover);
-  }
-
   .glass-capsule::before,
-  .surface-card::before,
-  .surface-popover::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: var(--meniscus-crown);
-    mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    mask-composite: exclude;
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  .donate-modal-card,
-  .legal-modal-card,
-  .payment-return-banner {
-    background:
-      radial-gradient(
-        260px circle at var(--ideal-cursor-x, -9999px) var(--ideal-cursor-y, -9999px),
-        color-mix(in srgb, var(--accent) 22%, rgba(255, 255, 255, 0.12)) 0%,
-        transparent 100%
-      ) fixed,
-      var(--glass-sheen),
-      var(--glass-popover);
-  }
-
-  html[data-theme='light'] .donate-modal-card,
-  html[data-theme='light'] .legal-modal-card,
-  html[data-theme='light'] .payment-return-banner {
-    background:
-      radial-gradient(
-        260px circle at var(--ideal-cursor-x, -9999px) var(--ideal-cursor-y, -9999px),
-        color-mix(in srgb, var(--accent) 12%, rgba(255, 255, 255, 0.5)) 0%,
-        transparent 100%
-      ) fixed,
-      var(--glass-sheen),
-      var(--glass-popover);
-  }
-
-  .donate-modal-card::after,
-  .legal-modal-card::after,
+  .surface-card:not(.legal-modal-shell)::before,
+  .surface-popover .surface-popover-caustic::before,
+  .info-clue-card::after,
+  .support-donate-modal::after,
+  .legal-modal-shell::after,
   .payment-return-banner::after {
     content: '';
     position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: var(--meniscus-crown);
-    mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    mask-composite: exclude;
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
+    top: 0;
+    left: 0;
+    width: 440px;
+    height: 440px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--accent) 22%, rgba(255, 255, 255, 0.12)) 0%,
+      transparent 70%
+    );
+    transform: translate3d(var(--spot-tx, -9999px), var(--spot-ty, -9999px), 0);
+    opacity: 0;
+    transition: opacity 160ms ease-out;
     pointer-events: none;
-    z-index: 1;
+    z-index: -1;
+  }
+
+  .surface-popover .surface-popover-caustic::before {
+    z-index: 0;
+  }
+
+  html[data-theme='light'] .glass-capsule::before,
+  html[data-theme='light'] .surface-card:not(.legal-modal-shell)::before,
+  html[data-theme='light'] .surface-popover .surface-popover-caustic::before,
+  html[data-theme='light'] .info-clue-card::after,
+  html[data-theme='light'] .support-donate-modal::after,
+  html[data-theme='light'] .legal-modal-shell::after,
+  html[data-theme='light'] .payment-return-banner::after {
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--accent) 12%, rgba(255, 255, 255, 0.48)) 0%,
+      transparent 70%
+    );
+  }
+
+  .glass-capsule[data-cursor-hot='1']::before,
+  .surface-card:not(.legal-modal-shell)[data-cursor-hot='1']::before,
+  .surface-popover[data-cursor-hot='1'] .surface-popover-caustic::before,
+  .info-clue-card[data-cursor-hot='1']::after,
+  .support-donate-modal[data-cursor-hot='1']::after,
+  .legal-modal-shell[data-cursor-hot='1']::after,
+  .payment-return-banner[data-cursor-hot='1']::after {
+    opacity: 1;
+    will-change: transform;
+  }
+
+  html[data-lg-webgl='1']:not([data-webgl-glass='fallback']):not([data-scrolled='1']) .site-header::before,
+  html[data-lg-webgl='1']:not([data-webgl-glass='fallback']):not([data-scrolled='1']) .site-header[data-cursor-hot='1']::before {
+    opacity: 0;
   }
 
   @supports (backdrop-filter: url(#ideal-liquid-meniscus-refract) blur(22px) saturate(180%)) {
@@ -518,6 +408,22 @@ html[data-theme='light'] .surface-popover {
       -webkit-backdrop-filter: blur(22px) saturate(180%);
       backdrop-filter: url(#ideal-liquid-meniscus-refract) blur(22px) saturate(180%);
     }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (min-height: 560px) {
+  .info-clue-card,
+  .support-donate-modal,
+  .payment-return-banner {
+    overflow: clip;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (max-height: 559px) {
+  .info-clue-card::after,
+  .support-donate-modal::after,
+  .payment-return-banner::after {
+    content: none;
   }
 }
 

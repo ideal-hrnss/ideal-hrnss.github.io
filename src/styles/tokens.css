@@ -87,8 +87,8 @@ html[data-theme='dark'] {
   --rim-subtle: rgba(255, 255, 255, 0.12);
   --glass-bevel:
     0 14px 36px -10px rgba(0, 0, 0, 0.44),
-    inset 0 1px 0 rgba(255, 255, 255, 0.26),
-    inset 1px 0 0 rgba(255, 255, 255, 0.12),
+    inset 1px 1px 0 color-mix(in srgb, var(--accent) 24%, rgba(255, 255, 255, 0.28)),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
     inset 0 -1px 0 rgba(255, 255, 255, 0.08);
   --glass-pill-bevel:
     0 4px 12px rgba(0, 0, 0, 0.24),
@@ -167,8 +167,8 @@ html[data-theme='light'] {
   --glass-bevel:
     0 14px 36px -12px rgba(0, 0, 0, 0.1),
     0 0 0 0.5px rgba(0, 0, 0, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.94),
-    inset 1px 0 0 rgba(255, 255, 255, 0.68),
+    inset 1px 1px 0 color-mix(in srgb, var(--accent) 18%, rgba(255, 255, 255, 0.96)),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
     inset 0 -1px 0 rgba(0, 0, 0, 0.04);
   --glass-pill-bevel:
     0 4px 12px -3px rgba(0, 0, 0, 0.07),

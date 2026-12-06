@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useRef, useState } from 'react'
+import { memo, useCallback, useRef, useState } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
@@ -26,7 +26,6 @@ import {
   Zap
 } from 'lucide-react'
 import type { PreviewTabId, SiteDictionary } from '../i18n/translations'
-import { masterFrameScheduler } from '../utils/frameScheduler'
 import { IdealLogoMark } from './IdealLogoMark'
 
 export interface IdealPreviewWindowProps {
@@ -146,7 +145,6 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
   const [direction, setDirection] = useState<'forward' | 'backward'>('forward')
   const [sceneKey, setSceneKey] = useState(0)
 
-  const shellRef = useRef<HTMLDivElement>(null)
   const tabBtnRefs = useRef<Record<PreviewTabId, HTMLButtonElement | null>>({
     chat: null,
     browser: null,
@@ -154,13 +152,6 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
     desktop: null
   })
   const touchSwipeRef = useRef<{ x: number; y: number } | null>(null)
-  const pointerStateRef = useRef({
-    targetX: 50,
-    targetY: 20,
-    currentX: 50,
-    currentY: 20,
-    active: false
-  })
 
   const activeIndex = Math.max(0, TAB_ORDER.indexOf(activeTab))
 
@@ -233,133 +224,10 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
     touchSwipeRef.current = null
   }, [])
 
-  // Specular Rim Spotlight строго под @media (hover: hover) and (pointer: fine)
-  useEffect(() => {
-    const shell = shellRef.current
-    if (!shell) return
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
-
-    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)')
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    if (!finePointer.matches || reducedMotion.matches) return
-
-    let pendingWrite = false
-    let rectDirty = true
-    let pointerDirty = false
-    let rawClientX = 0
-    let rawClientY = 0
-    let cachedLeft = 0
-    let cachedTop = 0
-    let cachedWidth = 0
-    let cachedHeight = 0
-
-    const readSub = masterFrameScheduler.subscribe(
-      'READ_LAYOUT',
-      () => {
-        if (rectDirty) {
-          const rect = shell.getBoundingClientRect()
-          cachedLeft = rect.left
-          cachedTop = rect.top
-          cachedWidth = rect.width
-          cachedHeight = rect.height
-          rectDirty = false
-        }
-        if (pointerDirty) {
-          pointerDirty = false
-          if (cachedWidth > 0 && cachedHeight > 0) {
-            pointerStateRef.current.targetX = ((rawClientX - cachedLeft) / cachedWidth) * 100
-            pointerStateRef.current.targetY = ((rawClientY - cachedTop) / cachedHeight) * 100
-          }
-        }
-        if (!rectDirty && !pointerDirty) {
-          readSub.setActive(false)
-        }
-      },
-      false
-    )
-
-    const compositeSub = masterFrameScheduler.subscribe(
-      'COMPOSITE_FX',
-      ({ dtSec }) => {
-        const st = pointerStateRef.current
-        const lerp = 1 - Math.exp(-12 * dtSec)
-        st.currentX += (st.targetX - st.currentX) * lerp
-        st.currentY += (st.targetY - st.currentY) * lerp
-        pendingWrite = true
-        const settled =
-          !st.active &&
-          Math.abs(st.targetX - st.currentX) < 0.25 &&
-          Math.abs(st.targetY - st.currentY) < 0.25
-        if (settled) {
-          compositeSub.setActive(false)
-          writeSub.setActive(false)
-        }
-      },
-      false
-    )
-
-    const writeSub = masterFrameScheduler.subscribe(
-      'WRITE_DOM',
-      () => {
-        if (!pendingWrite) return
-        pendingWrite = false
-        const st = pointerStateRef.current
-        shell.style.setProperty('--spot-x', `${st.currentX.toFixed(1)}%`)
-        shell.style.setProperty('--spot-y', `${st.currentY.toFixed(1)}%`)
-        shell.style.setProperty('--spot-alpha', st.active ? '1' : '0')
-      },
-      false
-    )
-
-    const markRectDirty = (): void => {
-      rectDirty = true
-      if (pointerStateRef.current.active) {
-        readSub.setActive(true)
-      }
-    }
-
-    const onPointerMove = (e: PointerEvent): void => {
-      if (e.pointerType !== 'mouse') return
-      rawClientX = e.clientX
-      rawClientY = e.clientY
-      pointerDirty = true
-      pointerStateRef.current.active = true
-      readSub.setActive(true)
-      compositeSub.setActive(true)
-      writeSub.setActive(true)
-    }
-
-    const onPointerLeave = (): void => {
-      pointerStateRef.current.active = false
-      compositeSub.setActive(true)
-      writeSub.setActive(true)
-    }
-
-    const ro =
-      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(markRectDirty) : null
-    ro?.observe(shell)
-
-    shell.addEventListener('pointermove', onPointerMove, { passive: true })
-    shell.addEventListener('pointerleave', onPointerLeave, { passive: true })
-    window.addEventListener('scroll', markRectDirty, { passive: true })
-    window.addEventListener('resize', markRectDirty, { passive: true })
-    return () => {
-      readSub.unsubscribe()
-      compositeSub.unsubscribe()
-      writeSub.unsubscribe()
-      ro?.disconnect()
-      shell.removeEventListener('pointermove', onPointerMove)
-      shell.removeEventListener('pointerleave', onPointerLeave)
-      window.removeEventListener('scroll', markRectDirty)
-      window.removeEventListener('resize', markRectDirty)
-    }
-  }, [])
-
   const t = dict.preview
 
   return (
     <div
-      ref={shellRef}
       className="preview-window surface-card"
       data-testid="ideal-preview-window"
       data-active-tab={activeTab}

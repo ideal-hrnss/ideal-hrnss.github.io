@@ -7,9 +7,11 @@ import {
   attachLiquidCursorTracker,
   buildMeniscusDisplacementDataUrl,
   computeMeniscusDisplacementRgba,
+  CURSOR_SPOT_RADIUS_PX,
   LiquidRefractSvgDefs,
   MENISCUS_MAP_SIZE,
   resetMeniscusCacheForTests,
+  type CursorSurfaceElementLike,
   type CursorTrackerDocumentLike,
   type CursorTrackerWindowLike
 } from '../components/LiquidRefractSvgDefs'
@@ -237,5 +239,220 @@ describe('D01: IDEal 1.7 Snell meniscus SVG filter & zero-idle cursor optics', (
     )
     expect(webkitIdx).toBeGreaterThan(-1)
     expect(svgUrlIdx).toBeGreaterThan(webkitIdx)
+  })
+
+  it('P01: updates local --spot-tx/--spot-ty & data-cursor-hot on hovered .surface-card via READ_LAYOUT -> WRITE_DOM with 0 html style writes and 0 fixed CSS backgrounds', () => {
+    const origWindow = Reflect.get(globalThis, 'window')
+    let rafCalls = 0
+    const harness: {
+      pendingRaf: ((now: number) => void) | null
+      moveHandler: ((ev: PointerEvent) => void) | null
+      leaveHandler: (() => void) | null
+    } = {
+      pendingRaf: null,
+      moveHandler: null,
+      leaveHandler: null
+    }
+
+    Reflect.set(globalThis, 'window', {
+      requestAnimationFrame: (cb: (now: number) => void): number => {
+        rafCalls += 1
+        harness.pendingRaf = cb
+        return rafCalls
+      },
+      cancelAnimationFrame: (): void => {
+        harness.pendingRaf = null
+      },
+      addEventListener: (): void => undefined,
+      removeEventListener: (): void => undefined
+    })
+
+    try {
+      const scheduler = new MasterFrameScheduler()
+      let rootWriteCount = 0
+      const phaseLog: string[] = []
+
+      function createCardMock(
+        id: string,
+        left: number,
+        top: number
+      ): {
+        readonly el: CursorSurfaceElementLike
+        readonly attrs: Map<string, string>
+        readonly vars: Map<string, string>
+        rectCalls: number
+      } {
+        const attrs = new Map<string, string>()
+        const vars = new Map<string, string>()
+        const state = {
+          rectCalls: 0,
+          attrs,
+          vars,
+          el: {
+            getBoundingClientRect: () => {
+              state.rectCalls += 1
+              phaseLog.push(`${id}:rect:${String(scheduler.getCurrentPhase())}`)
+              return { left, top }
+            },
+            setAttribute: (name: string, value: string) => {
+              attrs.set(name, value)
+              phaseLog.push(`${id}:attr:${String(scheduler.getCurrentPhase())}`)
+            },
+            removeAttribute: (name: string) => {
+              attrs.delete(name)
+              phaseLog.push(`${id}:rmAttr:${String(scheduler.getCurrentPhase())}`)
+            },
+            style: {
+              setProperty: (prop: string, val: string) => {
+                vars.set(prop, val)
+                phaseLog.push(`${id}:${prop}:${String(scheduler.getCurrentPhase())}`)
+              },
+              removeProperty: (prop: string) => {
+                vars.delete(prop)
+                phaseLog.push(`${id}:rm:${prop}:${String(scheduler.getCurrentPhase())}`)
+              }
+            }
+          }
+        }
+        return state
+      }
+
+      const cardA = createCardMock('cardA', 100, 50)
+      const cardB = createCardMock('cardB', 600, 200)
+
+      function createTargetedPointerEvent(
+        clientX: number,
+        clientY: number,
+        matchedCard: CursorSurfaceElementLike | null
+      ): PointerEvent {
+        const proto: object = globalThis.Event?.prototype ?? Object.prototype
+        const ev: PointerEvent = Object.create(proto)
+        const targetObj = {
+          closest: () => matchedCard
+        }
+        Object.assign(ev, { clientX, clientY, pointerType: 'mouse' })
+        Object.defineProperty(ev, 'target', {
+          value: targetObj,
+          configurable: true,
+          enumerable: true
+        })
+        return ev
+      }
+
+      const fineWin: CursorTrackerWindowLike = {
+        matchMedia: () => ({ matches: true }),
+        addEventListener: (_type, listener) => {
+          harness.moveHandler = listener
+        },
+        removeEventListener: () => {
+          harness.moveHandler = null
+        }
+      }
+
+      const domDoc: CursorTrackerDocumentLike = {
+        documentElement: {
+          style: {
+            setProperty: () => {
+              rootWriteCount += 1
+            }
+          }
+        },
+        querySelector: () => cardA.el,
+        addEventListener: (_type, listener) => {
+          harness.leaveHandler = listener
+        },
+        removeEventListener: () => {
+          harness.leaveHandler = null
+        }
+      }
+
+      const detach = attachLiquidCursorTracker(scheduler, fineWin, domDoc)
+
+      // 1. Движение по пустому фону вне карточек не будит rAF и не трогает <html>
+      harness.moveHandler?.(createTargetedPointerEvent(40, 20, null))
+      expect(rafCalls).toBe(0)
+      expect(rootWriteCount).toBe(0)
+
+      // 2. Вход на карточку A: 0 синхронных getBoundingClientRect в onPointerMove!
+      harness.moveHandler?.(createTargetedPointerEvent(350, 260, cardA.el))
+      expect(cardA.rectCalls).toBe(0)
+      expect(rafCalls).toBe(1)
+
+      harness.pendingRaf?.(1000)
+      expect(rootWriteCount).toBe(0)
+      expect(cardA.rectCalls).toBe(1)
+      expect(cardA.attrs.get('data-cursor-hot')).toBe('1')
+      expect(cardA.vars.get('--spot-tx')).toBe(`${(350 - 100 - CURSOR_SPOT_RADIUS_PX).toFixed(1)}px`)
+      expect(cardA.vars.get('--spot-ty')).toBe(`${(260 - 50 - CURSOR_SPOT_RADIUS_PX).toFixed(1)}px`)
+      expect(phaseLog).toEqual([
+        'cardA:rect:READ_LAYOUT',
+        'cardA:attr:WRITE_DOM',
+        'cardA:--spot-tx:WRITE_DOM',
+        'cardA:--spot-ty:WRITE_DOM'
+      ])
+      expect(scheduler.getActiveCount()).toBe(0)
+
+      // 3. Повторное движение внутри карточки A без скролла — 0 новых вызовов getBoundingClientRect!
+      phaseLog.length = 0
+      harness.moveHandler?.(createTargetedPointerEvent(380, 290, cardA.el))
+      harness.pendingRaf?.(1016)
+      expect(cardA.rectCalls).toBe(1)
+      expect(rootWriteCount).toBe(0)
+      expect(cardA.vars.get('--spot-tx')).toBe(`${(380 - 100 - CURSOR_SPOT_RADIUS_PX).toFixed(1)}px`)
+      expect(cardA.vars.get('--spot-ty')).toBe(`${(290 - 50 - CURSOR_SPOT_RADIUS_PX).toFixed(1)}px`)
+      expect(phaseLog).toEqual(['cardA:--spot-tx:WRITE_DOM', 'cardA:--spot-ty:WRITE_DOM'])
+
+      // 4. Переход курсора на карточку B снимает data-cursor-hot с A и активирует B строго в WRITE_DOM
+      phaseLog.length = 0
+      harness.moveHandler?.(createTargetedPointerEvent(840, 430, cardB.el))
+      expect(cardB.rectCalls).toBe(0)
+      harness.pendingRaf?.(1032)
+      expect(rootWriteCount).toBe(0)
+      expect(cardA.attrs.has('data-cursor-hot')).toBe(false)
+      expect(cardA.vars.size).toBe(0)
+      expect(cardB.rectCalls).toBe(1)
+      expect(cardB.attrs.get('data-cursor-hot')).toBe('1')
+      expect(cardB.vars.get('--spot-tx')).toBe(`${(840 - 600 - CURSOR_SPOT_RADIUS_PX).toFixed(1)}px`)
+      expect(cardB.vars.get('--spot-ty')).toBe(`${(430 - 200 - CURSOR_SPOT_RADIUS_PX).toFixed(1)}px`)
+
+      // 5. Уход курсора из окна очищает карточку B и оставляет documentElement.style нетронутым
+      harness.leaveHandler?.()
+      harness.pendingRaf?.(1048)
+      expect(rootWriteCount).toBe(0)
+      expect(cardB.attrs.has('data-cursor-hot')).toBe(false)
+      expect(cardB.vars.size).toBe(0)
+      expect(scheduler.getActiveCount()).toBe(0)
+
+      detach()
+      scheduler.dispose()
+    } finally {
+      if (origWindow === undefined) {
+        Reflect.deleteProperty(globalThis, 'window')
+      } else {
+        Reflect.set(globalThis, 'window', origWindow)
+      }
+    }
+
+    // 6. CSS-инварианты P01: 0 background-attachment: fixed и жёсткая GPU-изоляция карточек
+    for (const cssFile of ['tokens.css', 'surfaces.css', 'layout.css', 'stage2.css'] as const) {
+      const css = fs.readFileSync(path.resolve(process.cwd(), 'src/styles', cssFile), 'utf8')
+      expect(css, `${cssFile} must have 0 fixed backgrounds`).not.toMatch(/\)\s*fixed\b/)
+      expect(css, `${cssFile} must have 0 background-attachment: fixed`).not.toMatch(
+        /background-attachment\s*:\s*fixed/i
+      )
+      expect(css, `${cssFile} must have 0 root --ideal-cursor vars`).not.toContain(
+        '--ideal-cursor-'
+      )
+    }
+
+    const surfacesCss = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/styles/surfaces.css'),
+      'utf8'
+    )
+    expect(surfacesCss).toContain(
+      'transform: translate3d(var(--spot-tx, -9999px), var(--spot-ty, -9999px), 0);'
+    )
+    expect(surfacesCss).not.toContain('.preview-window::after')
+    expect(surfacesCss).not.toMatch(/\.surface-card\s*\{\s*transform:\s*none/)
   })
 })
