@@ -451,14 +451,14 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           id: 'models',
           kicker: '04 · Провайдеры и ключи',
           title: 'Бесплатный старт + подписки и BYOK',
-          tagline: 'Free Pool, OpenRouter Free, локальные CLI и умный Combo Routing.',
+          tagline: 'Free Pool, Antigravity, локальные CLI и мультиаккаунт подписок с автосменой.',
           clue: {
             title: 'Свобода выбора моделей без наценки',
             body: 'Начинайте работу сразу после установки или подключайте существующие подписки и собственные API-ключи.',
             bullets: [
-              'Встроенные IDEal Free Pool, OpenRouter Free и бесплатная «Мини-модель» для разведки',
-              'По 1 бесплатному слоту Google Antigravity CLI, Claude Code CLI и Codex CLI',
-              'В Pro: мультиаккаунт CLI с автосменой, MultiAPI и маршрутизация Combo Routing'
+              'Встроенные Free Pool, OpenRouter Free и бесплатная «Мини-модель» для разведки',
+              'Официальный вход в Antigravity + локальные Claude Code CLI и Codex CLI (по 1 бесплатному слоту + 1 BYOK)',
+              'В Pro: мультиаккаунт подписок с автосменой, MultiAPI и маршрутизация Combo Routing'
             ]
           }
         },
@@ -529,17 +529,17 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             }
           },
           {
-            label: 'IDEal Free Pool, OpenRouter Free и Мини-модель',
+            label: 'Free Pool, OpenRouter Free и Мини-модель',
             clue: {
               title: 'Бесплатный пул без банковской карты',
-              body: 'Встроенные бесплатные провайдеры и вспомогательная «Мини-модель» для быстрой разведки и сжатия диалога без расхода основной квоты.'
+              body: 'Встроенные Free Pool, OpenRouter Free и вспомогательная «Мини-модель» для быстрой разведки и сжатия диалога без расхода основной квоты.'
             }
           },
           {
-            label: 'По 1 аккаунту Google Antigravity, Claude Code, Codex + 1 BYOK',
+            label: 'Официальный вход в Antigravity, Claude Code CLI, Codex CLI + 1 BYOK',
             clue: {
               title: 'Подключение ваших подписок и API',
-              body: 'По 1 официальному локальному слоту Google Antigravity CLI, Claude Code CLI и Codex CLI без расхода пользовательского слота BYOK.'
+              body: 'Официальный вход в Antigravity + локальные Claude Code CLI и Codex CLI (по 1 бесплатному слоту без расхода пользовательского слота 1 BYOK).'
             }
           },
           {
@@ -611,10 +611,10 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             }
           },
           {
-            label: 'Мультиаккаунт CLI с автосменой, MultiAPI и Combo Routing',
+            label: 'Мультиаккаунт подписок с автосменой, MultiAPI и Combo Routing',
             clue: {
               title: 'Непрерывная работа без упора в лимиты',
-              body: 'Автоматическая смена 2+ аккаунтов Google Antigravity, Claude Code и Codex при исчерпании квоты, пул 2+ ключей MultiAPI и умный Combo Routing.'
+              body: 'Автоматическая смена 2+ аккаунтов Antigravity, Claude Code CLI и Codex CLI при исчерпании квоты, пул 2+ ключей MultiAPI и умный Combo Routing.'
             }
           },
           {
@@ -930,14 +930,14 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           id: 'models',
           kicker: '04 · Providers & BYOK',
           title: 'Free start + subscriptions & BYOK',
-          tagline: 'Free Pool, OpenRouter Free, official local CLIs, and smart Combo Routing.',
+          tagline: 'Free Pool, Antigravity, local CLIs, and subscription multi-account auto-rotation.',
           clue: {
             title: 'Model freedom with zero markup',
-            body: 'Start right after install with built-in free pools or plug in your existing CLI subscriptions and API keys.',
+            body: 'Start right after install with built-in free pools or plug in your existing subscriptions and API keys.',
             bullets: [
-              'Built-in IDEal Free Pool, OpenRouter Free, and free Mini-Model for fast exploration',
-              '1 free slot each for Google Antigravity CLI, Claude Code CLI, and Codex CLI',
-              'Pro unlocks CLI multi-account rotation, MultiAPI, and Combo Routing'
+              'Built-in Free Pool, OpenRouter Free, and free Mini-Model for fast exploration',
+              'Official Antigravity sign-in + local Claude Code CLI & Codex CLI (1 free slot each + 1 BYOK)',
+              'Pro unlocks subscription multi-account auto-rotation, MultiAPI, and Combo Routing'
             ]
           }
         },
@@ -1008,17 +1008,17 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             }
           },
           {
-            label: 'IDEal Free Pool, OpenRouter Free & Mini-Model',
+            label: 'Free Pool, OpenRouter Free & Mini-Model',
             clue: {
               title: 'Free model access with no card required',
-              body: 'Built-in free providers plus the optional free Mini-Model for quick repo exploration and compaction without spending main quota.'
+              body: 'Built-in Free Pool, OpenRouter Free, plus the optional free Mini-Model for quick repo exploration and compaction without spending main quota.'
             }
           },
           {
-            label: '1 account each: Google Antigravity, Claude Code, Codex + 1 BYOK',
+            label: 'Official Antigravity sign-in, Claude Code CLI, Codex CLI + 1 BYOK',
             clue: {
-              title: 'Bring your CLI subscriptions & API key',
-              body: 'Includes 1 official local slot each for Google Antigravity CLI, Claude Code CLI, and Codex CLI without consuming your 1 custom BYOK slot.'
+              title: 'Bring your subscriptions & API key',
+              body: 'Official Antigravity sign-in + local Claude Code CLI & Codex CLI (1 free slot each + 1 BYOK without consuming your BYOK slot).'
             }
           },
           {
@@ -1090,10 +1090,10 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             }
           },
           {
-            label: 'CLI multi-account auto-rotation, MultiAPI & Combo Routing',
+            label: 'Subscription multi-account auto-rotation, MultiAPI & Combo Routing',
             clue: {
               title: 'Stay flowing without quota stalls',
-              body: 'Automatic account rotation across 2+ Google Antigravity, Claude Code, and Codex accounts on limit, 2+ MultiAPI keys, and intelligent Combo Routing.'
+              body: 'Automatic account rotation across 2+ Antigravity, Claude Code CLI, and Codex CLI accounts on limit, 2+ MultiAPI keys, and intelligent Combo Routing.'
             }
           },
           {

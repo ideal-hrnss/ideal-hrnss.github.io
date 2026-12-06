@@ -25,7 +25,7 @@ Official Telegram Channel: https://t.me/IDEal_harness
 3.2. Refunds are not granted in the following cases:
 - voluntary gratuitous donations ("Support IDEal" via Lava.top or in cryptocurrency via RollyPay), as donations are non-reciprocal gifts supporting software development and blockchain transactions are technically irreversible;
 - after 7 calendar days from subscription payment (except verified duplicate charges);
-- issues caused by third-party model provider quotas, pricing, or outages (BYOK / OpenRouter / Google / local CLIs) outside IDEal's control;
+- issues caused by third-party model provider quotas, pricing, or outages (BYOK / Free Pool / OpenRouter / Antigravity / local Claude Code CLI and OpenAI Codex CLI) outside IDEal's control;
 - upon license revocation for Terms violations or fraud.
 3.3. These provisions apply to the maximum extent permitted by applicable law and do not limit mandatory consumer rights that cannot be excluded or restricted by agreement under the laws of the consumer's country of residence.
 
@@ -34,4 +34,4 @@ Official Telegram Channel: https://t.me/IDEal_harness
 1. The email address used at checkout.
 2. The payment date and order / transaction ID (Lava.top or RollyPay).
 3. A brief explanation of the issue (for technical issues, you may attach a safe file generated via Export Diagnostics).
-4.2. Requests are reviewed within 3 business days. Approved fiat refunds are issued via Lava.top back to the original payment method (typically 3-10 business days); approved cryptocurrency subscription refunds are settled in USDT less applicable network fees. Upon refund completion, the corresponding Pro license is deactivated.
+4.2. Requests are reviewed within 3 business days. Approved fiat refunds are issued via Lava.top back to the original payment method (typically 3-10 business days); approved cryptocurrency subscription refunds are settled in USDT less applicable network fees. Upon refund completion, the corresponding Pro license is deactivated. The current version of this Refund Policy is permanently available at https://getideal.space/refund/.

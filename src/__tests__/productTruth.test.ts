@@ -60,7 +60,7 @@ function createMockPrefs(lang: 'ru' | 'en', theme: 'dark' | 'light' = 'dark'): S
 const CYRILLIC_RE = /[А-Яа-яЁё]/
 const FORBIDDEN_FRAME_RATE_RE = /\b(fps|hz)\b|(?<![a-zа-яё0-9])(фпс|гц|герц)(?![a-zа-яё0-9])/i
 const FORBIDDEN_PRODUCT_TERMS_RE =
-  /\bAI\s+IDE\b|YouTube\s+Adblock|Adblock\s+for\s+YouTube|AdGuard\s+Shield|agent[\s-]*cursor|live\s+agent\s+cursor|живой\s+курсор|курсор\s+агента|курсором\s+агента|курсоры\s+агентов|Объём|Контур|Acid\s*\/\s*Soft|Soft\s*\/\s*Acid/i
+  /\bAI\s+IDE\b|YouTube\s+Adblock|Adblock\s+for\s+YouTube|AdGuard\s+Shield|IDEal\s+Free\s+Pool|Antigravity\s+CLI|Google\s+Antigravity|Мультиаккаунт\s+CLI|CLI\s+multi-account|agent[\s-]*cursor|live\s+agent\s+cursor|живой\s+курсор|курсор\s+агента|курсором\s+агента|курсоры\s+агентов|Объём|Контур|Acid\s*\/\s*Soft|Soft\s*\/\s*Acid/i
 
 describe('S3-C Product Truth & RU/EN Copy Synchronization', () => {
   it('guarantees 0 Cyrillic characters across the entire EN dictionary and rendered EN UI components', () => {
@@ -200,7 +200,7 @@ describe('S3-C Product Truth & RU/EN Copy Synchronization', () => {
     expect(staticHomeSource).toContain('Hole Mode')
   })
 
-  it('synchronizes IDEal but free ($0 / 0 ₽) with unified AdGuard, 5 Desktop Control trial runs, CLI slots, 10 widgets, Vibe, and 00..05 wallpapers', () => {
+  it('synchronizes IDEal but free ($0 / 0 ₽) with Free Pool, official Antigravity sign-in, local CLIs, unified AdGuard, and 5 Desktop Control trial runs', () => {
     for (const lang of ['ru', 'en'] as const) {
       const free = TRANSLATIONS[lang].pricing.free
       const combined = free.items.map((i) => `${i.label} :: ${flattenClue(i.clue)}`).join('\n')
@@ -210,11 +210,14 @@ describe('S3-C Product Truth & RU/EN Copy Synchronization', () => {
       expect(combined).toContain('Rust + Tauri')
       expect(combined).toContain('Liquid Glass')
       expect(combined).toContain('10')
-      expect(combined).toContain('IDEal Free Pool')
+      expect(combined).toContain('Free Pool')
+      expect(combined).not.toContain('IDEal Free Pool')
       expect(combined).toContain('OpenRouter Free')
-      expect(combined).toContain('Google Antigravity')
-      expect(combined).toContain('Claude Code')
-      expect(combined).toContain('Codex')
+      expect(combined).toContain('Antigravity')
+      expect(combined).not.toContain('Google Antigravity')
+      expect(combined).not.toContain('Antigravity CLI')
+      expect(combined).toContain('Claude Code CLI')
+      expect(combined).toContain('Codex CLI')
       expect(combined).toContain('1 BYOK')
       expect(combined).toContain('IDEal Browser (Sandbox + AdGuard)')
       expect(combined).toContain('0.8')
@@ -229,6 +232,33 @@ describe('S3-C Product Truth & RU/EN Copy Synchronization', () => {
 
     expect(flattenClue(TRANSLATIONS.ru.pricing.free.items[3]!.clue)).toContain('скриптлеты')
     expect(flattenClue(TRANSLATIONS.en.pricing.free.items[3]!.clue)).toContain('scriptlets')
+  })
+
+  it('synchronizes card 04 · models with Free Pool, official Antigravity sign-in, local CLIs, and subscription multi-account auto-rotation', () => {
+    const ruModels = TRANSLATIONS.ru.features.items[3]!
+    const enModels = TRANSLATIONS.en.features.items[3]!
+
+    expect(ruModels.id).toBe('models')
+    expect(enModels.id).toBe('models')
+
+    expect(ruModels.tagline).toContain('Free Pool')
+    expect(ruModels.tagline).toContain('Antigravity')
+    expect(ruModels.tagline.toLowerCase()).toContain('мультиаккаунт подписок с автосменой')
+
+    expect(enModels.tagline).toContain('Free Pool')
+    expect(enModels.tagline).toContain('Antigravity')
+    expect(enModels.tagline.toLowerCase()).toContain('subscription multi-account auto-rotation')
+
+    for (const modelCard of [ruModels, enModels]) {
+      const fullCardText = `${modelCard.title} | ${modelCard.tagline} | ${flattenClue(modelCard.clue)}`
+      expect(fullCardText).toContain('Free Pool')
+      expect(fullCardText).not.toContain('IDEal Free Pool')
+      expect(fullCardText).toContain('Antigravity')
+      expect(fullCardText).not.toContain('Antigravity CLI')
+      expect(fullCardText).not.toContain('Google Antigravity')
+      expect(fullCardText).toContain('Claude Code CLI')
+      expect(fullCardText).toContain('Codex CLI')
+    }
   })
 
   it('synchronizes IDEal in deal ($5 / 500 ₽) with Unlimited Desktop Control, Pro Hole Mode, Swarm Browser (10×5 · 50 tabs), Spider Web, and SBP/RUB/USD/Crypto checkout', () => {
@@ -254,6 +284,11 @@ describe('S3-C Product Truth & RU/EN Copy Synchronization', () => {
       expect(combined).toContain('Mini-Win')
       expect(combined).toContain('MultiAPI')
       expect(combined).toContain('Combo Routing')
+      expect(combined).toContain('Antigravity')
+      expect(combined).not.toContain('Google Antigravity')
+      expect(combined).not.toContain('Antigravity CLI')
+      expect(combined).toContain('Claude Code CLI')
+      expect(combined).toContain('Codex CLI')
       expect(combined).toContain('Google Drive Sync')
       expect(combined).toContain('Gmail')
       expect(combined).toContain('YouTube')
@@ -266,6 +301,12 @@ describe('S3-C Product Truth & RU/EN Copy Synchronization', () => {
       expect(combined).toContain('RollyPay')
     }
 
+    expect(TRANSLATIONS.ru.pricing.pro.items[4]!.label).toContain(
+      'Мультиаккаунт подписок с автосменой'
+    )
+    expect(TRANSLATIONS.en.pricing.pro.items[4]!.label).toContain(
+      'Subscription multi-account auto-rotation'
+    )
     expect(TRANSLATIONS.ru.pricing.pro.paymentMethodsLabel).toBe('СБП · RUB · USD · Crypto')
     expect(TRANSLATIONS.en.pricing.pro.paymentMethodsLabel).toBe('SBP · RUB · USD · Crypto')
 

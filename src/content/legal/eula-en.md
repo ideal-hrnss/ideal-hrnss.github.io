@@ -1,15 +1,15 @@
 # IDEal End User License Agreement (EULA)
 
-Effective Date: November 29, 2026
-Product: IDEal (desktop application for Windows)
+Effective Date: December 1, 2026
+Product & Service: IDEal (Windows desktop application and official website https://getideal.space/)
 Licensor / Operator: Self-employed individual Batrakov Ilya Antonovich (Professional Income Tax payer, Republic of Belarus, UNP: BE9308509)
 Support Email: ideal.hrnss@gmail.com
 Official Channel: https://t.me/IDEal_harness
 
 ## 1. License Grant
 1.1. The Licensor grants you a personal, non-exclusive, non-transferable, revocable, limited license to download, install, and run the IDEal software on Microsoft Windows (x64) computers strictly in accordance with this EULA and your active plan:
-- IDEal but free ($0 / 0 ₽): ongoing right to use core features of IDEal at no cost (including 5 trial Desktop Control runs, free Mini-Model, 1 free slot per official local CLI without using the BYOK slot, 1 sequential subagent, basic IDEal Browser Sandbox, and 4 built-in MIT games in Game Lounge).
-- IDEal in deal ($5.00 / 500 ₽ per month or one-time 30 days): right to use all 16 extended Pro modules (including unlimited Desktop Control, Hole Mode, Spider Web, 2+ parallel subagents, CLI multi-account 2+, IDEal Browser Pro, Google Drive Sync, Gmail & YouTube widgets, and custom web games by URL with Quick Resume in Game Lounge) for the duration of an active paid subscription on up to 3 simultaneous devices.
+- IDEal but free ($0 / 0 RUB): ongoing right to use core features of IDEal at no cost (including Free Pool, OpenRouter Free, free Mini-Model, official Antigravity sign-in and local Claude Code CLI / OpenAI Codex CLI with 1 free slot each without using the BYOK slot, 1 BYOK provider, 5 trial Desktop Control runs, 1 sequential subagent, basic IDEal Browser Sandbox with unified built-in AdGuard, and the upcoming Game Lounge module with 4 built-in MIT games).
+- IDEal in deal ($5.00 / 500 RUB per month or one-time 30 days): right to use all 16 extended Pro modules (including unlimited Desktop Control, Hole Mode, Spider Web, 2+ parallel subagents, subscription multi-account 2+ with auto-rotation for Antigravity and local CLIs, IDEal Browser Pro with 50-tab Swarm pool, Personal profile & Mini-Win, Google Drive Sync, Gmail & YouTube widgets, and upcoming Game Lounge Pro features) for the duration of an active paid subscription on up to 3 simultaneous devices.
 1.2. IDEal is licensed, not sold. All title, intellectual property rights, source code, visual design, and branding remain the exclusive property of the Licensor.
 
 ## 2. Software Updates
@@ -36,4 +36,4 @@ Official Channel: https://t.me/IDEal_harness
 6.3. These provisions apply to the maximum extent permitted by applicable law and do not limit mandatory consumer rights that cannot be excluded or restricted by agreement under the laws of the consumer's country of residence.
 
 ## 7. Termination and Contact
-7.1. This license remains effective until terminated by you (by uninstalling IDEal) or by the Licensor upon your breach of this EULA. For questions, contact ideal.hrnss@gmail.com or visit https://t.me/IDEal_harness.
+7.1. This license remains effective until terminated by you (by uninstalling IDEal) or by the Licensor upon your breach of this EULA. The current version of this EULA is published at https://getideal.space/eula/. For questions, contact ideal.hrnss@gmail.com or visit https://t.me/IDEal_harness.
