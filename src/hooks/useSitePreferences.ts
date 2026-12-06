@@ -106,10 +106,7 @@ export function migrateSiteAccentStorage(
     if (target.getItem(SITE_STORAGE_KEYS.legacyHole) !== null) {
       target.removeItem(SITE_STORAGE_KEYS.legacyHole)
     }
-    if (migrated.migratedFromLegacy) {
-      target.setItem(SITE_STORAGE_KEYS.accent, migrated.accent)
-      target.setItem(SITE_STORAGE_KEYS.customAccentHex, migrated.customAccentHex)
-    } else if (rawAccent !== null && !isAccentId(rawAccent)) {
+    if (migrated.migratedFromLegacy || (rawAccent !== null && !isAccentId(rawAccent))) {
       target.setItem(SITE_STORAGE_KEYS.accent, migrated.accent)
     }
   } catch {
@@ -150,7 +147,6 @@ function readInitialAccentBundle(): {
       )
       if (migratedAttr.migratedFromLegacy) {
         safeWriteStorage(SITE_STORAGE_KEYS.accent, migratedAttr.accent)
-        safeWriteStorage(SITE_STORAGE_KEYS.customAccentHex, migratedAttr.customAccentHex)
       }
       safeRemoveStorage(SITE_STORAGE_KEYS.legacyTone)
       safeRemoveStorage(SITE_STORAGE_KEYS.legacyHole)

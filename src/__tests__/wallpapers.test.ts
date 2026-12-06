@@ -204,8 +204,30 @@ describe('S2-C: 6 vector wallpapers (00..05), pure achromatic base, live Custom 
       }
     }
 
-    expect(getWallpaperPalette('dark', 'cobalt').primary).toBe('#3B82FF')
-    expect(getWallpaperPalette('dark', 'amber').primary).toBe('#FFB800')
+    expect(getWallpaperPalette('dark', 'purple', undefined, 'cybersigilism-gothic').primary).toBe(
+      '#7C3AED'
+    )
+    expect(getWallpaperPalette('dark', 'purple', undefined, 'cybersigilism-gothic').secondary).toBe(
+      '#340E70'
+    )
+    expect(getWallpaperPalette('dark', 'red', undefined, 'orbital-astrolabe').primary).toBe(
+      '#FF244C'
+    )
+    expect(getWallpaperPalette('dark', 'red', undefined, 'orbital-astrolabe').secondary).toBe(
+      '#7A1026'
+    )
+    expect(getWallpaperPalette('dark', 'standard', undefined, 'orbital-astrolabe').primary).toBe(
+      '#F2F4F8'
+    )
+    expect(getWallpaperPalette('dark', 'standard', undefined, 'orbital-astrolabe').secondary).toBe(
+      '#636B7B'
+    )
+    expect(getWallpaperPalette('light', 'standard', undefined, 'orbital-astrolabe').primary).toBe(
+      '#18181B'
+    )
+    expect(getWallpaperPalette('light', 'standard', undefined, 'orbital-astrolabe').secondary).toBe(
+      '#A8B0BF'
+    )
     expect(getWallpaperPalette('dark', 'custom', '#FF0055').primary).toBe('#FF0055')
     expect(getWallpaperPalette('dark', 'custom', '#00FF66').primary).toBe('#00FF66')
 
@@ -235,8 +257,8 @@ describe('S2-C: 6 vector wallpapers (00..05), pure achromatic base, live Custom 
 
     for (const wpId of WALLPAPER_IDS) {
       for (const mode of modes) {
-        // Проверка с пресетами Cobalt и Champagne
-        const presets: readonly ('cobalt' | 'amber')[] = ['cobalt', 'amber']
+        // Проверка с фирменными пресетами Mono, Red и Purple
+        const presets: readonly ('standard' | 'red' | 'purple')[] = ['standard', 'red', 'purple']
         for (const preset of presets) {
           const rec = createRecordingWallpaperContext()
           drawSiteWallpaper(rec.ctx, wpId, 1920, 1080, mode, preset, undefined, 3.2, activePtr, false)

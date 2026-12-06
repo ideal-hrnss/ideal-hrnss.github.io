@@ -32,7 +32,7 @@ describe('wallpapers catalog & palettes', () => {
     expect(isWallpaperId('unknown-scene')).toBe(false)
   })
 
-  it('uses pure achromatic bases #000000 for dark and #FFFFFF for light across all 6 wallpapers and 5 IDEal 1.7 accent slots', () => {
+  it('uses pure achromatic bases #000000 for dark and #FFFFFF for light across all 6 wallpapers and 4 IDEal accent slots', () => {
     const modes: readonly ThemeMode[] = ['dark', 'light']
     let comboCount = 0
 
@@ -50,6 +50,6 @@ describe('wallpapers catalog & palettes', () => {
       }
     }
 
-    expect(comboCount).toBe(10)
+    expect(comboCount).toBe(8)
   })
 })

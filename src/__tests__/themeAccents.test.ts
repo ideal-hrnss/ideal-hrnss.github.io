@@ -2,7 +2,11 @@ import fs from 'node:fs'
 import path from 'node:path'
 import vm from 'node:vm'
 import { describe, expect, it } from 'vitest'
-import { migrateSiteAccentStorage, SITE_STORAGE_KEYS, type StorageLike } from '../hooks/useSitePreferences'
+import {
+  migrateSiteAccentStorage,
+  SITE_STORAGE_KEYS,
+  type StorageLike
+} from '../hooks/useSitePreferences'
 import {
   ACCENT_IDS,
   ACCENT_SPECS,
@@ -34,10 +38,10 @@ const EXTREME_24_HEX: readonly string[] = [
   '#00FF66',
   '#00FFFF',
   '#FF0055',
-  '#3B82FF',
+  '#FF244C',
   '#ADFF00',
   '#00FFE5',
-  '#BF00FF',
+  '#7C3AED',
   '#0000FF',
   '#FF0000',
   '#00FF00',
@@ -50,8 +54,8 @@ const EXTREME_24_HEX: readonly string[] = [
   '#808080',
   '#05082A',
   '#39FF6C',
-  '#BF6BFF',
-  '#FF2E5F'
+  '#6D28D9',
+  '#DC1E42'
 ]
 
 function createMemoryStorage(initial: Readonly<Record<string, string>> = {}): StorageLike {
@@ -69,24 +73,22 @@ function createMemoryStorage(initial: Readonly<Record<string, string>> = {}): St
   }
 }
 
-describe('S2-A: 5-slot IDEal 1.7 accents, 24 extreme HEX WCAG contrast & localStorage migration', () => {
+describe('P01B: 4-slot IDEal accents (Mono, Red, Purple #7C3AED, Custom 1:1 sRGB) & localStorage migration', () => {
   const modes: readonly ThemeMode[] = ['dark', 'light']
 
-  it('exposes strictly the 5 canonical IDEal 1.7 slots (Titanium, Glacier, Cobalt, Champagne, Custom)', () => {
-    expect(ACCENT_IDS).toEqual(['standard', 'teal', 'cobalt', 'amber', 'custom'])
+  it('exposes strictly the 4 canonical IDEal slots (Mono, Red, Purple, Custom) in a 4-column swatch row', () => {
+    expect(ACCENT_IDS).toEqual(['standard', 'red', 'purple', 'custom'])
     expect(ACCENT_SPECS.map((s) => s.id)).toEqual(ACCENT_IDS)
     expect(ACCENT_SPECS.map((s) => s.labelRu)).toEqual([
       'Моно',
-      'Ледник',
-      'Кобальт',
-      'Янтарь',
+      'Алый',
+      'Фиолет',
       'Свой'
     ])
     expect(ACCENT_SPECS.map((s) => s.labelEn)).toEqual([
-      'Titanium',
-      'Glacier',
-      'Cobalt',
-      'Champagne',
+      'Mono',
+      'Red',
+      'Purple',
       'Custom'
     ])
     expect(DEFAULT_CUSTOM_ACCENT_HEX).toBe('#00FFE5')
@@ -95,16 +97,69 @@ describe('S2-A: 5-slot IDEal 1.7 accents, 24 extreme HEX WCAG contrast & localSt
       expect(isAccentId(id)).toBe(true)
     }
     expect(isAccentId('lime')).toBe(false)
-    expect(isAccentId('purple')).toBe(false)
-    expect(isAccentId('red')).toBe(false)
+    expect(isAccentId('legacy-slot')).toBe(false)
+    expect(isAccentId('')).toBe(false)
+
+    const layoutCss = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/styles/layout.css'),
+      'utf8'
+    )
+    expect(layoutCss).toMatch(
+      /\.accent-swatch-row\s*\{[^}]*grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\);/
+    )
   })
 
-  it('guarantees >= 7.0 button contrast (accent vs accentOn) and >= 4.5 ink contrast across all 4 presets in Dark and Light', () => {
-    const presets: readonly ('standard' | 'teal' | 'cobalt' | 'amber')[] = [
+  it('matches exact canonical HEX tokens and >= 4.5 WCAG AA contrast across Mono, Red (#FF244C), and Purple (#7C3AED / #340E70)', () => {
+    const darkMono = resolveSiteAccentTokens('dark', 'standard')
+    expect(darkMono.accent).toBe('#F2F4F8')
+    expect(darkMono.vectorPrimary).toBe('#F2F4F8')
+    expect(darkMono.vectorSecondary).toBe('#636B7B')
+
+    const lightMono = resolveSiteAccentTokens('light', 'standard')
+    expect(lightMono.accent).toBe('#18181B')
+    expect(lightMono.vectorPrimary).toBe('#18181B')
+    expect(lightMono.vectorSecondary).toBe('#A8B0BF')
+
+    const darkRed = resolveSiteAccentTokens('dark', 'red')
+    expect(darkRed.accent).toBe('#FF244C')
+    expect(darkRed.accentInk).toBe('#FF4769')
+    expect(darkRed.accentOn).toBe('#000000')
+    expect(darkRed.accentDeep).toBe('#3B0814')
+    expect(darkRed.vectorPrimary).toBe('#FF244C')
+    expect(darkRed.vectorSecondary).toBe('#7A1026')
+
+    const lightRed = resolveSiteAccentTokens('light', 'red')
+    expect(lightRed.accent).toBe('#DC1E42')
+    expect(lightRed.accentInk).toBe('#BE123C')
+    expect(lightRed.accentOn).toBe('#FFFFFF')
+    expect(lightRed.accentDeep).toBe('#FFF0F3')
+    expect(lightRed.vectorPrimary).toBe('#DC1E42')
+    expect(lightRed.vectorSecondary).toBe('#F497AA')
+
+    const darkPurple = resolveSiteAccentTokens('dark', 'purple')
+    expect(darkPurple.accent).toBe('#7C3AED')
+    expect(darkPurple.accentInk).toBe('#A67CFF')
+    expect(darkPurple.accentOn).toBe('#FFFFFF')
+    expect(darkPurple.accentSoft).toBe('rgba(139, 92, 246, 0.16)')
+    expect(darkPurple.accentBorder).toBe('rgba(139, 92, 246, 0.50)')
+    expect(darkPurple.accentGlow).toBe('rgba(139, 92, 246, 0.34)')
+    expect(darkPurple.accentDeep).toBe('#1A0938')
+    expect(darkPurple.logoCore).toBe('#7C3AED')
+    expect(darkPurple.vectorPrimary).toBe('#7C3AED')
+    expect(darkPurple.vectorSecondary).toBe('#340E70')
+
+    const lightPurple = resolveSiteAccentTokens('light', 'purple')
+    expect(lightPurple.accent).toBe('#6D28D9')
+    expect(lightPurple.accentInk).toBe('#5B21B6')
+    expect(lightPurple.accentOn).toBe('#FFFFFF')
+    expect(lightPurple.accentDeep).toBe('#F3EEFF')
+    expect(lightPurple.vectorPrimary).toBe('#6D28D9')
+    expect(lightPurple.vectorSecondary).toBe('#BFA6FA')
+
+    const presets: readonly ('standard' | 'red' | 'purple')[] = [
       'standard',
-      'teal',
-      'cobalt',
-      'amber'
+      'red',
+      'purple'
     ]
     for (const mode of modes) {
       const bgBase = mode === 'light' ? '#FFFFFF' : '#000000'
@@ -116,7 +171,7 @@ describe('S2-A: 5-slot IDEal 1.7 accents, 24 extreme HEX WCAG contrast & localSt
         expect(
           buttonContrast,
           `${mode}:${preset} accent=${tokens.accent} vs on=${tokens.accentOn}`
-        ).toBeGreaterThanOrEqual(7.0)
+        ).toBeGreaterThanOrEqual(4.5)
         expect(
           inkContrast,
           `${mode}:${preset} ink=${tokens.accentInk} vs bg=${bgBase}`
@@ -125,7 +180,7 @@ describe('S2-A: 5-slot IDEal 1.7 accents, 24 extreme HEX WCAG contrast & localSt
     }
   })
 
-  it('guarantees >= 7.0 button contrast and >= 4.5 ink contrast across all 24 extreme sRGB HEX values in Dark and Light without whitening pure neons', () => {
+  it('passes any 24-bit Custom sRGB HEX 1:1 into --accent and --logo-core while guaranteeing >= 4.5 WCAG AA button and ink contrast', () => {
     expect(EXTREME_24_HEX.length).toBeGreaterThanOrEqual(24)
 
     for (const mode of modes) {
@@ -135,39 +190,19 @@ describe('S2-A: 5-slot IDEal 1.7 accents, 24 extreme HEX WCAG contrast & localSt
         const buttonContrast = wcagContrastRatio(tokens.accent, tokens.accentOn)
         const inkContrast = wcagContrastRatio(tokens.accentInk, bgBase)
 
+        expect(tokens.accent).toBe(hex)
         expect(tokens.rawAccent).toBe(hex)
+        expect(tokens.logoCore).toBe(hex)
         expect(['#000000', '#FFFFFF']).toContain(tokens.accentOn)
         expect(
           buttonContrast,
           `${mode}:custom(${hex}) -> accent=${tokens.accent} vs on=${tokens.accentOn}`
-        ).toBeGreaterThanOrEqual(7.0)
+        ).toBeGreaterThanOrEqual(4.5)
         expect(
           inkContrast,
           `${mode}:custom(${hex}) -> ink=${tokens.accentInk} vs bg=${bgBase}`
         ).toBeGreaterThanOrEqual(4.5)
       }
-    }
-
-    // Неоновые цвета с собственной яркостью >= 7:1 к #000/#FFF остаются 1:1 и не выбеливаются
-    for (const pureNeon of [
-      '#00FFE5',
-      '#00FF66',
-      '#00FFFF',
-      '#FFFF00',
-      '#ADFF00',
-      '#00FF00',
-      '#0000FF',
-      '#000000',
-      '#FFFFFF'
-    ]) {
-      expect(resolveSiteAccentTokens('dark', 'custom', pureNeon).accent).toBe(pureNeon)
-      expect(resolveSiteAccentTokens('light', 'custom', pureNeon).accent).toBe(pureNeon)
-    }
-
-    // Неоновые оттенки в полосе средней яркости (#FF0055, #BF00FF, #FF0000) сохраняют 100% HSV Saturation (0% выбеливания)
-    for (const deepNeon of ['#FF0055', '#BF00FF', '#FF0000', '#FF5500', '#0055FF']) {
-      const resolved = resolveSiteAccentTokens('dark', 'custom', deepNeon)
-      expect(hexToPickerHsv(resolved.accent).saturation).toBe(100)
     }
   })
 
@@ -182,42 +217,57 @@ describe('S2-A: 5-slot IDEal 1.7 accents, 24 extreme HEX WCAG contrast & localSt
     expect(hexToPickerHsv('#FF0055')).toEqual({ hue: 340, saturation: 100, value: 100 })
   })
 
-  it('migrates legacy localStorage values (lime, purple, red, tone) cleanly and matches public/theme-init.js before first paint', () => {
-    expect(migrateStoredAccentState('lime')).toEqual({
-      accent: 'custom',
-      customAccentHex: '#39FF6C',
-      migratedFromLegacy: true
+  it('keeps red and purple as 1st-class slots, resets unknown/removed keys to standard, and matches public/theme-init.js 1:1', () => {
+    expect(migrateStoredAccentState('red')).toEqual({
+      accent: 'red',
+      customAccentHex: '#00FFE5',
+      migratedFromLegacy: false
     })
     expect(migrateStoredAccentState('purple')).toEqual({
-      accent: 'custom',
-      customAccentHex: '#BF6BFF',
-      migratedFromLegacy: true
-    })
-    expect(migrateStoredAccentState('red')).toEqual({
-      accent: 'custom',
-      customAccentHex: '#FF2E5F',
-      migratedFromLegacy: true
+      accent: 'purple',
+      customAccentHex: '#00FFE5',
+      migratedFromLegacy: false
     })
     expect(migrateStoredAccentState('standard')).toEqual({
       accent: 'standard',
       customAccentHex: '#00FFE5',
       migratedFromLegacy: false
     })
-    expect(migrateStoredAccentState('teal')).toEqual({
-      accent: 'teal',
-      customAccentHex: '#00FFE5',
+    expect(migrateStoredAccentState('custom', '#FF244C')).toEqual({
+      accent: 'custom',
+      customAccentHex: '#FF244C',
       migratedFromLegacy: false
     })
-
-    const legacyLimeStorage = createMemoryStorage({
-      [SITE_STORAGE_KEYS.accent]: 'lime',
-      [SITE_STORAGE_KEYS.legacyTone]: 'soft'
+    expect(migrateStoredAccentState('lime')).toEqual({
+      accent: 'standard',
+      customAccentHex: '#00FFE5',
+      migratedFromLegacy: true
     })
-    const migratedLime = migrateSiteAccentStorage(legacyLimeStorage)
-    expect(migratedLime).toEqual({ accent: 'custom', customAccentHex: '#39FF6C' })
-    expect(legacyLimeStorage.getItem(SITE_STORAGE_KEYS.accent)).toBe('custom')
-    expect(legacyLimeStorage.getItem(SITE_STORAGE_KEYS.customAccentHex)).toBe('#39FF6C')
-    expect(legacyLimeStorage.getItem(SITE_STORAGE_KEYS.legacyTone)).toBeNull()
+    expect(migrateStoredAccentState('obsolete-preset')).toEqual({
+      accent: 'standard',
+      customAccentHex: '#00FFE5',
+      migratedFromLegacy: true
+    })
+
+    const obsoleteStorage = createMemoryStorage({
+      [SITE_STORAGE_KEYS.accent]: 'lime',
+      [SITE_STORAGE_KEYS.legacyTone]: 'soft',
+      [SITE_STORAGE_KEYS.legacyHole]: '1'
+    })
+    const migratedObsolete = migrateSiteAccentStorage(obsoleteStorage)
+    expect(migratedObsolete).toEqual({ accent: 'standard', customAccentHex: '#00FFE5' })
+    expect(obsoleteStorage.getItem(SITE_STORAGE_KEYS.accent)).toBe('standard')
+    expect(obsoleteStorage.getItem(SITE_STORAGE_KEYS.legacyTone)).toBeNull()
+    expect(obsoleteStorage.getItem(SITE_STORAGE_KEYS.legacyHole)).toBeNull()
+
+    const purpleStorage = createMemoryStorage({
+      [SITE_STORAGE_KEYS.accent]: 'purple'
+    })
+    expect(migrateSiteAccentStorage(purpleStorage)).toEqual({
+      accent: 'purple',
+      customAccentHex: '#00FFE5'
+    })
+    expect(purpleStorage.getItem(SITE_STORAGE_KEYS.accent)).toBe('purple')
 
     // Проверяем 1:1 идентичность расчёта public/theme-init.js и themeAccents.ts (0 FOUC)
     const initScript = fs.readFileSync(
@@ -232,13 +282,18 @@ describe('S2-A: 5-slot IDEal 1.7 accents, 24 extreme HEX WCAG contrast & localSt
     }
 
     const scenarios: readonly InitScenario[] = [
-      { theme: 'dark', savedAccent: 'lime', savedHex: '' },
-      { theme: 'light', savedAccent: 'purple', savedHex: '' },
+      { theme: 'dark', savedAccent: 'standard', savedHex: '' },
+      { theme: 'light', savedAccent: 'standard', savedHex: '' },
       { theme: 'dark', savedAccent: 'red', savedHex: '' },
-      { theme: 'dark', savedAccent: 'cobalt', savedHex: '' },
-      { theme: 'light', savedAccent: 'amber', savedHex: '' },
+      { theme: 'light', savedAccent: 'red', savedHex: '' },
+      { theme: 'dark', savedAccent: 'purple', savedHex: '' },
+      { theme: 'light', savedAccent: 'purple', savedHex: '' },
+      { theme: 'dark', savedAccent: 'lime', savedHex: '' },
+      { theme: 'light', savedAccent: 'obsolete-preset', savedHex: '' },
       { theme: 'dark', savedAccent: 'custom', savedHex: '#FF0055' },
-      { theme: 'light', savedAccent: 'custom', savedHex: '#FFFF00' }
+      { theme: 'light', savedAccent: 'custom', savedHex: '#FFFF00' },
+      { theme: 'dark', savedAccent: 'custom', savedHex: '#000000' },
+      { theme: 'light', savedAccent: 'custom', savedHex: '#FFFFFF' }
     ]
 
     for (const scenario of scenarios) {
@@ -283,20 +338,23 @@ describe('S2-A: 5-slot IDEal 1.7 accents, 24 extreme HEX WCAG contrast & localSt
       )
 
       expect(dataset.accent).toBe(expectedMigrated.accent)
-      expect(styleMap.get('--accent')).toBe(expectedVars['--accent'])
-      expect(styleMap.get('--accent-on')).toBe(expectedVars['--accent-on'])
-      expect(styleMap.get('--accent-ink')).toBe(expectedVars['--accent-ink'])
+      expect(storage.getItem('ideal-site:accent')).toBe(expectedMigrated.accent)
+      for (const [varName, varVal] of Object.entries(expectedVars)) {
+        expect(styleMap.get(varName), `${scenario.theme}:${scenario.savedAccent}:${varName}`).toBe(
+          varVal
+        )
+      }
     }
   })
 
-  it('S2-B: exposes 6 canonical quick acid swatches, validates/commits HEX drafts cleanly, and contains 0 native color inputs or EN Cyrillic', () => {
+  it('S2-B: exposes 6 canonical quick swatches, validates/commits HEX drafts cleanly, and contains 0 native color inputs or EN Cyrillic', () => {
     expect(QUICK_ACID_SWATCHES).toEqual([
       '#00FFE5',
       '#00FF66',
       '#ADFF00',
-      '#3B82FF',
-      '#BF00FF',
-      '#FF0055'
+      '#7C3AED',
+      '#FF244C',
+      '#FF00FF'
     ])
 
     expect(isCompleteSixHexDraft('#FF0055')).toBe(true)
@@ -315,13 +373,13 @@ describe('S2-A: 5-slot IDEal 1.7 accents, 24 extreme HEX WCAG contrast & localSt
     expect(commitHexDraft('not-a-hex', '#FF0055')).toBe('#FF0055')
     expect(commitHexDraft('', '#FFFF00')).toBe('#FFFF00')
 
-    // Rainbow conic swatch on 5th slot (Custom)
+    // Conic spectrum swatch on 4th slot (Custom)
     const customSpec = ACCENT_SPECS.find((s) => s.id === 'custom')
     expect(customSpec?.darkSwatch).toBe(
-      'conic-gradient(from 135deg, #00FFE5, #3B82FF, #BF00FF, #FF0055, #ADFF00, #00FFE5)'
+      'conic-gradient(from 135deg, #00FFE5, #7C3AED, #FF244C, #ADFF00, #00FF66, #00FFE5)'
     )
     expect(customSpec?.lightSwatch).toBe(
-      'conic-gradient(from 135deg, #00FFE5, #3B82FF, #BF00FF, #FF0055, #ADFF00, #00FFE5)'
+      'conic-gradient(from 135deg, #00FFE5, #7C3AED, #FF244C, #ADFF00, #00FF66, #00FFE5)'
     )
 
     // Translations parity & zero Cyrillic in EN

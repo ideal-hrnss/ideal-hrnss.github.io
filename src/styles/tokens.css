@@ -1,4 +1,4 @@
-/* IDEal-site CSS Layer: tokens (local variable fonts, pure achromatic bases, 5-slot IDEal 1.7 accents, -45deg light) */
+/* IDEal-site CSS Layer: tokens (local variable fonts, pure achromatic bases, 4-slot IDEal accents, -45deg light) */
 
 @font-face {
   font-family: 'Inter Variable';
@@ -112,7 +112,7 @@ html[data-theme='dark'] {
   --text-dim: rgba(255, 255, 255, 0.78);
   --text-faint: rgba(255, 255, 255, 0.56);
 
-  /* Слот 1 по умолчанию: Standard (Моно / Titanium Dark) */
+  /* Слот 1 по умолчанию: Standard (Моно / Mono Dark) */
   --accent: #f2f4f8;
   --accent-ink: #f2f4f8;
   --accent-on: #000000;
@@ -191,7 +191,7 @@ html[data-theme='light'] {
   --text-dim: rgba(0, 0, 0, 0.74);
   --text-faint: rgba(0, 0, 0, 0.56);
 
-  /* Слот 1 по умолчанию: Standard (Моно / Titanium Light) */
+  /* Слот 1 по умолчанию: Standard (Моно / Mono Light) */
   --accent: #18181b;
   --accent-ink: #18181b;
   --accent-on: #ffffff;
@@ -207,78 +207,55 @@ html[data-theme='light'] {
   --status-ok: #0b7a2b;
 }
 
-/* ── 5 слотов акцентов IDEal 1.7 (Titanium, Glacier, Cobalt, Champagne, Custom sRGB) ── */
+/* ── 4 фирменных слота акцентов IDEal (Mono, Red, Purple, Custom sRGB) ── */
 
-/* Слот 2: Teal (Ледник / Glacier) */
-html[data-theme='dark'][data-accent='teal'] {
-  --accent: #00f0dc;
-  --accent-ink: #00f0dc;
+/* Слот 2: Red (Алый / Red) */
+html[data-theme='dark'][data-accent='red'] {
+  --accent: #ff244c;
+  --accent-ink: #ff4769;
   --accent-on: #000000;
-  --accent-soft: rgba(0, 240, 220, 0.16);
-  --accent-border: rgba(0, 240, 220, 0.5);
-  --accent-glow: rgba(0, 240, 220, 0.28);
-  --accent-deep: #093835;
-  --logo-core: #00f0dc;
+  --accent-soft: rgba(255, 36, 76, 0.16);
+  --accent-border: rgba(255, 36, 76, 0.48);
+  --accent-glow: rgba(255, 36, 76, 0.32);
+  --accent-deep: #3b0814;
+  --logo-core: #ff244c;
 }
 
-html[data-theme='light'][data-accent='teal'] {
-  --accent: #006358;
-  --accent-ink: #006e62;
+html[data-theme='light'][data-accent='red'] {
+  --accent: #dc1e42;
+  --accent-ink: #be123c;
   --accent-on: #ffffff;
-  --accent-soft: rgba(0, 133, 119, 0.13);
-  --accent-border: rgba(0, 110, 98, 0.4);
-  --accent-glow: rgba(0, 133, 119, 0.2);
-  --accent-deep: #e8faf7;
-  --logo-core: #008577;
+  --accent-soft: rgba(220, 30, 66, 0.12);
+  --accent-border: rgba(220, 30, 66, 0.38);
+  --accent-glow: rgba(220, 30, 66, 0.22);
+  --accent-deep: #fff0f3;
+  --logo-core: #dc1e42;
 }
 
-/* Слот 3: Cobalt (Кобальт / Cobalt) */
-html[data-theme='dark'][data-accent='cobalt'] {
-  --accent: #3d99ff;
-  --accent-ink: #5e9bff;
-  --accent-on: #000000;
-  --accent-soft: rgba(59, 130, 255, 0.16);
-  --accent-border: rgba(59, 130, 255, 0.5);
-  --accent-glow: rgba(59, 130, 255, 0.3);
-  --accent-deep: #122954;
-  --logo-core: #3b82ff;
-}
-
-html[data-theme='light'][data-accent='cobalt'] {
-  --accent: #1a49ca;
-  --accent-ink: #1d4ed8;
+/* Слот 3: Purple (Фиолет / Purple) */
+html[data-theme='dark'][data-accent='purple'] {
+  --accent: #7c3aed;
+  --accent-ink: #a67cff;
   --accent-on: #ffffff;
-  --accent-soft: rgba(29, 78, 216, 0.13);
-  --accent-border: rgba(29, 78, 216, 0.4);
-  --accent-glow: rgba(29, 78, 216, 0.2);
-  --accent-deep: #ecf2ff;
-  --logo-core: #1d4ed8;
+  --accent-soft: rgba(139, 92, 246, 0.16);
+  --accent-border: rgba(139, 92, 246, 0.5);
+  --accent-glow: rgba(139, 92, 246, 0.34);
+  --accent-deep: #1a0938;
+  --logo-core: #7c3aed;
 }
 
-/* Слот 4: Amber (Янтарь / Champagne) */
-html[data-theme='dark'][data-accent='amber'] {
-  --accent: #ffb800;
-  --accent-ink: #ffc226;
-  --accent-on: #000000;
-  --accent-soft: rgba(255, 184, 0, 0.16);
-  --accent-border: rgba(255, 184, 0, 0.5);
-  --accent-glow: rgba(255, 184, 0, 0.3);
-  --accent-deep: #3f2d05;
-  --logo-core: #ffb800;
-}
-
-html[data-theme='light'][data-accent='amber'] {
-  --accent: #8e4007;
-  --accent-ink: #9a4406;
+html[data-theme='light'][data-accent='purple'] {
+  --accent: #6d28d9;
+  --accent-ink: #5b21b6;
   --accent-on: #ffffff;
-  --accent-soft: rgba(180, 83, 9, 0.13);
-  --accent-border: rgba(154, 68, 6, 0.4);
-  --accent-glow: rgba(180, 83, 9, 0.2);
-  --accent-deep: #fef4e6;
-  --logo-core: #b45309;
+  --accent-soft: rgba(109, 40, 217, 0.12);
+  --accent-border: rgba(109, 40, 217, 0.38);
+  --accent-glow: rgba(109, 40, 217, 0.22);
+  --accent-deep: #f3eeff;
+  --logo-core: #6d28d9;
 }
 
-/* Слот 5: Custom (Свой / Custom, статический фолбек #00FFE5 до инъекции JS) */
+/* Слот 4: Custom (Свой / Custom, статический фолбек #00FFE5 до инъекции JS) */
 html[data-theme='dark'][data-accent='custom'] {
   --accent: #00ffe5;
   --accent-ink: #00ffe5;

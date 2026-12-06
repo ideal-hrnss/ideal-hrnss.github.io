@@ -155,7 +155,7 @@ describe('S3-C Product Truth & RU/EN Copy Synchronization', () => {
 
     expect(allDictStrings.filter((s) => FORBIDDEN_FRAME_RATE_RE.test(s))).toEqual([])
     expect(allDictStrings.filter((s) => FORBIDDEN_PRODUCT_TERMS_RE.test(s))).toEqual([])
-    expect(allDictStrings.filter((s) => /\b(Lime|Purple)\b/i.test(s))).toEqual([])
+    expect(allDictStrings.filter((s) => /\bLime\b|5\s+слот|5\s+accent/i.test(s))).toEqual([])
 
     const componentFiles = [
       'src/App.tsx',

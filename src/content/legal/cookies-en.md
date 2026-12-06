@@ -10,7 +10,7 @@ Official Channel: https://t.me/IDEal_harness
 1.1. The IDEal desktop application does not use advertising, marketing, cross-site, or behavioral tracking cookies.
 1.2. To operate the interface, remember your preferences, and protect credentials, IDEal uses strictly necessary local storage exclusively on your computer's disk:
 - local SQLite database - chat sessions, workspace references, model configurations, notes, custom Game Lounge URL bookmarks, and application settings;
-- local WebView2 storage (localStorage) - UI language (RU/EN), theme mode (Dark/Light), surface mode (Liquid Glass / Hole Mode), 5 accent slots (including Custom sRGB color), and side widget layout;
+- local WebView2 storage (localStorage) - UI language (RU/EN), theme mode (Dark/Light), surface mode (Liquid Glass / Hole Mode), 4 accent slots (including Custom sRGB color), and side widget layout;
 - Windows DPAPI - local encryption of API keys, tokens, and credentials bound to your Windows user account.
 1.3. Cookies set by third-party websites you visit inside the embedded IDEal Browser or inside the isolated Game Lounge custom web game sandbox remain strictly isolated inside your local user profiles on your PC (Sandbox, Personal, or game-sandbox) and are never accessible to the Publisher. You can clear browser and local app data at any time.
 

@@ -18,9 +18,9 @@ export const QUICK_ACID_SWATCHES: readonly string[] = [
   '#00FFE5',
   '#00FF66',
   '#ADFF00',
-  '#3B82FF',
-  '#BF00FF',
-  '#FF0055'
+  '#7C3AED',
+  '#FF244C',
+  '#FF00FF'
 ]
 
 const HUE_RAIL_GRADIENT =

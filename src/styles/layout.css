@@ -423,8 +423,8 @@
 
 .accent-swatch-row {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 5px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
 }
 
 .accent-swatch-btn {
@@ -483,7 +483,7 @@
 .accent-swatch-name {
   display: block;
   width: 100%;
-  font-size: 9.2px;
+  font-size: 10px;
   font-weight: 560;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -2924,16 +2924,16 @@ html[data-theme='light'] .worktree-node {
   }
 
   .accent-swatch-row {
-    gap: 3px;
+    gap: 4px;
   }
 
   .accent-swatch-btn {
-    padding: 6px 1px;
+    padding: 6px 2px;
   }
 
   .accent-swatch-name {
-    font-size: 8px;
-    letter-spacing: -0.025em;
+    font-size: 9px;
+    letter-spacing: -0.02em;
   }
 
   .custom-accent-panel {

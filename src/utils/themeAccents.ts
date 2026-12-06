@@ -246,76 +246,15 @@ export function pickerHsvToHex(
   return rgb8ToHex((r1 + m) * 255, (g1 + m) * 255, (b1 + m) * 255)
 }
 
+/**
+ * Честный выбор текста на акцентной плашке: для любого 24-битного цвета #000000..#FFFFFF
+ * произведение контрастов к #000 и #FFF равно 21, поэтому max(C_black, C_white) >= sqrt(21) ≈ 4.58 >= 4.5:1
+ * при 100% сохранении исходного цвета 1:1 без срезки и сдвига оттенка.
+ */
 export function resolveAccentOnHex(accentHex: string): '#000000' | '#FFFFFF' {
   const contrastBlack = wcagContrastRatio(accentHex, '#000000')
   const contrastWhite = wcagContrastRatio(accentHex, '#FFFFFF')
   return contrastBlack >= contrastWhite ? '#000000' : '#FFFFFF'
-}
-
-/**
- * Для Custom sRGB сохраняет 100% чистую кислотную сочность без выбеливания (`min(R,G,B)` не растёт!)
- * и строго гарантирует контраст текста кнопки `wcagContrastRatio(accent, accentOn) >= 7.0`.
- */
-function resolveCustomFillAndOn(cleanHex: string): {
-  readonly accent: string
-  readonly accentOn: '#000000' | '#FFFFFF'
-} {
-  const cBlack = wcagContrastRatio(cleanHex, '#000000')
-  if (cBlack >= 7.0) {
-    return { accent: cleanHex, accentOn: '#000000' }
-  }
-  const cWhite = wcagContrastRatio(cleanHex, '#FFFFFF')
-  if (cWhite >= 7.0) {
-    return { accent: cleanHex, accentOn: '#FFFFFF' }
-  }
-
-  const hsv = hexToPickerHsv(cleanHex)
-  const [r, g, b] = parseHexRgb8(cleanHex)
-
-  const HUE_DIRS: readonly [-1, 1] = [-1, 1]
-  if (hsv.saturation >= 75) {
-    for (let dh = 1; dh <= 10; dh++) {
-      for (const dir of HUE_DIRS) {
-        const brightCand = pickerHsvToHex(
-          hsv.hue + dir * dh,
-          hsv.saturation,
-          Math.max(hsv.value, 96)
-        )
-        if (wcagContrastRatio(brightCand, '#000000') >= 7.05) {
-          return { accent: brightCand, accentOn: '#000000' }
-        }
-        const deepCand = pickerHsvToHex(hsv.hue + dir * dh, hsv.saturation, hsv.value)
-        if (wcagContrastRatio(deepCand, '#FFFFFF') >= 7.05) {
-          return { accent: deepCand, accentOn: '#FFFFFF' }
-        }
-      }
-    }
-    for (let k = 0.99; k >= 0; k -= 0.005) {
-      const cand = rgb8ToHex(r * k, g * k, b * k)
-      if (wcagContrastRatio(cand, '#FFFFFF') >= 7.05) {
-        return { accent: cand, accentOn: '#FFFFFF' }
-      }
-    }
-    return { accent: '#000000', accentOn: '#FFFFFF' }
-  }
-
-  if (cBlack >= cWhite) {
-    for (let t = 0.01; t <= 1; t += 0.005) {
-      const cand = rgb8ToHex(r + (255 - r) * t, g + (255 - g) * t, b + (255 - b) * t)
-      if (wcagContrastRatio(cand, '#000000') >= 7.05) {
-        return { accent: cand, accentOn: '#000000' }
-      }
-    }
-    return { accent: '#FFFFFF', accentOn: '#000000' }
-  }
-
-  for (let k = 0.99; k >= 0; k -= 0.005) {
-    const cand = rgb8ToHex(r * k, g * k, b * k)
-    if (wcagContrastRatio(cand, '#FFFFFF') >= 7.05) {
-      return { accent: cand, accentOn: '#FFFFFF' }
-    }
-  }
-  return { accent: '#000000', accentOn: '#FFFFFF' }
 }
 
 function ensureAccessibleInkHex(
@@ -365,51 +304,37 @@ export const PRESET_SITE_ACCENTS: Readonly<
       accentGlow: 'rgba(242, 244, 248, 0.22)',
       accentDeep: '#1E1E22',
       logoCore: '#F2F4F8',
-      vectorPrimary: '#D2D7E3',
+      vectorPrimary: '#F2F4F8',
       vectorSecondary: '#636B7B',
       diveRgb: [242 / 255, 244 / 255, 248 / 255]
     },
-    teal: {
-      accent: '#00F0DC',
-      rawAccent: '#00F0DC',
-      accentInk: '#00F0DC',
+    red: {
+      accent: '#FF244C',
+      rawAccent: '#FF244C',
+      accentInk: '#FF4769',
       accentOn: '#000000',
-      accentSoft: 'rgba(0, 240, 220, 0.16)',
-      accentBorder: 'rgba(0, 240, 220, 0.50)',
-      accentGlow: 'rgba(0, 240, 220, 0.28)',
-      accentDeep: '#093835',
-      logoCore: '#00F0DC',
-      vectorPrimary: '#00F0DC',
-      vectorSecondary: '#0E857D',
-      diveRgb: [0, 240 / 255, 220 / 255]
+      accentSoft: 'rgba(255, 36, 76, 0.16)',
+      accentBorder: 'rgba(255, 36, 76, 0.48)',
+      accentGlow: 'rgba(255, 36, 76, 0.32)',
+      accentDeep: '#3B0814',
+      logoCore: '#FF244C',
+      vectorPrimary: '#FF244C',
+      vectorSecondary: '#7A1026',
+      diveRgb: [255 / 255, 36 / 255, 76 / 255]
     },
-    cobalt: {
-      accent: '#3D99FF',
-      rawAccent: '#3B82FF',
-      accentInk: '#5E9BFF',
-      accentOn: '#000000',
-      accentSoft: 'rgba(59, 130, 255, 0.16)',
-      accentBorder: 'rgba(59, 130, 255, 0.50)',
-      accentGlow: 'rgba(59, 130, 255, 0.30)',
-      accentDeep: '#122954',
-      logoCore: '#3B82FF',
-      vectorPrimary: '#3B82FF',
-      vectorSecondary: '#2452B8',
-      diveRgb: [59 / 255, 130 / 255, 255 / 255]
-    },
-    amber: {
-      accent: '#FFB800',
-      rawAccent: '#FFB800',
-      accentInk: '#FFC226',
-      accentOn: '#000000',
-      accentSoft: 'rgba(255, 184, 0, 0.16)',
-      accentBorder: 'rgba(255, 184, 0, 0.50)',
-      accentGlow: 'rgba(255, 184, 0, 0.30)',
-      accentDeep: '#3F2D05',
-      logoCore: '#FFB800',
-      vectorPrimary: '#FFB800',
-      vectorSecondary: '#A8740A',
-      diveRgb: [1, 184 / 255, 0]
+    purple: {
+      accent: '#7C3AED',
+      rawAccent: '#7C3AED',
+      accentInk: '#A67CFF',
+      accentOn: '#FFFFFF',
+      accentSoft: 'rgba(139, 92, 246, 0.16)',
+      accentBorder: 'rgba(139, 92, 246, 0.50)',
+      accentGlow: 'rgba(139, 92, 246, 0.34)',
+      accentDeep: '#1A0938',
+      logoCore: '#7C3AED',
+      vectorPrimary: '#7C3AED',
+      vectorSecondary: '#340E70',
+      diveRgb: [124 / 255, 58 / 255, 237 / 255]
     }
   },
   light: {
@@ -423,51 +348,37 @@ export const PRESET_SITE_ACCENTS: Readonly<
       accentGlow: 'rgba(24, 24, 27, 0.14)',
       accentDeep: '#F2F2F4',
       logoCore: '#18181B',
-      vectorPrimary: '#525866',
+      vectorPrimary: '#18181B',
       vectorSecondary: '#A8B0BF',
       diveRgb: [24 / 255, 24 / 255, 27 / 255]
     },
-    teal: {
-      accent: '#006358',
-      rawAccent: '#008577',
-      accentInk: '#006E62',
+    red: {
+      accent: '#DC1E42',
+      rawAccent: '#DC1E42',
+      accentInk: '#BE123C',
       accentOn: '#FFFFFF',
-      accentSoft: 'rgba(0, 133, 119, 0.13)',
-      accentBorder: 'rgba(0, 110, 98, 0.40)',
-      accentGlow: 'rgba(0, 133, 119, 0.20)',
-      accentDeep: '#E8FAF7',
-      logoCore: '#008577',
-      vectorPrimary: '#009E8E',
-      vectorSecondary: '#74D8CD',
-      diveRgb: [0, 133 / 255, 119 / 255]
+      accentSoft: 'rgba(220, 30, 66, 0.12)',
+      accentBorder: 'rgba(220, 30, 66, 0.38)',
+      accentGlow: 'rgba(220, 30, 66, 0.22)',
+      accentDeep: '#FFF0F3',
+      logoCore: '#DC1E42',
+      vectorPrimary: '#DC1E42',
+      vectorSecondary: '#F497AA',
+      diveRgb: [220 / 255, 30 / 255, 66 / 255]
     },
-    cobalt: {
-      accent: '#1A49CA',
-      rawAccent: '#1D4ED8',
-      accentInk: '#1D4ED8',
+    purple: {
+      accent: '#6D28D9',
+      rawAccent: '#6D28D9',
+      accentInk: '#5B21B6',
       accentOn: '#FFFFFF',
-      accentSoft: 'rgba(29, 78, 216, 0.13)',
-      accentBorder: 'rgba(29, 78, 216, 0.40)',
-      accentGlow: 'rgba(29, 78, 216, 0.20)',
-      accentDeep: '#ECF2FF',
-      logoCore: '#1D4ED8',
-      vectorPrimary: '#2563EB',
-      vectorSecondary: '#93B4FA',
-      diveRgb: [29 / 255, 78 / 255, 216 / 255]
-    },
-    amber: {
-      accent: '#8E4007',
-      rawAccent: '#B45309',
-      accentInk: '#9A4406',
-      accentOn: '#FFFFFF',
-      accentSoft: 'rgba(180, 83, 9, 0.13)',
-      accentBorder: 'rgba(154, 68, 6, 0.40)',
-      accentGlow: 'rgba(180, 83, 9, 0.20)',
-      accentDeep: '#FEF4E6',
-      logoCore: '#B45309',
-      vectorPrimary: '#D97706',
-      vectorSecondary: '#F3C77E',
-      diveRgb: [180 / 255, 83 / 255, 9 / 255]
+      accentSoft: 'rgba(109, 40, 217, 0.12)',
+      accentBorder: 'rgba(109, 40, 217, 0.38)',
+      accentGlow: 'rgba(109, 40, 217, 0.22)',
+      accentDeep: '#F3EEFF',
+      logoCore: '#6D28D9',
+      vectorPrimary: '#6D28D9',
+      vectorSecondary: '#BFA6FA',
+      diveRgb: [109 / 255, 40 / 255, 217 / 255]
     }
   }
 }
@@ -487,7 +398,8 @@ export function resolveCustomSiteAccentTokens(
   const rawLum = relativeLuminanceRgb8(r, g, b)
   const rawOklch = hexToOklch(cleanHex)
   const hue = rawOklch.h
-  const { accent, accentOn } = resolveCustomFillAndOn(cleanHex)
+  const accent = cleanHex
+  const accentOn = resolveAccentOnHex(accent)
   const accentInk = ensureAccessibleInkHex(mode, cleanHex, rawOklch.l, rawOklch.c, hue)
   const [ri, gi, bi] = parseHexRgb8(accentInk)
 
@@ -526,7 +438,7 @@ export function resolveCustomSiteAccentTokens(
               ? 'rgba(255, 255, 255, 0.16)'
               : `rgba(${String(r)}, ${String(g)}, ${String(b)}, 0.30)`,
           accentDeep: oklchToHex(0.24, Math.min(rawOklch.c * 0.65, 0.11), hue),
-          logoCore: rawLum < 0.04 ? '#F2F4F8' : cleanHex,
+          logoCore: cleanHex,
           vectorPrimary: vectorPrimaryDark,
           vectorSecondary: vectorSecondaryDark,
           diveRgb: [r / 255, g / 255, b / 255]
@@ -549,7 +461,7 @@ export function resolveCustomSiteAccentTokens(
               ? `rgba(${String(ri)}, ${String(gi)}, ${String(bi)}, 0.16)`
               : `rgba(${String(r)}, ${String(g)}, ${String(b)}, 0.22)`,
           accentDeep: oklchToHex(0.95, Math.min(rawOklch.c * 0.28, 0.04), hue),
-          logoCore: rawLum > 0.92 ? '#18181B' : cleanHex,
+          logoCore: cleanHex,
           vectorPrimary: vectorPrimaryLight,
           vectorSecondary: vectorSecondaryLight,
           diveRgb: [r / 255, g / 255, b / 255]

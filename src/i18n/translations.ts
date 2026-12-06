@@ -490,7 +490,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             title: 'Среда, в которой приятно находиться часами',
             body: 'Настоящее преломление Liquid Glass, пространственный Hole Mode и тактильный звук под ваш ритм работы, а в ближайшем обновлении — встроенный Game Lounge.',
             bullets: [
-              'Liquid Glass и Pro-режим Hole Mode, 5 слотов акцентов и открытый спектр Custom sRGB',
+              'Liquid Glass и Pro-режим Hole Mode, 4 слота акцентов и открытый спектр Custom sRGB',
               '6 живых векторных обоев 00..05, режим Vibe + синхронизация со столом в Pro',
               'Тактильный саунд-дизайн Borosilicate & Felt с тонкой настройкой громкости (Game Lounge — скоро)'
             ]
@@ -544,7 +544,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             label: 'Локальная IDE (Rust + Tauri), Liquid Glass и 10 виджетов',
             clue: {
               title: 'Сверхлёгкое ядро и движок Liquid Glass',
-              body: 'Редактор кода, терминал, 10 боковых виджетов, Liquid Glass с 5 слотами акцентов (открытый спектр Custom sRGB) и шифрование секретов Windows DPAPI.'
+              body: 'Редактор кода, терминал, 10 боковых виджетов, Liquid Glass с 4 слотами акцентов (открытый спектр Custom sRGB) и шифрование секретов Windows DPAPI.'
             }
           },
           {
@@ -979,7 +979,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             title: 'An environment crafted for deep focus',
             body: 'Authentic Liquid Glass refraction, spatial Hole Mode, and tactile sound tuned to your flow, with the built-in Game Lounge coming soon.',
             bullets: [
-              'Liquid Glass and Pro Hole Mode, 5 accent slots, and full-spectrum Custom sRGB',
+              'Liquid Glass and Pro Hole Mode, 4 accent slots, and full-spectrum Custom sRGB',
               '6 live vector wallpapers 00..05, Vibe mode + Desktop / Wallpaper Engine sync in Pro',
               'Tactile Borosilicate & Felt sound design with fine volume controls (Game Lounge coming soon)'
             ]
@@ -1033,7 +1033,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             label: 'Local IDE (Rust + Tauri), Liquid Glass & 10 widgets',
             clue: {
               title: 'Lightweight core & Liquid Glass engine',
-              body: 'Code editor, terminal, 10 side widgets, Liquid Glass with 5 accent slots (full-spectrum Custom sRGB), and Windows DPAPI secret encryption.'
+              body: 'Code editor, terminal, 10 side widgets, Liquid Glass with 4 accent slots (full-spectrum Custom sRGB), and Windows DPAPI secret encryption.'
             }
           },
           {

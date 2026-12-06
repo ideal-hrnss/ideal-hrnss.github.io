@@ -1,5 +1,5 @@
 export type ThemeMode = 'dark' | 'light'
-export type AccentId = 'standard' | 'teal' | 'cobalt' | 'amber' | 'custom'
+export type AccentId = 'standard' | 'red' | 'purple' | 'custom'
 export type ThemeAccent = AccentId
 export type WallpaperId =
   | 'kinetic-silk'
@@ -12,19 +12,12 @@ export type SiteLang = 'ru' | 'en'
 
 export const ACCENT_IDS: readonly AccentId[] = [
   'standard',
-  'teal',
-  'cobalt',
-  'amber',
+  'red',
+  'purple',
   'custom'
 ]
 
 export const DEFAULT_CUSTOM_ACCENT_HEX = '#00FFE5'
-
-export const LEGACY_ACCENT_MIGRATION_HEX: Readonly<Record<'lime' | 'purple' | 'red', string>> = {
-  lime: '#39FF6C',
-  purple: '#BF6BFF',
-  red: '#FF2E5F'
-}
 
 export interface AccentSpec {
   readonly id: AccentId
@@ -39,9 +32,9 @@ export interface AccentSpec {
 const DEFAULT_ACCENT_SPEC: AccentSpec = {
   id: 'standard',
   labelRu: 'Моно',
-  labelEn: 'Titanium',
-  darkSwatch: 'linear-gradient(135deg, #F4F6FA 0%, #B8BECA 100%)',
-  lightSwatch: 'linear-gradient(135deg, #18181B 0%, #3F3F46 100%)',
+  labelEn: 'Mono',
+  darkSwatch: 'linear-gradient(135deg, #F2F4F8 0%, #636B7B 100%)',
+  lightSwatch: 'linear-gradient(135deg, #18181B 0%, #525866 100%)',
   darkPreviewHex: '#F2F4F8',
   lightPreviewHex: '#18181B'
 }
@@ -49,40 +42,31 @@ const DEFAULT_ACCENT_SPEC: AccentSpec = {
 export const ACCENT_SPECS: readonly AccentSpec[] = [
   DEFAULT_ACCENT_SPEC,
   {
-    id: 'teal',
-    labelRu: 'Ледник',
-    labelEn: 'Glacier',
-    darkSwatch: 'linear-gradient(135deg, #00F5E1 0%, #00998C 100%)',
-    lightSwatch: 'linear-gradient(135deg, #009E91 0%, #00C9B8 100%)',
-    darkPreviewHex: '#00F0DC',
-    lightPreviewHex: '#008577'
+    id: 'red',
+    labelRu: 'Алый',
+    labelEn: 'Red',
+    darkSwatch: 'linear-gradient(135deg, #FF244C 0%, #6B0D22 100%)',
+    lightSwatch: 'linear-gradient(135deg, #DC1E42 0%, #88132A 100%)',
+    darkPreviewHex: '#FF244C',
+    lightPreviewHex: '#DC1E42'
   },
   {
-    id: 'cobalt',
-    labelRu: 'Кобальт',
-    labelEn: 'Cobalt',
-    darkSwatch: 'linear-gradient(135deg, #3B82FF 0%, #1D4ED8 100%)',
-    lightSwatch: 'linear-gradient(135deg, #1D4ED8 0%, #3B82FF 100%)',
-    darkPreviewHex: '#3B82FF',
-    lightPreviewHex: '#1D4ED8'
-  },
-  {
-    id: 'amber',
-    labelRu: 'Янтарь',
-    labelEn: 'Champagne',
-    darkSwatch: 'linear-gradient(135deg, #FFB800 0%, #D97706 100%)',
-    lightSwatch: 'linear-gradient(135deg, #C26A00 0%, #F59E0B 100%)',
-    darkPreviewHex: '#FFB800',
-    lightPreviewHex: '#B45309'
+    id: 'purple',
+    labelRu: 'Фиолет',
+    labelEn: 'Purple',
+    darkSwatch: 'linear-gradient(135deg, #8B5CF6 0%, #2B0A5E 100%)',
+    lightSwatch: 'linear-gradient(135deg, #7C3AED 0%, #3B0764 100%)',
+    darkPreviewHex: '#7C3AED',
+    lightPreviewHex: '#6D28D9'
   },
   {
     id: 'custom',
     labelRu: 'Свой',
     labelEn: 'Custom',
     darkSwatch:
-      'conic-gradient(from 135deg, #00FFE5, #3B82FF, #BF00FF, #FF0055, #ADFF00, #00FFE5)',
+      'conic-gradient(from 135deg, #00FFE5, #7C3AED, #FF244C, #ADFF00, #00FF66, #00FFE5)',
     lightSwatch:
-      'conic-gradient(from 135deg, #00FFE5, #3B82FF, #BF00FF, #FF0055, #ADFF00, #00FFE5)',
+      'conic-gradient(from 135deg, #00FFE5, #7C3AED, #FF244C, #ADFF00, #00FF66, #00FFE5)',
     darkPreviewHex: DEFAULT_CUSTOM_ACCENT_HEX,
     lightPreviewHex: DEFAULT_CUSTOM_ACCENT_HEX
   }
@@ -104,9 +88,8 @@ export function isThemeMode(value: unknown): value is ThemeMode {
 export function isAccentId(value: unknown): value is AccentId {
   return (
     value === 'standard' ||
-    value === 'teal' ||
-    value === 'cobalt' ||
-    value === 'amber' ||
+    value === 'red' ||
+    value === 'purple' ||
     value === 'custom'
   )
 }
@@ -158,40 +141,27 @@ export function migrateStoredAccentState(
   rawAccent: unknown,
   rawCustomHex?: unknown
 ): MigratedAccentState {
+  const cleanHex = normalizeHexColor(rawCustomHex, DEFAULT_CUSTOM_ACCENT_HEX)
   if (typeof rawAccent === 'string') {
     const lower = rawAccent.trim().toLowerCase()
-    if (lower === 'lime') {
-      return {
-        accent: 'custom',
-        customAccentHex: LEGACY_ACCENT_MIGRATION_HEX.lime,
-        migratedFromLegacy: true
-      }
-    }
-    if (lower === 'purple') {
-      return {
-        accent: 'custom',
-        customAccentHex: LEGACY_ACCENT_MIGRATION_HEX.purple,
-        migratedFromLegacy: true
-      }
-    }
-    if (lower === 'red') {
-      return {
-        accent: 'custom',
-        customAccentHex: LEGACY_ACCENT_MIGRATION_HEX.red,
-        migratedFromLegacy: true
-      }
-    }
     if (isAccentId(lower)) {
       return {
         accent: lower,
-        customAccentHex: normalizeHexColor(rawCustomHex, DEFAULT_CUSTOM_ACCENT_HEX),
+        customAccentHex: cleanHex,
         migratedFromLegacy: false
+      }
+    }
+    if (lower.length > 0) {
+      return {
+        accent: 'standard',
+        customAccentHex: cleanHex,
+        migratedFromLegacy: true
       }
     }
   }
   return {
     accent: 'standard',
-    customAccentHex: normalizeHexColor(rawCustomHex, DEFAULT_CUSTOM_ACCENT_HEX),
+    customAccentHex: cleanHex,
     migratedFromLegacy: false
   }
 }

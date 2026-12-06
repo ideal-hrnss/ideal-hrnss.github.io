@@ -95,12 +95,18 @@ describe('FeaturesShowcase S3-B product truth & dead Hole Mode cleanup', () => {
     const storage = createMemoryStorage({
       [SITE_STORAGE_KEYS.legacyHole]: '1',
       [SITE_STORAGE_KEYS.legacyTone]: 'acid',
-      [SITE_STORAGE_KEYS.accent]: 'cobalt'
+      [SITE_STORAGE_KEYS.accent]: 'purple'
     })
     const migrated = migrateSiteAccentStorage(storage)
-    expect(migrated.accent).toBe('cobalt')
+    expect(migrated.accent).toBe('purple')
     expect(storage.getItem(SITE_STORAGE_KEYS.legacyHole)).toBeNull()
     expect(storage.getItem(SITE_STORAGE_KEYS.legacyTone)).toBeNull()
+
+    const legacyAccentStorage = createMemoryStorage({
+      [SITE_STORAGE_KEYS.accent]: 'obsolete-preset'
+    })
+    expect(migrateSiteAccentStorage(legacyAccentStorage).accent).toBe('standard')
+    expect(legacyAccentStorage.getItem(SITE_STORAGE_KEYS.accent)).toBe('standard')
 
     // Startup cleanup in public/theme-init.js
     const initScript = fs.readFileSync(
