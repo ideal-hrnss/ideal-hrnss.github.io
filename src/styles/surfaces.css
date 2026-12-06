@@ -160,9 +160,11 @@ html[data-lg-webgl='1']:not([data-webgl-glass='fallback'])[data-scrolled='1'] .s
 .surface-card.pricing-card--featured,
 .pricing-card--featured {
   border-color: var(--accent-border);
+  border-color: color-mix(in srgb, var(--accent) 52%, var(--rim-glass));
   box-shadow:
     var(--glass-bevel),
-    inset 0 0 0 0.5px var(--accent-soft);
+    inset 0 0 0 0.5px var(--accent-soft),
+    inset 0 0 24px color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
 .surface-card::before {
@@ -461,10 +463,58 @@ html[data-theme='light'] .surface-popover {
     z-index: 1;
   }
 
+  .donate-modal-card,
+  .legal-modal-card,
+  .payment-return-banner {
+    background:
+      radial-gradient(
+        260px circle at var(--ideal-cursor-x, -9999px) var(--ideal-cursor-y, -9999px),
+        color-mix(in srgb, var(--accent) 22%, rgba(255, 255, 255, 0.12)) 0%,
+        transparent 100%
+      ) fixed,
+      var(--glass-sheen),
+      var(--glass-popover);
+  }
+
+  html[data-theme='light'] .donate-modal-card,
+  html[data-theme='light'] .legal-modal-card,
+  html[data-theme='light'] .payment-return-banner {
+    background:
+      radial-gradient(
+        260px circle at var(--ideal-cursor-x, -9999px) var(--ideal-cursor-y, -9999px),
+        color-mix(in srgb, var(--accent) 12%, rgba(255, 255, 255, 0.5)) 0%,
+        transparent 100%
+      ) fixed,
+      var(--glass-sheen),
+      var(--glass-popover);
+  }
+
+  .donate-modal-card::after,
+  .legal-modal-card::after,
+  .payment-return-banner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--meniscus-crown);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    pointer-events: none;
+    z-index: 1;
+  }
+
   @supports (backdrop-filter: url(#ideal-liquid-meniscus-refract) blur(22px) saturate(180%)) {
     html .surface-popover,
     html .legal-modal-card,
-    html .donate-modal-card {
+    html .donate-modal-card,
+    html .payment-return-banner {
       -webkit-backdrop-filter: blur(22px) saturate(180%);
       backdrop-filter: url(#ideal-liquid-meniscus-refract) blur(22px) saturate(180%);
     }

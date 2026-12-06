@@ -115,14 +115,14 @@ export const PaymentReturnBanner = memo(function PaymentReturnBanner({
         aria-label={t.regionLabel}
         aria-labelledby="payment-return-title"
         aria-describedby="payment-return-desc"
-        className={`payment-return-banner payment-return-banner--${renderedStatus} phase-${phase}`}
+        className={`payment-return-banner payment-return-card payment-return-banner--${renderedStatus} phase-${phase}`}
         data-testid="payment-return-banner"
         data-payment-status={renderedStatus}
         data-phase={phase}
       >
         <div className="payment-return-head">
           <span
-            className={`payment-return-status-chip payment-return-status-chip--${renderedStatus}`}
+            className={`payment-return-status-chip stroke-pill ${isSuccess ? 'stroke-pill--active' : ''} payment-return-status-chip--${renderedStatus}`}
             data-testid="payment-return-badge"
           >
             {isSuccess ? (
@@ -135,7 +135,7 @@ export const PaymentReturnBanner = memo(function PaymentReturnBanner({
 
           <button
             type="button"
-            className="payment-return-close-btn"
+            className="payment-return-close-btn stroke-pill"
             onClick={onDismiss}
             aria-label={t.closeLabel}
             data-testid="payment-return-close"
@@ -159,7 +159,7 @@ export const PaymentReturnBanner = memo(function PaymentReturnBanner({
           >
             {copy.body}
           </p>
-          <div className="payment-return-step-box" data-testid="payment-return-step">
+          <div className="payment-return-step-box stroke-pill" data-testid="payment-return-step">
             <Monitor size={15} className="payment-return-step-icon" aria-hidden="true" />
             <span>{copy.stepHint}</span>
           </div>
@@ -171,7 +171,7 @@ export const PaymentReturnBanner = memo(function PaymentReturnBanner({
               href={IDEAL_TELEGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="payment-return-link-chip"
+              className="payment-return-link-chip stroke-pill"
               data-testid="payment-return-telegram"
             >
               <span>{t.telegramLabel}</span>
@@ -179,7 +179,7 @@ export const PaymentReturnBanner = memo(function PaymentReturnBanner({
             </a>
             <a
               href={`mailto:${IDEAL_SUPPORT_EMAIL}`}
-              className="payment-return-link-chip"
+              className="payment-return-link-chip stroke-pill"
               data-testid="payment-return-email"
             >
               <Mail size={13} aria-hidden="true" />

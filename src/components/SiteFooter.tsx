@@ -125,16 +125,16 @@ export const SiteFooter = memo(function SiteFooter({
             </a>
             <p className="footer-tagline">{f.tagline}</p>
 
-            <div className="footer-operator-card">
+            <div className="footer-operator-card stroke-pill">
               <span className="footer-meta-label">{f.operatorLabel}</span>
               <strong className="footer-operator-name">{f.operatorValue}</strong>
               <div className="footer-meta-chips">
-                <code className="mono-badge" data-testid="footer-unp">
+                <code className="mono-badge stroke-pill" data-testid="footer-unp">
                   {f.unpLabel}
                 </code>
                 <a
                   href={`mailto:${IDEAL_SUPPORT_EMAIL}`}
-                  className="footer-email-chip"
+                  className="footer-email-chip stroke-pill stroke-pill--active"
                   data-testid="footer-support-email"
                 >
                   <Mail size={13} aria-hidden="true" />
@@ -232,7 +232,7 @@ export const SiteFooter = memo(function SiteFooter({
                 href={item.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="footer-social-btn"
+                className="footer-social-btn stroke-pill"
                 aria-label={`${item.brand} · ${item.handle}`}
                 data-testid={`footer-social-${item.id}`}
               >

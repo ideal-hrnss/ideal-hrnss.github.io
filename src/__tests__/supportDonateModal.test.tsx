@@ -322,6 +322,8 @@ describe('S4-B SupportDonateModal SSR, CSP whitelist & code invariants', () => {
       'src/components/SupportDonateModal.tsx',
       'src/components/PricingSection.tsx',
       'src/components/SiteFooter.tsx',
+      'src/components/LegalDocumentModal.tsx',
+      'src/components/PaymentReturnBanner.tsx',
       'src/App.tsx'
     ] as const) {
       const src = fs.readFileSync(path.resolve(process.cwd(), relPath), 'utf8')
@@ -329,5 +331,28 @@ describe('S4-B SupportDonateModal SSR, CSP whitelist & code invariants', () => {
       const stripped = src.replace(/\bas const\b/g, '')
       expect(stripped, `${relPath} must have 0 type assertions`).not.toMatch(/\bas\s+[A-Za-z]/)
     }
+  })
+
+  it('D04: enforces airy IDEal 1.7 stroke-pill & Snell meniscus optics across PricingSection, donate-strip, modals, and SiteFooter', () => {
+    const surfacesCss = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/styles/surfaces.css'),
+      'utf8'
+    )
+    const stage2Css = fs.readFileSync(path.resolve(process.cwd(), 'src/styles/stage2.css'), 'utf8')
+    const pricingTsx = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/PricingSection.tsx'),
+      'utf8'
+    )
+
+    expect(pricingTsx).toContain('donate-strip')
+    expect(pricingTsx).toContain('pricing-footnote')
+    expect(pricingTsx).toContain('stroke-pill--glass-cta')
+
+    expect(surfacesCss).toContain('color-mix(in srgb, var(--accent) 52%, var(--rim-glass))')
+    expect(surfacesCss).toContain('inset 0 0 24px color-mix(in srgb, var(--accent) 10%, transparent)')
+    expect(surfacesCss).toContain('html .payment-return-banner')
+    expect(stage2Css).toContain('.pricing-card--featured::after')
+    expect(stage2Css).toContain('.donate-strip::after')
+    expect(stage2Css).toContain('.footer-operator-card')
   })
 })

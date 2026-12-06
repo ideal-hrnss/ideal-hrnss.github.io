@@ -196,7 +196,7 @@ export const LegalDocumentModal = memo(function LegalDocumentModal({
             <button
               ref={closeBtnRef}
               type="button"
-              className="legal-close-btn"
+              className="legal-close-btn stroke-pill"
               onClick={onClose}
               aria-label={l.closeLabel}
               data-testid="legal-modal-close"
@@ -213,7 +213,7 @@ export const LegalDocumentModal = memo(function LegalDocumentModal({
               <button
                 key={slug}
                 type="button"
-                className={`legal-tab-btn ${isActive ? 'is-active' : ''}`}
+                className={`legal-tab-btn stroke-pill ${isActive ? 'is-active stroke-pill--active' : ''}`}
                 onClick={() => onSelectSlug(slug)}
                 aria-current={isActive ? 'page' : undefined}
                 data-testid={`legal-tab-${slug}`}
@@ -246,7 +246,7 @@ export const LegalDocumentModal = memo(function LegalDocumentModal({
             <article className="legal-article" data-testid="legal-article">
               <header className="legal-article-head">
                 <h1 className="legal-article-title">{doc.title}</h1>
-                <dl className="legal-meta-grid">
+                <dl className="legal-meta-grid stroke-pill">
                   {doc.meta.map((entry, idx) => (
                     <div key={`${entry.label}-${String(idx)}`} className="legal-meta-item">
                       {entry.label ? <dt>{entry.label}</dt> : null}

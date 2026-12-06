@@ -47,13 +47,13 @@ export const PricingSection = memo(function PricingSection({
 
         <div className="pricing-currency-row">
           <div
-            className="currency-toggle surface-pill"
+            className="currency-toggle surface-pill stroke-pill"
             role="group"
             aria-label={dict.a11y.currencySwitch}
           >
             <button
               type="button"
-              className={`currency-btn ${currency === 'RUB' ? 'is-active' : ''}`}
+              className={`currency-btn ${currency === 'RUB' ? 'is-active stroke-pill--active' : ''}`}
               onClick={() => setCurrencyOverride('RUB')}
               aria-pressed={currency === 'RUB'}
               data-testid="currency-rub"
@@ -62,7 +62,7 @@ export const PricingSection = memo(function PricingSection({
             </button>
             <button
               type="button"
-              className={`currency-btn ${currency === 'USD' ? 'is-active' : ''}`}
+              className={`currency-btn ${currency === 'USD' ? 'is-active stroke-pill--active' : ''}`}
               onClick={() => setCurrencyOverride('USD')}
               aria-pressed={currency === 'USD'}
               data-testid="currency-usd"
@@ -78,7 +78,7 @@ export const PricingSection = memo(function PricingSection({
         <article className="pricing-card surface-card" data-testid="tier-free">
           <div className="pricing-card-body">
             <div className="pricing-card-head">
-              <span className="pricing-badge">{p.free.badge}</span>
+              <span className="pricing-badge stroke-pill">{p.free.badge}</span>
               <h3 className="pricing-tier-name">{p.free.name}</h3>
             </div>
 
@@ -112,13 +112,13 @@ export const PricingSection = memo(function PricingSection({
                 href={downloadUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="pricing-cta-secondary surface-pill"
+                className="pricing-cta-secondary surface-pill stroke-pill stroke-pill--glass-cta"
               >
                 <Download size={16} aria-hidden="true" />
                 <span>{p.free.cta}</span>
               </a>
 
-              <div className="pricing-honest-note">
+              <div className="pricing-honest-note pricing-footnote stroke-pill">
                 <ShieldCheck size={15} aria-hidden="true" />
                 <span>{p.free.footNote}</span>
               </div>
@@ -134,8 +134,10 @@ export const PricingSection = memo(function PricingSection({
           <div className="pricing-card-body">
             <div className="pricing-card-head">
               <div className="pricing-badges-row">
-                <span className="pricing-badge pricing-badge--accent">{p.pro.badge}</span>
-                <span className="pricing-badge">{p.pro.devicesBadge}</span>
+                <span className="pricing-badge pricing-badge--accent stroke-pill stroke-pill--active">
+                  {p.pro.badge}
+                </span>
+                <span className="pricing-badge stroke-pill">{p.pro.devicesBadge}</span>
               </div>
               <h3 className="pricing-tier-name">{p.pro.name}</h3>
             </div>
@@ -166,7 +168,7 @@ export const PricingSection = memo(function PricingSection({
             </ul>
 
             <div
-              className="pricing-pay-strip"
+              className="pricing-pay-strip stroke-pill"
               data-testid="pricing-pro-payment-note"
             >
               <span
@@ -197,7 +199,7 @@ export const PricingSection = memo(function PricingSection({
                 <span>{p.pro.cta}</span>
               </a>
 
-              <div className="pricing-honest-note">
+              <div className="pricing-honest-note pricing-footnote stroke-pill">
                 <ShieldCheck size={15} aria-hidden="true" />
                 <span>{p.noSignupNotice}</span>
               </div>
@@ -213,7 +215,7 @@ export const PricingSection = memo(function PricingSection({
           <div className="pricing-card-body">
             <div className="pricing-card-head">
               <div className="pricing-head-inline">
-                <span className="pricing-badge">{p.future.badge}</span>
+                <span className="pricing-badge stroke-pill">{p.future.badge}</span>
                 <InfoClue
                   title={p.future.clue.title}
                   body={p.future.clue.body}
@@ -243,9 +245,9 @@ export const PricingSection = memo(function PricingSection({
             </ul>
 
             <div className="pricing-card-foot">
-              <div className="pricing-soon-pill">{p.future.statusLabel}</div>
+              <div className="pricing-soon-pill stroke-pill">{p.future.statusLabel}</div>
 
-              <div className="pricing-honest-note">
+              <div className="pricing-honest-note pricing-footnote stroke-pill">
                 <Sparkles size={15} aria-hidden="true" />
                 <span>{p.future.footNote}</span>
               </div>
@@ -256,7 +258,7 @@ export const PricingSection = memo(function PricingSection({
 
       {/* Voluntary Support Card (Lava.top + RollyPay Crypto) */}
       <div
-        className="donate-banner surface-card reveal-support"
+        className="donate-banner donate-strip surface-card reveal-support"
         data-testid="donate-card"
       >
         <div className="donate-banner-inner">
@@ -267,7 +269,7 @@ export const PricingSection = memo(function PricingSection({
             <div className="donate-text-block">
               <div className="donate-title-row">
                 <h3 className="donate-title">{p.donate.title}</h3>
-                <span className="pricing-badge">{p.donate.badge}</span>
+                <span className="pricing-badge stroke-pill">{p.donate.badge}</span>
               </div>
               <p className="donate-desc">{p.donate.description}</p>
             </div>
@@ -277,7 +279,7 @@ export const PricingSection = memo(function PricingSection({
             <button
               type="button"
               onClick={onOpenDonate}
-              className="donate-cta-btn surface-pill"
+              className="donate-cta-btn surface-pill stroke-pill stroke-pill--glass-cta"
               data-testid="site-donate-btn"
             >
               <Heart size={16} className="donate-cta-heart" aria-hidden="true" />
@@ -289,7 +291,7 @@ export const PricingSection = memo(function PricingSection({
               href={IDEAL_DONATE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="donate-cta-btn surface-pill"
+              className="donate-cta-btn surface-pill stroke-pill stroke-pill--glass-cta"
               data-testid="site-donate-btn"
             >
               <Heart size={16} className="donate-cta-heart" aria-hidden="true" />

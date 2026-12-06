@@ -342,7 +342,7 @@ export const SupportDonateModal = memo(function SupportDonateModal({
 
           <button
             type="button"
-            className="support-donate-close-btn"
+            className="support-donate-close-btn stroke-pill"
             onClick={onClose}
             aria-label={d.closeLabel}
             data-testid="support-donate-close-btn"
@@ -359,7 +359,7 @@ export const SupportDonateModal = memo(function SupportDonateModal({
             id="donate-tab-btn-fiat"
             aria-selected={activeTab === 'fiat'}
             aria-controls="donate-tabpanel-fiat"
-            className={`support-donate-tab ${activeTab === 'fiat' ? 'is-active' : ''}`}
+            className={`support-donate-tab stroke-pill ${activeTab === 'fiat' ? 'is-active stroke-pill--active' : ''}`}
             onClick={() => {
               setActiveTab('fiat')
               setValidationError(false)
@@ -380,7 +380,7 @@ export const SupportDonateModal = memo(function SupportDonateModal({
             id="donate-tab-btn-crypto"
             aria-selected={activeTab === 'crypto'}
             aria-controls="donate-tabpanel-crypto"
-            className={`support-donate-tab ${activeTab === 'crypto' ? 'is-active' : ''}`}
+            className={`support-donate-tab stroke-pill ${activeTab === 'crypto' ? 'is-active stroke-pill--active' : ''}`}
             onClick={() => {
               setActiveTab('crypto')
               setValidationError(false)
@@ -450,7 +450,7 @@ export const SupportDonateModal = memo(function SupportDonateModal({
             >
               <button
                 type="button"
-                className={`support-donate-curr-btn ${currency === 'RUB' ? 'is-active' : ''}`}
+                className={`support-donate-curr-btn ${currency === 'RUB' ? 'is-active stroke-pill--active' : ''}`}
                 aria-pressed={currency === 'RUB'}
                 disabled={busy}
                 onClick={() => handleSelectCurrency('RUB')}
@@ -460,7 +460,7 @@ export const SupportDonateModal = memo(function SupportDonateModal({
               </button>
               <button
                 type="button"
-                className={`support-donate-curr-btn ${currency === 'USD' ? 'is-active' : ''}`}
+                className={`support-donate-curr-btn ${currency === 'USD' ? 'is-active stroke-pill--active' : ''}`}
                 aria-pressed={currency === 'USD'}
                 disabled={busy}
                 onClick={() => handleSelectCurrency('USD')}
@@ -478,7 +478,7 @@ export const SupportDonateModal = memo(function SupportDonateModal({
                     key={val}
                     type="button"
                     disabled={busy}
-                    className={`support-donate-preset-btn ${isPresetActive ? 'is-active' : ''}`}
+                    className={`support-donate-preset-btn stroke-pill ${isPresetActive ? 'is-active stroke-pill--active' : ''}`}
                     onClick={() => {
                       setAmountInput(String(val))
                       setValidationError(false)
@@ -606,7 +606,7 @@ export const SupportDonateModal = memo(function SupportDonateModal({
                 <div className="support-donate-api-error-actions">
                   <button
                     type="button"
-                    className="support-donate-retry-btn"
+                    className="support-donate-retry-btn stroke-pill"
                     disabled={busy}
                     onClick={() => {
                       void handleSubmitCrypto()
@@ -620,7 +620,7 @@ export const SupportDonateModal = memo(function SupportDonateModal({
                     href={IDEAL_DONATE_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="support-donate-fallback-btn"
+                    className="support-donate-fallback-btn stroke-pill stroke-pill--active"
                     data-testid="donate-fallback-fiat-btn"
                   >
                     <span>{d.fallbackFiatCta}</span>
