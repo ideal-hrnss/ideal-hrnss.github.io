@@ -16,7 +16,7 @@ Official Telegram Channel: https://t.me/IDEal_harness
 - contact and account identifiers (email address, and profile name/ID if you voluntarily sign in via Google or contact support);
 - order, redeemed promo code, and subscription records (plan, status, expiration date, auto-renewal flag);
 - payment status metadata received from payment providers (transaction ID, amount, currency, payment status);
-- anonymized technical device identifiers (device_id used to enforce the 3-device limit);
+- anonymized technical device identifiers (device_id used to enforce the 2-device limit);
 - information voluntarily submitted when contacting Customer Support.
 2.2. The Data Controller never asks for personal account passwords, card PIN/CVV codes, SMS banking codes, cryptocurrency wallet seed phrases, or other confidential credentials.
 2.3. Local-First PC Privacy: Third-party API keys, proxy passwords, Telegram bot tokens, and MCP secrets are stored strictly locally on your Windows PC encrypted via Windows DPAPI. Chat history, source code, notes, and the local SQLite database remain exclusively on your computer - the Data Controller has zero access to them.
@@ -24,7 +24,7 @@ Official Telegram Channel: https://t.me/IDEal_harness
 ## 3. Purposes of Processing
 3.1. Personal data is processed strictly to:
 - provide access to IDEal software, digital features, and subscriptions;
-- identify your license account and manage up to 3 active devices;
+- identify your license account and manage up to 2 active devices;
 - process payments and manage orders and subscriptions;
 - provide technical and customer support;
 - ensure Service security and prevent fraud and abuse;
@@ -33,7 +33,7 @@ Official Telegram Channel: https://t.me/IDEal_harness
 ## 4. Third-Party Disclosures and Subprocessors
 4.1. The Data Controller never sells User personal data to third parties or data brokers.
 4.2. Data may be shared with payment, cloud, and transactional service providers strictly to the extent necessary to operate the Service:
-1. Yandex Cloud / YDB Serverless (Russian Federation) - cloud storage of subscription records, promo codes, checkout sessions, and the 3-device limit.
+1. Yandex Cloud / YDB Serverless (Russian Federation) - cloud storage of subscription records, promo codes, checkout sessions, and the 2-device limit.
 2. Lava.top (Lavalane LTD) - payment processing for RUB/USD bank cards and SBP and signed webhook delivery of payment status.
 3. RollyPay (OMNEXIS TECH LTD) - cryptocurrency payment processing (USDT and supported networks, CryptoBot, xRocket) and voluntary crypto donations with signed webhook status notifications.
 4. Resend (Plus Five Five, Inc., United States, api.resend.com) - cross-border transfer of solely your email address to deliver transactional 6-digit one-time verification codes (OTP) for sign-in and data deletion.

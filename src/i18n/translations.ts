@@ -419,7 +419,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             title: 'IDEal Browser без MCP-серверов',
             body: 'Агент работает с реальным браузером прямо внутри окна IDEal — без расширений, внешних портов и хрупких мостов.',
             bullets: [
-              'Профиль Sandbox и единый нативный IDEal Shield (сеть + скриптлеты + YouTube JSON < 0.8 мс) бесплатно',
+              'Профиль Sandbox со встроенными IDEal Shield и IDEal Media Shield (сеть, скриптлеты и IDEal Media Shield < 0.8 мс) бесплатно',
               'Роевой пул Swarm 10×5 (до 50 вкладок параллельно), Personal и Mini-Win в Pro',
               'Прямые CDP-действия за < 5 мс с защитой Semantic Brake без внешних портов'
             ]
@@ -553,8 +553,8 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           {
             label: 'IDEal Browser (Sandbox + IDEal Shield) и 5 запусков Desktop Control',
             clue: {
-              title: 'Единый IDEal Shield и 5 триал-запусков Desktop Control',
-              body: 'Песочный профиль IDEal Browser с единым нативным IDEal Shield (сеть + скриптлеты + YouTube JSON < 0.8 мс) и 5 бесплатных пробных запусков Desktop Control (O(1) индекс 50+ окон ОС < 15 мс, Ctrl+Space / стоп Ctrl+Shift+Space).'
+              title: 'IDEal Shield и 5 триал-запусков Desktop Control',
+              body: 'Песочный профиль IDEal Browser со встроенными модулями IDEal Shield и IDEal Media Shield (сеть, скриптлеты и IDEal Media Shield < 0.8 мс) и 5 бесплатных пробных запусков Desktop Control (O(1) индекс 50+ окон ОС < 15 мс, Ctrl+Space / стоп Ctrl+Shift+Space).'
             }
           },
           {
@@ -576,7 +576,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       pro: {
         name: 'IDEal in deal',
         badge: 'Все 16 Pro-функций',
-        devicesBadge: 'До 3 устройств',
+        devicesBadge: 'До 2 устройств',
         tagline: 'Полная мощь мультиагентности, автоматизации и персонализации.',
         cta: 'Скачать и активировать в IDEal',
         paymentMethodsLabel: 'СБП · RUB · USD · Crypto',
@@ -586,7 +586,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           bullets: [
             'Карты РФ и СБП в RUB, международные карты в USD через Lava.top',
             'Криптовалюта (USDT, TON и др.) на 30 дней без автосписаний через RollyPay',
-            'Одна подписка работает одновременно на 3 устройствах Windows'
+            'Одна подписка работает одновременно на 2 активных устройствах Windows'
           ]
         },
         items: [
@@ -615,7 +615,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             label: 'Swarm Browser (10×5 · 50 tabs), Personal и Mini-Win',
             clue: {
               title: 'Роевой Swarm Browser и постоянные сессии',
-              body: 'Параллельное чтение до 50 вкладок (10×5) субагентами с прямым CDP < 5 мс и единым IDEal Shield, личный профиль Personal, плавающее окно Mini-Win и автоподтверждение.'
+              body: 'Параллельное чтение до 50 вкладок (10×5) субагентами с прямым CDP < 5 мс, встроенными IDEal Shield и IDEal Media Shield, личный профиль Personal, плавающее окно Mini-Win и автоподтверждение.'
             }
           },
           {
@@ -903,7 +903,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             title: 'IDEal Browser without MCP servers',
             body: 'Agents work with a real embedded browser directly inside IDEal — no extensions, external ports, or fragile bridges.',
             bullets: [
-              'Sandbox profile + unified native IDEal Shield (network, scriptlets & YouTube JSON < 0.8 ms) for free',
+              'Sandbox profile + built-in IDEal Shield & IDEal Media Shield (network, scriptlets & IDEal Media Shield < 0.8 ms) for free',
               'Swarm 10×5 pool (up to 50 parallel tabs), Personal profile, and Mini-Win in Pro',
               'Direct < 5 ms CDP actions guarded by Semantic Brake with zero external ports'
             ]
@@ -1037,8 +1037,8 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           {
             label: 'IDEal Browser (Sandbox + IDEal Shield) & 5 Desktop Control trial runs',
             clue: {
-              title: 'Unified IDEal Shield & 5 free Desktop Control trial runs',
-              body: 'Sandbox IDEal Browser with unified native IDEal Shield (network, scriptlets & YouTube JSON < 0.8 ms) and 5 free trial runs of local Desktop Control (O(1) index of 50+ OS windows < 15 ms, Ctrl+Space / stop Ctrl+Shift+Space).'
+              title: 'IDEal Shield & 5 free Desktop Control trial runs',
+              body: 'Sandbox IDEal Browser with built-in IDEal Shield and IDEal Media Shield (network, scriptlets & IDEal Media Shield < 0.8 ms) and 5 free trial runs of local Desktop Control (O(1) index of 50+ OS windows < 15 ms, Ctrl+Space / stop Ctrl+Shift+Space).'
             }
           },
           {
@@ -1060,7 +1060,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
       pro: {
         name: 'IDEal in deal',
         badge: 'All 16 Pro features',
-        devicesBadge: 'Up to 3 devices',
+        devicesBadge: 'Up to 2 devices',
         tagline: 'Full multi-agent orchestration, desktop automation, and deep customization.',
         cta: 'Download & activate in IDEal',
         paymentMethodsLabel: 'SBP · RUB · USD · Crypto',
@@ -1070,7 +1070,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
           bullets: [
             'RUB cards & SBP plus international USD cards via Lava.top',
             '30-day one-time Crypto checkout (USDT, TON & more) via RollyPay',
-            'One subscription syncs across up to 3 Windows workstations'
+            'One subscription works across up to 2 active Windows devices'
           ]
         },
         items: [
@@ -1099,7 +1099,7 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
             label: 'Swarm Browser (10×5 · 50 tabs), Personal & Mini-Win',
             clue: {
               title: '50-tab Swarm Browser & persistent sessions',
-              body: 'Parallel reading across up to 50 tabs (10×5) with direct < 5 ms CDP and unified IDEal Shield, Personal profile, floating Mini-Win, and browser auto-approve.'
+              body: 'Parallel reading across up to 50 tabs (10×5) with direct < 5 ms CDP, built-in IDEal Shield & IDEal Media Shield, Personal profile, floating Mini-Win, and browser auto-approve.'
             }
           },
           {

@@ -60,7 +60,7 @@ function createMockPrefs(lang: 'ru' | 'en', theme: 'dark' | 'light' = 'dark'): S
 const CYRILLIC_RE = /[А-Яа-яЁё]/
 const FORBIDDEN_FRAME_RATE_RE = /\b(fps|hz)\b|(?<![a-zа-яё0-9])(фпс|гц|герц)(?![a-zа-яё0-9])/i
 const FORBIDDEN_PRODUCT_TERMS_RE =
-  /\bAI\s+IDE\b|YouTube\s+Adblock|Adblock\s+for\s+YouTube|\bAdGuard\b|IDEal\s+Free\s+Pool|Antigravity\s+CLI|Google\s+Antigravity|Мультиаккаунт\s+CLI|CLI\s+multi-account|agent[\s-]*cursor|live\s+agent\s+cursor|живой\s+курсор|курсор\s+агента|курсором\s+агента|курсоры\s+агентов|Объём|Контур|Acid\s*\/\s*Soft|Soft\s*\/\s*Acid/i
+  /\bAI\s+IDE\b|YouTube\s+Adblock|Adblock\s+for\s+YouTube|\bAdGuard\b|Adguard\s+Software|IDEal\s+Free\s+Pool|3\s*устройств|трёх\s+активных|3\s*devices|3-device|3\s+simultaneous\s+devices|3\s+Windows\s+workstations|Antigravity\s+CLI|Google\s+Antigravity|Мультиаккаунт\s+CLI|CLI\s+multi-account|agent[\s-]*cursor|live\s+agent\s+cursor|живой\s+курсор|курсор\s+агента|курсором\s+агента|курсоры\s+агентов|Объём|Контур|Acid\s*\/\s*Soft|Soft\s*\/\s*Acid/i
 
 describe('S3-C Product Truth & RU/EN Copy Synchronization', () => {
   it('guarantees 0 Cyrillic characters across the entire EN dictionary and rendered EN UI components', () => {
@@ -195,6 +195,7 @@ describe('S3-C Product Truth & RU/EN Copy Synchronization', () => {
     expect(staticHomeSource).not.toMatch(FORBIDDEN_FRAME_RATE_RE)
     expect(staticHomeSource).not.toMatch(FORBIDDEN_PRODUCT_TERMS_RE)
     expect(staticHomeSource).toContain('IDEal Shield')
+    expect(staticHomeSource).toContain('IDEal Media Shield')
     expect(staticHomeSource).toContain('Swarm')
     expect(staticHomeSource).toContain('5 free trial runs')
     expect(staticHomeSource).toContain('5 пробных запусков')
@@ -231,8 +232,18 @@ describe('S3-C Product Truth & RU/EN Copy Synchronization', () => {
       expect(combined).toContain('Game Lounge')
     }
 
-    expect(flattenClue(TRANSLATIONS.ru.pricing.free.items[3]!.clue)).toContain('скриптлеты')
-    expect(flattenClue(TRANSLATIONS.en.pricing.free.items[3]!.clue)).toContain('scriptlets')
+    expect(TRANSLATIONS.ru.features.items[0]!.clue.bullets?.[0]).toContain(
+      'сеть, скриптлеты и IDEal Media Shield < 0.8 мс'
+    )
+    expect(TRANSLATIONS.en.features.items[0]!.clue.bullets?.[0]).toContain(
+      'network, scriptlets & IDEal Media Shield < 0.8 ms'
+    )
+    expect(flattenClue(TRANSLATIONS.ru.pricing.free.items[3]!.clue)).toContain(
+      'сеть, скриптлеты и IDEal Media Shield < 0.8 мс'
+    )
+    expect(flattenClue(TRANSLATIONS.en.pricing.free.items[3]!.clue)).toContain(
+      'network, scriptlets & IDEal Media Shield < 0.8 ms'
+    )
   })
 
   it('synchronizes card 04 · models with Free Pool, official Antigravity sign-in, local CLIs, and subscription multi-account auto-rotation', () => {
@@ -302,6 +313,14 @@ describe('S3-C Product Truth & RU/EN Copy Synchronization', () => {
       expect(combined).toContain('RollyPay')
     }
 
+    expect(TRANSLATIONS.ru.pricing.pro.devicesBadge).toBe('До 2 устройств')
+    expect(TRANSLATIONS.en.pricing.pro.devicesBadge).toBe('Up to 2 devices')
+    expect(TRANSLATIONS.ru.pricing.pro.paymentClue.bullets?.[2]).toContain('2')
+    expect(TRANSLATIONS.en.pricing.pro.paymentClue.bullets?.[2]).toBe(
+      'One subscription works across up to 2 active Windows devices'
+    )
+    expect(TRANSLATIONS.ru.pricing.pro.items[3]!.clue.body).toContain('IDEal Media Shield')
+    expect(TRANSLATIONS.en.pricing.pro.items[3]!.clue.body).toContain('IDEal Media Shield')
     expect(TRANSLATIONS.ru.pricing.pro.items[4]!.label).toContain(
       'Мультиаккаунт подписок с автосменой'
     )
@@ -328,11 +347,13 @@ describe('S3-C Product Truth & RU/EN Copy Synchronization', () => {
 
     expect(ruHtml).toContain('0 ₽')
     expect(ruHtml).toContain('500 ₽')
+    expect(ruHtml).toContain('До 2 устройств')
     expect(ruHtml).toContain('СБП · RUB · USD · Crypto')
     expect(ruHtml).toContain('data-testid="pricing-pro-payment-clue"')
 
     expect(enHtml).toContain('$0')
     expect(enHtml).toContain('$5')
+    expect(enHtml).toContain('Up to 2 devices')
     expect(enHtml).toContain('SBP · RUB · USD · Crypto')
     expect(enHtml).toContain('data-testid="pricing-pro-payment-clue"')
   })
