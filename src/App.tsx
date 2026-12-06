@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { FeaturesShowcase } from './components/FeaturesShowcase'
 import { HeroSection } from './components/HeroSection'
+import { PaymentReturnBanner } from './components/PaymentReturnBanner'
 import { PricingSection } from './components/PricingSection'
 import { SiteFooter } from './components/SiteFooter'
 import { SiteGlassAndHoleCanvas } from './components/SiteGlassAndHoleCanvas'
@@ -16,6 +17,11 @@ import {
   parseLegalRoute,
   type LegalSlug
 } from './utils/legalRouting'
+import {
+  clearPaymentParamFromHistory,
+  parsePaymentReturnSearch,
+  type PaymentReturnStatus
+} from './utils/paymentReturn'
 
 const LazyLegalDocumentModal = lazy(() => import('./components/LegalDocumentModal'))
 
@@ -44,6 +50,13 @@ function readInitialRoute(): { basePath: string; slug: LegalSlug | null } {
   return parseLegalRoute(window.location.pathname)
 }
 
+function readInitialPaymentStatus(): PaymentReturnStatus | null {
+  if (typeof window === 'undefined') {
+    return null
+  }
+  return parsePaymentReturnSearch(window.location.search)
+}
+
 export function App(): React.JSX.Element {
   const prefs = useSitePreferences()
   const release = useLatestRelease()
@@ -53,6 +66,9 @@ export function App(): React.JSX.Element {
   const [basePath] = useState<string>(initialRoute.basePath)
   const [activeLegalSlug, setActiveLegalSlug] = useState<LegalSlug | null>(initialRoute.slug)
   const [legalMounted, setLegalMounted] = useState<boolean>(initialRoute.slug !== null)
+  const [paymentStatus, setPaymentStatus] = useState<PaymentReturnStatus | null>(
+    readInitialPaymentStatus
+  )
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -62,6 +78,7 @@ export function App(): React.JSX.Element {
         setLegalMounted(true)
       }
       setActiveLegalSlug(parsed.slug)
+      setPaymentStatus(parsePaymentReturnSearch(window.location.search))
     }
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
@@ -119,6 +136,11 @@ export function App(): React.JSX.Element {
     }
   }, [basePath])
 
+  const handleDismissPaymentReturn = useCallback(() => {
+    setPaymentStatus(null)
+    clearPaymentParamFromHistory()
+  }, [])
+
   return (
     <div className="site-root">
       <div className="site-backdrop-layer" aria-hidden="true">
@@ -138,6 +160,12 @@ export function App(): React.JSX.Element {
       />
 
       <SiteHeader prefs={prefs} dict={dict} downloadUrl={release.downloadUrl} />
+
+      <PaymentReturnBanner
+        status={paymentStatus}
+        dict={dict}
+        onDismiss={handleDismissPaymentReturn}
+      />
 
       <main className="site-main">
         <HeroSection

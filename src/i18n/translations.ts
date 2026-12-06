@@ -201,6 +201,25 @@ export interface SiteDictionary {
       readonly badge: string
     }
   }
+  readonly paymentReturn: {
+    readonly regionLabel: string
+    readonly closeLabel: string
+    readonly dismissCta: string
+    readonly telegramLabel: string
+    readonly emailLabel: string
+    readonly success: {
+      readonly badge: string
+      readonly title: string
+      readonly body: string
+      readonly stepHint: string
+    }
+    readonly cancel: {
+      readonly badge: string
+      readonly title: string
+      readonly body: string
+      readonly stepHint: string
+    }
+  }
   readonly legal: {
     readonly sectionTitle: string
     readonly modalTitle: string
@@ -604,6 +623,27 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
         description: 'Ваша поддержка поможет IDEal делать продукт быстрее и качественнее',
         cta: 'Поддержать на Lava.top',
         badge: 'Добровольный донат'
+      }
+    },
+    paymentReturn: {
+      regionLabel: 'Статус оплаты IDEal',
+      closeLabel: 'Закрыть уведомление об оплате',
+      dismissCta: 'Понятно',
+      telegramLabel: 'Telegram',
+      emailLabel: 'ideal.hrnss@gmail.com',
+      success: {
+        badge: 'Оплата принята',
+        title: 'Оплата принята · Вернитесь в приложение IDEal',
+        body: 'Подписка IDEal in deal или добровольное пожертвование обрабатываются автоматически — статус лицензии обновится прямо в открытом окне десктопного IDEal без регистрации на сайте.',
+        stepHint:
+          'Откройте запущенный IDEal на Windows — синхронизация профиля и активация ключа проходят автоматически.'
+      },
+      cancel: {
+        badge: 'Оплата отменена',
+        title: 'Оплата отменена · Списание не производилось',
+        body: 'Платёжная сессия закрыта без списания средств. Повторить оплату картой, СБП или криптовалютой можно в любой момент внутри IDEal или в разделе «Поддержать IDEal».',
+        stepHint:
+          'Бесплатный тариф IDEal but free остаётся полностью доступным без ограничений по времени.'
       }
     },
     legal: {
@@ -1021,6 +1061,26 @@ export const TRANSLATIONS: Readonly<Record<SiteLang, SiteDictionary>> = {
         description: 'Your support helps IDEal build the product faster and better',
         cta: 'Support on Lava.top',
         badge: 'Voluntary Support'
+      }
+    },
+    paymentReturn: {
+      regionLabel: 'IDEal payment status',
+      closeLabel: 'Close payment notice',
+      dismissCta: 'Got it',
+      telegramLabel: 'Telegram',
+      emailLabel: 'ideal.hrnss@gmail.com',
+      success: {
+        badge: 'Payment received',
+        title: 'Payment received · Return to the IDEal app',
+        body: 'Your IDEal in deal subscription or voluntary contribution is processed automatically — license status updates directly inside your open desktop IDEal window with no website account required.',
+        stepHint:
+          'Switch back to IDEal on Windows — profile synchronization and key activation complete automatically.'
+      },
+      cancel: {
+        badge: 'Payment canceled',
+        title: 'Payment canceled · You were not charged',
+        body: 'The checkout session was closed without any charge. You can retry payment by card, SBP, or crypto anytime inside IDEal or via Support IDEal.',
+        stepHint: 'IDEal but free remains available in full with no time limits.'
       }
     },
     legal: {

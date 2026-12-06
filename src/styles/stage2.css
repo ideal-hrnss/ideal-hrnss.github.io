@@ -1498,6 +1498,299 @@
   color: var(--text-dim);
 }
 
+/* ── Payment Return Overlay Banner (S4-A: /?payment=success|cancel, CLS === 0.00, Liquid Glass Dark/Light) ── */
+
+.payment-return-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 36;
+  background: rgba(0, 0, 0, 0.44);
+  transition: opacity 180ms ease-out;
+}
+
+html[data-theme='light'] .payment-return-scrim {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.payment-return-scrim.phase-entering {
+  opacity: 0;
+}
+
+.payment-return-scrim.phase-open {
+  opacity: 1;
+}
+
+.payment-return-scrim.phase-exiting {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 155ms ease-in;
+}
+
+.payment-return-banner {
+  position: fixed;
+  top: 86px;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: min(660px, calc(100vw - 32px));
+  max-height: calc(100vh - 102px);
+  max-height: calc(100dvh - 102px);
+  overflow-y: auto;
+  overflow-x: clip;
+  overscroll-behavior: contain;
+  z-index: 38;
+  padding: 18px;
+  border-radius: var(--radius-card);
+  background: var(--glass-popover);
+  backdrop-filter: blur(24px) saturate(155%);
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+  border: 1px solid var(--rim-strong);
+  box-shadow: var(--glass-bevel);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  transform-origin: 50% top;
+  transition:
+    transform 220ms cubic-bezier(0.2, 1.06, 0.32, 1),
+    opacity 180ms cubic-bezier(0.2, 1.06, 0.32, 1);
+}
+
+.payment-return-banner:focus {
+  outline: none;
+}
+
+.payment-return-banner::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 18px;
+  right: 18px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+.payment-return-banner--cancel::before {
+  background: linear-gradient(90deg, transparent, var(--rim-strong), transparent);
+  opacity: 0.65;
+}
+
+.payment-return-banner.phase-entering {
+  opacity: 0;
+  transform: translate3d(0, -10px, 0) scale3d(0.98, 0.97, 1);
+}
+
+.payment-return-banner.phase-open {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+}
+
+.payment-return-banner.phase-exiting {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, -8px, 0) scale3d(0.985, 0.985, 1);
+  transition:
+    transform 165ms cubic-bezier(0.32, 0, 0.15, 1),
+    opacity 155ms cubic-bezier(0.32, 0, 0.15, 1);
+}
+
+.payment-return-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.payment-return-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 5px 11px;
+  border-radius: var(--radius-chip);
+  font-size: 12.5px;
+  font-weight: 660;
+  line-height: 1.2;
+}
+
+.payment-return-status-chip--success {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--text);
+}
+
+.payment-return-status-chip--success .payment-return-status-icon {
+  color: var(--status-ok);
+  flex-shrink: 0;
+}
+
+.payment-return-status-chip--cancel {
+  background: var(--glass-card-inner);
+  border: 1px solid var(--rim-strong);
+  color: var(--text-dim);
+}
+
+.payment-return-status-chip--cancel .payment-return-status-icon {
+  color: var(--text-dim);
+  flex-shrink: 0;
+}
+
+.payment-return-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--rim-subtle);
+  background: var(--glass-card-inner);
+  color: var(--text-dim);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    transform 115ms cubic-bezier(0.2, 1, 0.3, 1),
+    background-color 140ms ease-out,
+    border-color 140ms ease-out,
+    color 140ms ease-out;
+}
+
+.payment-return-close-btn svg,
+.payment-return-link-chip svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+.payment-return-close-btn:active,
+.payment-return-link-chip:active {
+  transform: scale3d(0.965, 0.965, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .payment-return-close-btn:hover,
+  .payment-return-link-chip:hover {
+    background: var(--glass-pill-hover);
+    border-color: var(--rim-strong);
+    color: var(--text);
+  }
+}
+
+.payment-return-body {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.payment-return-title {
+  margin: 0;
+  font-size: clamp(1.02rem, 1.45vw, 1.18rem);
+  font-weight: 730;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  text-wrap: balance;
+}
+
+.payment-return-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.54;
+  color: var(--text-dim);
+  text-wrap: pretty;
+}
+
+.payment-return-step-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--glass-card-inner);
+  border: 1px solid var(--rim-subtle);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.payment-return-step-icon {
+  color: var(--accent-ink);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.payment-return-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.payment-return-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.payment-return-link-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--rim-subtle);
+  background: var(--glass-card-inner);
+  color: var(--text-dim);
+  font-size: 12.5px;
+  font-weight: 580;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform 115ms cubic-bezier(0.2, 1, 0.3, 1),
+    background-color 140ms ease-out,
+    border-color 140ms ease-out,
+    color 140ms ease-out;
+}
+
+.payment-return-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 112px;
+  padding: 0 20px;
+  border-radius: 12px;
+  border: 1px solid var(--accent-border);
+  background-color: var(--accent);
+  color: var(--accent-on);
+  font-size: 13.5px;
+  font-weight: 660;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    transform 115ms cubic-bezier(0.2, 1, 0.3, 1),
+    opacity 150ms ease-out;
+}
+
+.payment-return-primary-btn:active {
+  transform: scale3d(0.965, 0.965, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .payment-return-primary-btn:hover {
+    opacity: 0.93;
+  }
+}
+
 /* ── Legal Document Modal (two-phase lifecycle, 4 matrices, TOC + RU/EN) ── */
 
 .legal-modal-backdrop {
@@ -1980,6 +2273,46 @@ html[data-theme='light'] .legal-modal-backdrop {
   .legal-article-scroll {
     padding: 18px 14px 30px;
   }
+
+  .payment-return-banner {
+    top: 76px;
+    width: calc(100vw - 24px);
+    max-height: calc(100vh - 88px);
+    max-height: calc(100dvh - 88px);
+    padding: 14px;
+    gap: 11px;
+    border-radius: 16px;
+  }
+
+  .payment-return-desc {
+    font-size: 13px;
+  }
+
+  .payment-return-step-box {
+    padding: 9px 11px;
+    font-size: 12px;
+  }
+
+  .payment-return-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .payment-return-links {
+    width: 100%;
+    gap: 6px;
+  }
+
+  .payment-return-link-chip {
+    flex: 1 1 auto;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .payment-return-primary-btn {
+    width: 100%;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1997,14 +2330,18 @@ html[data-theme='light'] .legal-modal-backdrop {
   .info-clue-card,
   .info-clue-card.phase-exiting,
   .legal-modal-shell,
-  .legal-modal-shell.phase-exiting {
+  .legal-modal-shell.phase-exiting,
+  .payment-return-banner,
+  .payment-return-banner.phase-exiting {
     transition: opacity 120ms ease-out;
   }
 
   .info-clue-card.phase-entering,
   .info-clue-card.phase-exiting,
   .legal-modal-shell.phase-entering,
-  .legal-modal-shell.phase-exiting {
+  .legal-modal-shell.phase-exiting,
+  .payment-return-banner.phase-entering,
+  .payment-return-banner.phase-exiting {
     transform: none;
   }
 }

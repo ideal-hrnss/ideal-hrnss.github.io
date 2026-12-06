@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { FeaturesShowcase } from '../components/FeaturesShowcase'
 import { HeroSection } from '../components/HeroSection'
 import { IdealPreviewWindow } from '../components/IdealPreviewWindow'
+import { PaymentReturnBanner } from '../components/PaymentReturnBanner'
 import { PricingSection } from '../components/PricingSection'
 import { SiteFooter } from '../components/SiteFooter'
 import { SiteHeader } from '../components/SiteHeader'
@@ -104,6 +105,20 @@ describe('S3-C Product Truth & RU/EN Copy Synchronization', () => {
           basePath: '/',
           onOpenLegal: noop
         })
+      ),
+      renderToStaticMarkup(
+        createElement(PaymentReturnBanner, {
+          status: 'success',
+          dict: TRANSLATIONS.en,
+          onDismiss: noop
+        })
+      ),
+      renderToStaticMarkup(
+        createElement(PaymentReturnBanner, {
+          status: 'cancel',
+          dict: TRANSLATIONS.en,
+          onDismiss: noop
+        })
       )
     ].join('\n')
 
@@ -124,6 +139,8 @@ describe('S3-C Product Truth & RU/EN Copy Synchronization', () => {
       'src/components/FeaturesShowcase.tsx',
       'src/components/PricingSection.tsx',
       'src/components/SiteFooter.tsx',
+      'src/components/PaymentReturnBanner.tsx',
+      'src/utils/paymentReturn.ts',
       'index.html'
     ] as const
 
