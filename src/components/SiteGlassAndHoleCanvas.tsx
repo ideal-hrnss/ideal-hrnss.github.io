@@ -926,7 +926,7 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
                   visibleSet.delete(entry.target)
                 }
               }
-              wakeLayout(false)
+              paintOnce(false)
             },
             { rootMargin: '60px 0px 60px 0px', threshold: 0.001 }
           )
@@ -966,10 +966,9 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
           }
           trackedMap.set(node, entry)
           changed = true
+          visibleSet.add(node)
           if (io) {
             io.observe(node)
-          } else {
-            visibleSet.add(node)
           }
           ro?.observe(node)
         }
@@ -1585,6 +1584,17 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       blurQuarter = null
       canvasClearedEmpty = false
       syncCachedAccentRgb()
+      if (!reducedTransparency && !document.hidden) {
+        if (frameSurfaces.length === 0) {
+          rectsDirty = true
+          stylesDirtyAll = true
+          readLayout(getNow())
+          applyPendingStyleHeight()
+        } else {
+          needsDraw = true
+        }
+        renderComposite(1 / 60)
+      }
       applyWebglGlassRootState(document.documentElement, !reducedTransparency)
       compositeSub.setActive(!reducedMotion && !reducedTransparency)
       paintOnce(true)
