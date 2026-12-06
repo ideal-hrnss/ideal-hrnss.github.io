@@ -104,8 +104,8 @@ html[data-webgl-glass='fallback'] .site-glass-webgl-canvas {
 
 html[data-lg-webgl='1']:not([data-webgl-glass='fallback'])[data-scrolled='1'] .site-header {
   background: var(--glass-sheen), var(--glass-header);
-  -webkit-backdrop-filter: blur(18px) saturate(165%);
-  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
   border-color: var(--rim-glass);
   box-shadow: var(--glass-bevel);
 }
@@ -117,8 +117,8 @@ html[data-lg-webgl='1']:not([data-webgl-glass='fallback'])[data-scrolled='1'] .s
   isolation: isolate;
   overflow: clip;
   background: var(--glass-sheen), var(--glass-header);
-  -webkit-backdrop-filter: blur(18px) saturate(165%);
-  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
   border: 1px solid var(--rim-glass);
   box-shadow: var(--glass-bevel);
 }
@@ -156,8 +156,8 @@ html[data-lg-webgl='1']:not([data-webgl-glass='fallback'])[data-scrolled='1'] .s
   backface-visibility: hidden;
   overflow: clip;
   background: var(--glass-sheen), var(--glass-card);
-  -webkit-backdrop-filter: blur(18px) saturate(165%);
-  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
   border: 1px solid var(--rim-glass);
   box-shadow: var(--glass-bevel);
 }
@@ -220,8 +220,8 @@ html[data-lg-webgl='1']:not([data-webgl-glass='fallback'])[data-scrolled='1'] .s
   overscroll-behavior: contain;
   border-radius: var(--radius-card);
   background: var(--glass-sheen), var(--glass-popover);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  backdrop-filter: blur(18px) saturate(175%);
   border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--rim-glass));
   box-shadow:
     var(--glass-bevel),
@@ -338,7 +338,7 @@ html[data-theme='light'] .surface-popover {
   }
 }
 
-/* Реактивный локальный GPU-композитный курсорный диск (translate3d, 0 Paint) + прогрессивное SVG-преломление Снелла */
+/* Реактивный локальный GPU-композитный курсорный диск (translate3d, 0 Paint) */
 @media (hover: hover) and (pointer: fine) {
   .glass-capsule::before,
   .surface-card:not(.legal-modal-shell)::before,
@@ -398,16 +398,6 @@ html[data-theme='light'] .surface-popover {
   html[data-lg-webgl='1']:not([data-webgl-glass='fallback']):not([data-scrolled='1']) .site-header::before,
   html[data-lg-webgl='1']:not([data-webgl-glass='fallback']):not([data-scrolled='1']) .site-header[data-cursor-hot='1']::before {
     opacity: 0;
-  }
-
-  @supports (backdrop-filter: url(#ideal-liquid-meniscus-refract) blur(22px) saturate(180%)) {
-    html .surface-popover,
-    html .legal-modal-card,
-    html .donate-modal-card,
-    html .payment-return-banner {
-      -webkit-backdrop-filter: blur(22px) saturate(180%);
-      backdrop-filter: url(#ideal-liquid-meniscus-refract) blur(22px) saturate(180%);
-    }
   }
 }
 

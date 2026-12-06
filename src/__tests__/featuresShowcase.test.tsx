@@ -171,13 +171,13 @@ describe('FeaturesShowcase S3-B product truth & dead Hole Mode cleanup', () => {
     expect(html).not.toContain('bv-win-pane')
     expect(stage2Css).not.toContain('.bv-win-pane')
 
-    // InfoClue widget-glass Snell refraction fallback order & 1.5px meniscus crown
-    const webkitIdx = stage2Css.lastIndexOf('-webkit-backdrop-filter: blur(22px) saturate(185%);')
-    const svgUrlIdx = stage2Css.indexOf(
-      'backdrop-filter: url(#ideal-liquid-meniscus-refract) blur(22px) saturate(185%);'
-    )
+    // InfoClue widget-glass native GPU Dual-Kawase blur(18px) & 1.5px meniscus crown
+    const webkitIdx = stage2Css.indexOf('-webkit-backdrop-filter: blur(18px) saturate(175%);')
+    const stdIdx = stage2Css.indexOf('backdrop-filter: blur(18px) saturate(175%);', webkitIdx + 7)
     expect(webkitIdx).toBeGreaterThan(-1)
-    expect(svgUrlIdx).toBeGreaterThan(webkitIdx)
+    expect(stdIdx).toBeGreaterThan(webkitIdx)
+    expect(stage2Css).not.toContain('url(#ideal-liquid-meniscus-refract)')
+    expect(stage2Css).toContain('.info-clue-card::before')
     expect(stage2Css).toContain(".info-clue-trigger[aria-expanded='true'] .info-clue-circle")
   })
 })

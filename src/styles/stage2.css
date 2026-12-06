@@ -45,8 +45,6 @@
   background: var(--glass-pill);
   border: 1px solid var(--glass-pill-stroke);
   box-shadow: var(--glass-pill-bevel);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  backdrop-filter: blur(14px) saturate(160%);
   font-size: 12px;
   font-weight: 600;
   line-height: 1.25;
@@ -181,8 +179,8 @@
   padding: 14px;
   border-radius: 18px;
   background: var(--glass-sheen), var(--glass-popover);
-  -webkit-backdrop-filter: blur(22px) saturate(185%);
-  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  backdrop-filter: blur(18px) saturate(175%);
   border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--rim-glass));
   box-shadow:
     var(--glass-bevel),
@@ -217,15 +215,6 @@ html[data-theme='light'] .info-clue-card {
   opacity: 0.88;
   pointer-events: none;
   z-index: 2;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  @supports (backdrop-filter: url(#ideal-liquid-meniscus-refract) blur(22px) saturate(185%)) {
-    html .info-clue-card {
-      -webkit-backdrop-filter: blur(22px) saturate(185%);
-      backdrop-filter: url(#ideal-liquid-meniscus-refract) blur(22px) saturate(185%);
-    }
-  }
 }
 
 .info-clue-card.phase-entering {
@@ -1058,15 +1047,9 @@ html[data-theme='light'] .bv-spider-pill-crown {
   gap: 4px;
   padding: 4px;
   border-radius: 13px;
-  background: color-mix(in srgb, var(--glass-well) 68%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  backdrop-filter: blur(14px) saturate(160%);
+  background: var(--glass-pill);
   border: 1px solid var(--glass-pill-stroke);
   box-shadow: var(--glass-pill-bevel);
-}
-
-html[data-theme='light'] .currency-toggle {
-  background: rgba(255, 255, 255, 0.58);
 }
 
 .currency-btn {
@@ -1609,7 +1592,7 @@ html[data-theme='light'] .donate-strip {
   );
   border: 1px solid color-mix(in srgb, var(--accent) 56%, var(--rim-glass));
   box-shadow:
-    0 0 24px -4px var(--accent-glow),
+    0 0 26px -3px var(--accent-glow),
     inset 0 1px 0 color-mix(in srgb, var(--accent) 50%, rgba(255, 255, 255, 0.46)),
     var(--glass-pill-bevel);
   display: grid;
@@ -1619,8 +1602,7 @@ html[data-theme='light'] .donate-strip {
 
 .donate-heart-icon {
   color: var(--accent-ink);
-  fill: var(--accent-soft);
-  filter: drop-shadow(0 0 8px var(--accent-glow));
+  fill: color-mix(in srgb, var(--accent) 26%, transparent);
 }
 
 .donate-text-block {
@@ -1697,7 +1679,7 @@ html[data-theme='light'] .donate-cta-btn {
 
 .donate-cta-heart {
   color: var(--accent-ink);
-  filter: drop-shadow(0 0 6px var(--accent-glow));
+  fill: color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 .donate-cta-btn:active {
@@ -2156,8 +2138,8 @@ html[data-theme='light'] .payment-return-scrim {
   padding: 18px;
   border-radius: var(--radius-window);
   background: var(--glass-sheen), var(--glass-popover);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  backdrop-filter: blur(18px) saturate(175%);
   border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--rim-glass));
   box-shadow:
     var(--glass-bevel),
@@ -2461,14 +2443,12 @@ html[data-theme='light'] .payment-return-step-box {
   position: fixed;
   inset: 0;
   z-index: 90;
-  background: rgba(0, 0, 0, 0.56);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.62);
   transition: opacity 180ms ease-out;
 }
 
 html[data-theme='light'] .support-donate-scrim {
-  background: rgba(0, 0, 0, 0.24);
+  background: rgba(10, 12, 16, 0.28);
 }
 
 .support-donate-scrim.phase-entering {
@@ -2500,8 +2480,8 @@ html[data-theme='light'] .support-donate-scrim {
   padding: 18px;
   border-radius: var(--radius-window);
   background: var(--glass-sheen), var(--glass-popover);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  backdrop-filter: blur(18px) saturate(175%);
   border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--rim-glass));
   box-shadow:
     var(--glass-bevel),
@@ -3127,13 +3107,11 @@ html[data-theme='light'] .support-donate-feedback-layer--error {
   padding: 16px;
   overscroll-behavior: contain;
   background: rgba(0, 0, 0, 0.62);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   transition: opacity 180ms ease-out;
 }
 
 html[data-theme='light'] .legal-modal-backdrop {
-  background: rgba(0, 0, 0, 0.28);
+  background: rgba(10, 12, 16, 0.28);
 }
 
 .legal-modal-backdrop.phase-entering {
@@ -3158,8 +3136,8 @@ html[data-theme='light'] .legal-modal-backdrop {
   height: min(86dvh, 820px);
   border-radius: var(--radius-window);
   background: var(--glass-sheen), var(--glass-popover);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  backdrop-filter: blur(18px) saturate(175%);
   border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--rim-glass));
   box-shadow:
     var(--glass-bevel),

@@ -219,12 +219,14 @@ describe('D01: IDEal 1.7 Snell meniscus SVG filter & zero-idle cursor optics', (
     }
   })
 
-  it('keeps airy IDEal 1.7 glass tokens and progressive SVG refraction fallback order in CSS', () => {
+  it('keeps airy IDEal 1.7 glass tokens and native Dual-Kawase backdrop-filter cascade without blocking SVG filter or CSS raster drop-shadow', () => {
     const tokensCss = fs.readFileSync(path.resolve(process.cwd(), 'src/styles/tokens.css'), 'utf8')
     const surfacesCss = fs.readFileSync(
       path.resolve(process.cwd(), 'src/styles/surfaces.css'),
       'utf8'
     )
+    const layoutCss = fs.readFileSync(path.resolve(process.cwd(), 'src/styles/layout.css'), 'utf8')
+    const stage2Css = fs.readFileSync(path.resolve(process.cwd(), 'src/styles/stage2.css'), 'utf8')
 
     expect(tokensCss).toContain('--glass-header: rgba(10, 10, 12, 0.56);')
     expect(tokensCss).toContain('--glass-card: rgba(8, 8, 10, 0.48);')
@@ -233,12 +235,33 @@ describe('D01: IDEal 1.7 Snell meniscus SVG filter & zero-idle cursor optics', (
     expect(tokensCss).toContain('--glass-card: rgba(255, 255, 255, 0.62);')
     expect(tokensCss).toContain('--glass-popover: rgba(255, 255, 255, 0.76);')
 
-    const webkitIdx = surfacesCss.lastIndexOf('-webkit-backdrop-filter: blur(22px) saturate(180%);')
-    const svgUrlIdx = surfacesCss.indexOf(
-      'backdrop-filter: url(#ideal-liquid-meniscus-refract) blur(22px) saturate(180%);'
-    )
-    expect(webkitIdx).toBeGreaterThan(-1)
-    expect(svgUrlIdx).toBeGreaterThan(webkitIdx)
+    // Карточки и скролл-капсула используют быстрый аппаратный мип-уровень Skia blur(12px) saturate(160%)
+    expect(surfacesCss).toContain('-webkit-backdrop-filter: blur(12px) saturate(160%);')
+    expect(surfacesCss).toContain('backdrop-filter: blur(12px) saturate(160%);')
+
+    // Поповеры и модалки используют чистый нативный GPU Dual-Kawase blur(18px) saturate(175%) без блокирующего SVG-графа
+    expect(surfacesCss).toContain('-webkit-backdrop-filter: blur(18px) saturate(175%);')
+    expect(surfacesCss).toContain('backdrop-filter: blur(18px) saturate(175%);')
+    expect(stage2Css).toContain('-webkit-backdrop-filter: blur(18px) saturate(175%);')
+    expect(stage2Css).toContain('backdrop-filter: blur(18px) saturate(175%);')
+    expect(surfacesCss).not.toContain('url(#ideal-liquid-meniscus-refract)')
+    expect(stage2Css).not.toContain('url(#ideal-liquid-meniscus-refract)')
+
+    // Полноэкранные scrim-подложки модалок не делают двойной полноэкранный GPU blur
+    expect(stage2Css).not.toContain('backdrop-filter: blur(8px)')
+    expect(stage2Css).not.toContain('-webkit-backdrop-filter: blur(8px)')
+    expect(stage2Css).not.toContain('backdrop-filter: blur(14px)')
+    expect(layoutCss).not.toContain('backdrop-filter: blur(14px)')
+
+    // 0 растровых CSS filter: (включая drop-shadow) во всех таблицах стилей
+    for (const [name, css] of [
+      ['tokens.css', tokensCss],
+      ['surfaces.css', surfacesCss],
+      ['layout.css', layoutCss],
+      ['stage2.css', stage2Css]
+    ] as const) {
+      expect(css, `${name} must have 0 CSS raster filters`).not.toMatch(/(?<!backdrop-)filter\s*:/)
+    }
   })
 
   it('P01: updates local --spot-tx/--spot-ty & data-cursor-hot on hovered .surface-card via READ_LAYOUT -> WRITE_DOM with 0 html style writes and 0 fixed CSS backgrounds', () => {

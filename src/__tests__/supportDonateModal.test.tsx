@@ -350,7 +350,8 @@ describe('S4-B SupportDonateModal SSR, CSP whitelist & code invariants', () => {
 
     expect(surfacesCss).toContain('color-mix(in srgb, var(--accent) 52%, var(--rim-glass))')
     expect(surfacesCss).toContain('inset 0 0 24px color-mix(in srgb, var(--accent) 10%, transparent)')
-    expect(surfacesCss).toContain('html .payment-return-banner')
+    expect(surfacesCss).toContain('.payment-return-banner::after')
+    expect(stage2Css).toContain('backdrop-filter: blur(18px) saturate(175%);')
     expect(stage2Css).toContain('.pricing-card--featured::after')
     expect(stage2Css).toContain('.donate-strip::after')
     expect(stage2Css).toContain('.footer-operator-card')
