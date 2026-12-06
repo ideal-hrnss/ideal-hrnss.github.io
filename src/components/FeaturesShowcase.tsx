@@ -47,7 +47,7 @@ const BrowserMiniPreview = memo(function BrowserMiniPreview({
   return (
     <div className="bento-visual bento-visual--browser">
       <div className="bv-browser-bar">
-        <span className="bv-shield-pill" data-testid="bento-browser-shield">
+        <span className="bv-shield-pill stroke-pill" data-testid="bento-browser-shield">
           <ShieldCheck size={12} aria-hidden="true" />
           <code>IDEal Shield</code>
           <span className="bv-shield-sub">{v.browserShieldSub}</span>
@@ -63,7 +63,7 @@ const BrowserMiniPreview = memo(function BrowserMiniPreview({
             <button
               key={id}
               type="button"
-              className={`bv-profile-btn ${profile === id ? 'is-active' : ''}`}
+              className={`bv-profile-btn stroke-pill ${profile === id ? 'is-active stroke-pill--active' : ''}`}
               aria-pressed={profile === id}
               onClick={() => setProfile(id)}
               data-testid={`bento-browser-profile-${id}`}
@@ -96,7 +96,7 @@ const BrowserMiniPreview = memo(function BrowserMiniPreview({
         </div>
 
         <div className="bv-cdp-bar" data-testid="bento-browser-cdp">
-          <span className="bv-cdp-pill">
+          <span className="bv-cdp-pill stroke-pill">
             <Zap size={11} aria-hidden="true" />
             <code>{v.browserCdpBadge}</code>
           </span>
@@ -116,35 +116,60 @@ const SpiderWebMiniPreview = memo(function SpiderWebMiniPreview({
     <div className="bento-visual bento-visual--spider" aria-hidden="true">
       <svg
         className="bv-spider-svg"
-        viewBox="0 0 320 120"
+        viewBox="0 0 320 122"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
-        <path d="M58 60 C84 60, 88 21, 116 21" className="bv-spider-edge" />
-        <path d="M204 21 C232 21, 236 60, 256 60" className="bv-spider-edge" />
-        <path d="M58 60 L116 60" className="bv-spider-edge bv-spider-edge--accent" />
-        <path d="M204 60 L256 60" className="bv-spider-edge bv-spider-edge--accent" />
-        <path d="M58 60 C84 60, 88 99, 116 99" className="bv-spider-edge" />
-        <path d="M204 99 C232 99, 236 60, 256 60" className="bv-spider-edge" />
+        <defs>
+          <radialGradient id="bv-spider-junction-halo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.34" />
+            <stop offset="62%" stopColor="var(--accent)" stopOpacity="0.1" />
+            <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id="bv-spider-root-halo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
+          </radialGradient>
+        </defs>
 
-        <circle cx="44" cy="60" r="13" className="bv-spider-node" />
-        <circle cx="44" cy="60" r="4" className="bv-spider-dot" />
+        <path d="M56 60 C82 60, 86 21, 114 21" className="bv-spider-edge" />
+        <path d="M206 21 C232 21, 236 60, 257 60" className="bv-spider-edge" />
+        <path d="M56 60 L114 60" className="bv-spider-edge bv-spider-edge--accent" />
+        <path d="M206 60 L257 60" className="bv-spider-edge bv-spider-edge--accent" />
+        <path d="M56 60 C82 60, 86 99, 114 99" className="bv-spider-edge" />
+        <path d="M206 99 C232 99, 236 60, 257 60" className="bv-spider-edge" />
 
-        <rect x="116" y="9" width="88" height="24" rx="12" className="bv-spider-pill" />
+        <circle cx="43" cy="60" r="21" fill="url(#bv-spider-root-halo)" />
+        <circle cx="43" cy="60" r="13" className="bv-spider-node" />
+        <circle cx="43" cy="60" r="4" className="bv-spider-dot" />
+
+        <rect x="114" y="9" width="92" height="24" rx="10.5" className="bv-spider-pill" />
+        <line x1="126" y1="9.75" x2="194" y2="9.75" className="bv-spider-pill-crown" />
+
         <rect
-          x="116"
+          x="114"
           y="48"
-          width="88"
+          width="92"
           height="24"
-          rx="12"
+          rx="10.5"
           className="bv-spider-pill bv-spider-pill--accent"
         />
-        <rect x="116" y="87" width="88" height="24" rx="12" className="bv-spider-pill" />
+        <line
+          x1="125"
+          y1="48.75"
+          x2="195"
+          y2="48.75"
+          className="bv-spider-pill-crown bv-spider-pill-crown--accent"
+        />
 
-        <circle cx="274" cy="60" r="16" className="bv-spider-junction" />
-        <circle cx="274" cy="60" r="5.5" className="bv-spider-dot bv-spider-dot--accent" />
+        <rect x="114" y="87" width="92" height="24" rx="10.5" className="bv-spider-pill" />
+        <line x1="126" y1="87.75" x2="194" y2="87.75" className="bv-spider-pill-crown" />
 
-        <text x="44" y="88" textAnchor="middle" className="bv-svg-label">
+        <circle cx="274" cy="60" r="28" fill="url(#bv-spider-junction-halo)" />
+        <circle cx="274" cy="60" r="15.5" className="bv-spider-junction" />
+        <circle cx="274" cy="60" r="5" className="bv-spider-dot bv-spider-dot--accent" />
+
+        <text x="43" y="88" textAnchor="middle" className="bv-svg-label">
           {v.spiderRoot}
         </text>
         <text x="160" y="24.5" textAnchor="middle" className="bv-svg-label">
@@ -156,7 +181,7 @@ const SpiderWebMiniPreview = memo(function SpiderWebMiniPreview({
         <text x="160" y="102.5" textAnchor="middle" className="bv-svg-label">
           {v.spiderNodeQa}
         </text>
-        <text x="274" y="92" textAnchor="middle" className="bv-svg-label bv-svg-label--accent">
+        <text x="274" y="93" textAnchor="middle" className="bv-svg-label bv-svg-label--accent">
           {v.spiderJunction}
         </text>
       </svg>
@@ -173,24 +198,18 @@ const DesktopMiniPreview = memo(function DesktopMiniPreview({
     <div className="bento-visual bento-visual--desktop" aria-hidden="true">
       <div className="bv-desktop-windows" data-testid="bento-desktop-index">
         <div className="bv-desktop-index-row">
-          <span className="bv-desktop-index-badge">
+          <span className="bv-desktop-index-badge stroke-pill">
             <Monitor size={11} aria-hidden="true" />
             <code>{v.desktopIndexBadge}</code>
           </span>
           <code className="bv-desktop-latency">{v.desktopLatencyBadge}</code>
         </div>
         <div className="bv-desktop-panes">
-          <div className="bv-win-pane">
-            <span className="bv-win-bar" />
-            <code className="bv-win-hwnd">HWND #08</code>
-          </div>
-          <div className="bv-win-pane bv-win-pane--focused">
-            <span className="bv-win-bar bv-win-bar--accent" />
-            <span className="bv-win-confirm">
-              <Lock size={10} aria-hidden="true" />
-              <span>{v.desktopFocusBadge}</span>
-            </span>
-          </div>
+          <code className="bv-win-hwnd">HWND #08</code>
+          <span className="bv-win-confirm">
+            <Lock size={10} aria-hidden="true" />
+            <span>{v.desktopFocusBadge}</span>
+          </span>
         </div>
       </div>
 
@@ -218,13 +237,16 @@ const ModelsMiniPreview = memo(function ModelsMiniPreview({
     <div className="bento-visual bento-visual--models" aria-hidden="true">
       <div className="bv-model-chips">
         {chips.map((name, idx) => (
-          <span key={name} className={`bv-model-chip ${idx === 0 || idx === 2 ? 'is-accent' : ''}`}>
+          <span
+            key={name}
+            className={`bv-model-chip stroke-pill ${idx === 0 || idx === 2 ? 'is-accent stroke-pill--active' : ''}`}
+          >
             {name}
           </span>
         ))}
       </div>
       <div className="bv-combo-bar">
-        <Sparkles size={13} />
+        <Sparkles size={13} aria-hidden="true" />
         <span>{v.modelsHubLabel}</span>
       </div>
     </div>
@@ -243,16 +265,18 @@ const LoungeMiniPreview = memo(function LoungeMiniPreview({
           <kbd>6× 16:9</kbd>
           <span>Liquid Glass · Hole Mode (Pro)</span>
         </span>
-        <span className="bv-sound-badge">
-          <Volume2 size={12} />
+        <span className="bv-sound-badge stroke-pill">
+          <Volume2 size={12} aria-hidden="true" />
           <span>{v.loungeSoundLabel}</span>
         </span>
       </div>
       <div className="bv-lounge-grid">
-        <span className="bv-arcade-tile bv-arcade-tile--accent">00 · Silk</span>
-        <span className="bv-arcade-tile">02 · Astrolabe</span>
-        <span className="bv-arcade-tile">04 · Sumi-e</span>
-        <span className="bv-arcade-tile">Game Lounge · {v.loungeShortcutLabel}</span>
+        <span className="bv-arcade-tile stroke-pill bv-arcade-tile--accent stroke-pill--active">
+          00 · Silk
+        </span>
+        <span className="bv-arcade-tile stroke-pill">02 · Astrolabe</span>
+        <span className="bv-arcade-tile stroke-pill">04 · Sumi-e</span>
+        <span className="bv-arcade-tile stroke-pill">Game Lounge · {v.loungeShortcutLabel}</span>
       </div>
     </div>
   )
@@ -287,7 +311,7 @@ export const FeaturesShowcase = memo(function FeaturesShowcase({
       data-testid="features-section"
     >
       <div className="section-head reveal-lead">
-        <span className="section-eyebrow surface-pill">
+        <span className="section-eyebrow surface-pill stroke-pill">
           <Sparkles size={13} aria-hidden="true" />
           <span>{f.eyebrow}</span>
         </span>

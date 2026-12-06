@@ -463,7 +463,6 @@ html[data-theme='light'] .surface-popover {
 
   @supports (backdrop-filter: url(#ideal-liquid-meniscus-refract) blur(22px) saturate(180%)) {
     html .surface-popover,
-    html .info-clue-card,
     html .legal-modal-card,
     html .donate-modal-card {
       -webkit-backdrop-filter: blur(22px) saturate(180%);

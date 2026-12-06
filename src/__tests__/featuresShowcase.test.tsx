@@ -149,4 +149,29 @@ describe('FeaturesShowcase S3-B product truth & dead Hole Mode cleanup', () => {
     expect(TRANSLATIONS.ru.pricing.pro.items.some((i) => i.label.includes('Hole Mode'))).toBe(true)
     expect(TRANSLATIONS.en.pricing.pro.items.some((i) => i.label.includes('Hole Mode'))).toBe(true)
   })
+
+  it('D03: enforces stroke-pill Bento capsules, zero nested frame matryoshka, and InfoClue widget-glass optics', () => {
+    const html = renderToStaticMarkup(<FeaturesShowcase dict={TRANSLATIONS.ru} />)
+    const stage2Css = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/styles/stage2.css'),
+      'utf8'
+    )
+
+    // Exact 6 model chips preserved with .stroke-pill
+    for (const chip of ['Free Pool', 'OpenRouter', 'Antigravity', 'Claude Code', 'Codex', 'BYOK']) {
+      expect(html).toContain(`>${chip}<`)
+    }
+    expect(html).not.toContain('IDEal Free Pool')
+    expect(html).not.toContain('bv-win-pane')
+    expect(stage2Css).not.toContain('.bv-win-pane')
+
+    // InfoClue widget-glass Snell refraction fallback order & 1.5px meniscus crown
+    const webkitIdx = stage2Css.lastIndexOf('-webkit-backdrop-filter: blur(22px) saturate(185%);')
+    const svgUrlIdx = stage2Css.indexOf(
+      'backdrop-filter: url(#ideal-liquid-meniscus-refract) blur(22px) saturate(185%);'
+    )
+    expect(webkitIdx).toBeGreaterThan(-1)
+    expect(svgUrlIdx).toBeGreaterThan(webkitIdx)
+    expect(stage2Css).toContain(".info-clue-trigger[aria-expanded='true'] .info-clue-circle")
+  })
 })
