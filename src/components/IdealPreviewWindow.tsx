@@ -326,7 +326,6 @@ export const IdealPreviewWindow = memo(function IdealPreviewWindow({
     <div
       ref={shellRef}
       className="preview-window surface-card"
-      data-lg-surface="window"
       data-testid="ideal-preview-window"
       data-active-tab={activeTab}
     >

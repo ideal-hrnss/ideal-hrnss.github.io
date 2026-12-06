@@ -300,7 +300,6 @@ export const FeaturesShowcase = memo(function FeaturesShowcase({
           <article
             key={item.id}
             className={`bento-card bento-card--${item.id} surface-card`}
-            data-lg-surface="card"
             data-testid={`feature-card-${item.id}`}
           >
             <div className="bento-card-content">

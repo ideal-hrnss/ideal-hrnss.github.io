@@ -78,7 +78,8 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
     let resizeDirty = false
     let forceUnlockNext = false
     let needsStaticPaint = false
-    let pendingStyleHeight: string | null = null
+    let pendingStyleMinHeight: string | null = null
+    let pendingClearStyleHeight = false
     canvas.dataset.bufferResizes = '0'
 
     const targetPtr = { nx: 0.5, ny: 0.5, active: 0 }
@@ -93,17 +94,25 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
     )
 
     const applyPendingStyleHeight = (): void => {
-      if (pendingStyleHeight === null) return
-      const targetStyle = pendingStyleHeight
-      pendingStyleHeight = null
-      if (canvas.style.height !== targetStyle) {
-        canvas.style.height = targetStyle
+      if (pendingClearStyleHeight) {
+        pendingClearStyleHeight = false
+        if (canvas.style.height !== '') {
+          canvas.style.height = ''
+        }
+      }
+      if (pendingStyleMinHeight === null) return
+      const targetMinH = pendingStyleMinHeight
+      pendingStyleMinHeight = null
+      if (canvas.style.minHeight !== targetMinH) {
+        canvas.style.minHeight = targetMinH
       }
     }
 
     /**
      * Замер геометрии через родительский `.site-backdrop-layer` (`height: 100lvh`):
-     * строго 1 чтение без мутаций `canvas.style.height` до чтения -> 0 Forced Synchronous Reflow.
+     * строго 1 чтение без мутаций `canvas.style` до чтения -> 0 Forced Synchronous Reflow.
+     * На тач-экранах выставляется только `minHeight` (без 100svh-зажима `style.height`), чтобы холст
+     * не сжимался при появлении панели и свободно растягивался на `100lvh + safe-area-inset-bottom`.
      */
     const readAndResizeBuffer = (forceUnlock: boolean): boolean => {
       const host = canvas.parentElement ?? canvas
@@ -118,7 +127,12 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
         1,
         Math.round(window.innerHeight || document.documentElement.clientHeight || 1)
       )
-      const naturalH = Math.max(1, Math.round(rect.height || viewportH), viewportH)
+      const naturalH = Math.max(
+        1,
+        Math.round(rect.height || viewportH),
+        viewportH,
+        Math.round(window.visualViewport?.height ?? 0)
+      )
       isTouchViewport = coarsePointerQuery?.matches === true || measuredW < 768
 
       let cssW = measuredW
@@ -126,7 +140,7 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
 
       if (isTouchViewport) {
         if (!forceUnlock && lockedWidth > 0 && Math.abs(measuredW - lockedWidth) <= 2) {
-          // На мобильных / тач-устройствах при неизменной ширине не уменьшаем ни буфер, ни CSS-высоту холста
+          // На мобильных / тач-устройствах при неизменной ширине не уменьшаем ни буфер, ни минимальную CSS-высоту холста
           cssW = lockedWidth
           cssH = Math.max(lockedHeight, naturalH)
           lockedHeight = cssH
@@ -136,13 +150,19 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
           lockedWidth = cssW
           lockedHeight = cssH
         }
-        const targetStyleH = `${String(cssH)}px`
-        if (canvas.style.height !== targetStyleH) {
-          pendingStyleHeight = targetStyleH
+        const targetMinH = `${String(cssH)}px`
+        if (canvas.style.minHeight !== targetMinH) {
+          pendingStyleMinHeight = targetMinH
+        }
+        if (canvas.style.height !== '') {
+          pendingClearStyleHeight = true
         }
       } else {
+        if (canvas.style.minHeight !== '') {
+          pendingStyleMinHeight = ''
+        }
         if (canvas.style.height !== '') {
-          pendingStyleHeight = ''
+          pendingClearStyleHeight = true
         }
         lockedWidth = cssW
         lockedHeight = cssH
@@ -210,7 +230,7 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
         resizeDirty = false
         forceUnlockNext = false
         const changed = readAndResizeBuffer(unlock)
-        if (pendingStyleHeight !== null) {
+        if (pendingStyleMinHeight !== null || pendingClearStyleHeight) {
           writeSub.setActive(true)
         }
         if (changed && !shouldAnimate()) {
@@ -366,9 +386,11 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
     paint(0, RESTING_POINTER)
     syncRunningState()
 
+    const visualViewport = window.visualViewport
     window.addEventListener('pointermove', onPointerMove, { passive: true })
     window.addEventListener('pointerleave', onPointerLeave, { passive: true })
     window.addEventListener('resize', onResize, { passive: true })
+    visualViewport?.addEventListener('resize', onResize, { passive: true })
     window.addEventListener('orientationchange', onOrientationChange, { passive: true })
     reducedMotionQuery?.addEventListener('change', onReducedMotionChange)
     finePointerQuery?.addEventListener('change', onFinePointerChange)
@@ -384,6 +406,7 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('pointerleave', onPointerLeave)
       window.removeEventListener('resize', onResize)
+      visualViewport?.removeEventListener('resize', onResize)
       window.removeEventListener('orientationchange', onOrientationChange)
       reducedMotionQuery?.removeEventListener('change', onReducedMotionChange)
       finePointerQuery?.removeEventListener('change', onFinePointerChange)

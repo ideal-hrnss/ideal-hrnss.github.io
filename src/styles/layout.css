@@ -3,7 +3,10 @@
 .site-root {
   position: relative;
   z-index: 1;
+  width: 100%;
   min-height: 100vh;
+  min-height: 100lvh;
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
 }
@@ -14,7 +17,8 @@
   width: 100%;
   max-width: 1280px;
   margin: 0 auto;
-  padding: 104px 24px 64px;
+  padding: 104px max(24px, env(safe-area-inset-right, 0px)) 64px max(24px, env(safe-area-inset-left, 0px));
+  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
 }
 
 /* ── Floating Header ── */
@@ -25,7 +29,10 @@
   left: 0;
   right: 0;
   z-index: 40;
-  padding: 14px 20px 0;
+  padding-top: 14px;
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+  padding-bottom: 0;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
   pointer-events: none;
 }
 
@@ -2108,7 +2115,7 @@ html[data-theme='light'] .wallpaper-tile-name {
 .copy-toast {
   position: fixed;
   left: 50%;
-  bottom: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   transform: translate3d(-50%, 0, 0);
   z-index: 70;
   max-width: calc(100vw - 24px);
@@ -2197,7 +2204,7 @@ html[data-theme='light'] .wallpaper-tile-name {
 
 @media (max-width: 1099px) {
   .site-main {
-    padding: 96px 20px 52px;
+    padding: 96px max(20px, env(safe-area-inset-right, 0px)) calc(52px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
   }
 
   .header-nav {
@@ -2220,7 +2227,10 @@ html[data-theme='light'] .wallpaper-tile-name {
 
 @media (max-width: 767px) {
   .site-header-wrap {
-    padding: 10px 12px 0;
+    padding-top: 10px;
+    padding-right: max(12px, env(safe-area-inset-right, 0px));
+    padding-bottom: 0;
+    padding-left: max(12px, env(safe-area-inset-left, 0px));
   }
 
   .site-header {
@@ -2254,7 +2264,7 @@ html[data-theme='light'] .wallpaper-tile-name {
   }
 
   .site-main {
-    padding: 84px 14px 44px;
+    padding: 84px max(14px, env(safe-area-inset-right, 0px)) calc(44px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px));
   }
 
   .hero-section {
@@ -2335,6 +2345,12 @@ html[data-theme='light'] .wallpaper-tile-name {
 
   .typing-bar-placeholder {
     font-size: 11px;
+  }
+}
+
+@media (max-width: 640px) {
+  .site-main {
+    padding-bottom: calc(44px + env(safe-area-inset-bottom, 0px));
   }
 }
 

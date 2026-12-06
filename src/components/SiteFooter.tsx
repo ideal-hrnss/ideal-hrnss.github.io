@@ -114,7 +114,7 @@ export const SiteFooter = memo(function SiteFooter({
 
   return (
     <footer id="legal" className="site-footer-wrap" data-testid="site-footer">
-      <div className="site-footer surface-card" data-lg-surface="window">
+      <div className="site-footer surface-card">
         <div className="footer-grid">
           <div className="footer-brand-col">
             <a href="#top" className="footer-brand-link" aria-label="IDEal">

@@ -915,6 +915,9 @@
 
 .pricing-card--featured {
   border-color: var(--accent-border);
+  box-shadow:
+    var(--glass-bevel),
+    inset 0 0 0 0.5px var(--accent-soft);
 }
 
 .pricing-card--future {

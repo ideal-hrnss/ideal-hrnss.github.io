@@ -7,6 +7,8 @@
 }
 
 html {
+  min-height: 100vh;
+  min-height: 100lvh;
   background-color: var(--bg-canvas);
   color: var(--text);
   font-family: var(--font-sans);
@@ -15,15 +17,14 @@ html {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   scroll-behavior: smooth;
-  overflow-x: clip;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100lvh;
   background-color: var(--bg-canvas);
   color: var(--text);
-  overflow-x: clip;
 }
 
 button,
@@ -44,18 +45,18 @@ code {
   font-family: var(--font-mono);
 }
 
-/* Живой фон векторных обоев — жёсткая фиксация 100lvh без вертикальных скачков при скрытии/показе адресной строки на мобильных */
+/* Живой фон векторных обоев — жёсткая фиксация 100lvh без непрозрачного fixed-фона для iOS 26 Safari ScrollPocket */
 .site-backdrop-layer {
   position: fixed;
-  top: 0;
-  left: 0;
+  inset: 0;
   width: 100%;
   height: 100vh;
   height: 100lvh;
+  min-height: calc(100lvh + env(safe-area-inset-bottom, 0px));
   transform: translate3d(0, 0, 0);
   z-index: 0;
   pointer-events: none;
-  background-color: var(--bg-canvas);
+  background-color: transparent;
 }
 
 .site-wallpaper-canvas {
@@ -64,14 +65,15 @@ code {
   height: 100%;
 }
 
-/* WebGL2 композитор Liquid Glass (Dual-Kawase + преломление Снелла) */
+/* WebGL2 композитор Liquid Glass (верхняя стационарная полоса 116px для десктопного .site-header) */
 .site-glass-webgl-canvas {
   position: fixed;
   top: 0;
   left: 0;
+  bottom: auto;
   width: 100%;
-  height: 100vh;
-  height: 100lvh;
+  height: 116px;
+  background-color: transparent;
   transform: translate3d(0, 0, 0);
   z-index: 1;
   pointer-events: none;
@@ -84,13 +86,15 @@ html[data-webgl-glass='fallback'] .site-glass-webgl-canvas {
   visibility: hidden;
 }
 
-/* Когда WebGL2 активен в Liquid Glass на первом экране, шапку целиком рисует WebGL2-линза Снелла (0 двойных рамок и 0 двойного blur!), а при скролле или потере WebGL2-контекста включается плотный матовый CSS-фолбек */
-html[data-lg-webgl='1']:not([data-webgl-glass='fallback']):not([data-scrolled='1']) .site-header {
-  background: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border-color: transparent;
-  box-shadow: none;
+/* На десктопах с точной мышью при scrollY = 0 шапку рисует WebGL2-линза Снелла; на всех тач-устройствах и при скролле работает нативный аппаратный .glass-capsule */
+@media (hover: hover) and (pointer: fine) {
+  html[data-lg-webgl='1']:not([data-webgl-glass='fallback']):not([data-scrolled='1']) .site-header {
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-color: transparent;
+    box-shadow: none;
+  }
 }
 
 html[data-lg-webgl='1']:not([data-webgl-glass='fallback'])[data-scrolled='1'] .site-header {
@@ -99,34 +103,6 @@ html[data-lg-webgl='1']:not([data-webgl-glass='fallback'])[data-scrolled='1'] .s
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   border-color: var(--rim-glass);
   box-shadow: var(--glass-bevel);
-}
-
-html[data-lg-webgl='1']:not([data-webgl-glass='fallback']) .preview-window,
-html[data-lg-webgl='1']:not([data-webgl-glass='fallback']) .bento-card,
-html[data-lg-webgl='1']:not([data-webgl-glass='fallback']) .pricing-card,
-html[data-lg-webgl='1']:not([data-webgl-glass='fallback']) .donate-banner,
-html[data-lg-webgl='1']:not([data-webgl-glass='fallback']) .site-footer {
-  background: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border-color: transparent;
-  box-shadow: none;
-}
-
-html[data-lg-webgl='1']:not([data-webgl-glass='fallback']) .preview-window::before,
-html[data-lg-webgl='1']:not([data-webgl-glass='fallback']) .bento-card::before,
-html[data-lg-webgl='1']:not([data-webgl-glass='fallback']) .pricing-card::before,
-html[data-lg-webgl='1']:not([data-webgl-glass='fallback']) .donate-banner::before,
-html[data-lg-webgl='1']:not([data-webgl-glass='fallback']) .site-footer::before {
-  display: none;
-}
-
-html[data-lg-webgl='0'] .pricing-card--featured,
-html[data-webgl-glass='fallback'] .pricing-card--featured {
-  border-color: var(--accent-border);
-  box-shadow:
-    var(--glass-bevel),
-    inset 0 0 0 0.5px var(--accent-soft);
 }
 
 /* ── Liquid Glass Surfaces ── */
@@ -157,6 +133,14 @@ html[data-webgl-glass='fallback'] .pricing-card--featured {
   -webkit-backdrop-filter: blur(20px) saturate(145%);
   border: 1px solid var(--rim-glass);
   box-shadow: var(--glass-bevel);
+}
+
+.surface-card.pricing-card--featured,
+.pricing-card--featured {
+  border-color: var(--accent-border);
+  box-shadow:
+    var(--glass-bevel),
+    inset 0 0 0 0.5px var(--accent-soft);
 }
 
 .surface-card::before {
