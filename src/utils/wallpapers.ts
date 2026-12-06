@@ -817,10 +817,20 @@ function drawOrbitalAstrolabe(
   for (let idx = 0; idx < ASTRO_RING_FRACS.length; idx++) {
     const frac = ASTRO_RING_FRACS[idx] ?? 0.26
     const r = minDim * frac
+    const ringCx = cx + dxPtr * (idx - 2) * 3
+    const ringCy = cy + dyPtr * (idx - 2) * 3
+    if (idx === 0 || idx === 3) {
+      ctx.beginPath()
+      ctx.strokeStyle = rgba(palette.primaryRgb, isLight ? 0.62 : 0.6)
+      ctx.lineWidth = lw * (idx === 3 ? 1.4 : 1.0)
+      ctx.arc(ringCx, ringCy, r, 0, Math.PI * 2)
+      ctx.stroke()
+      continue
+    }
     const speed = (idx % 2 === 0 ? 1 : -1) * (0.045 - idx * 0.004)
     const rot = t * speed + (idx === 4 ? ptrAngle * 0.14 * ptr.active : 0)
     ctx.save()
-    ctx.translate(cx + dxPtr * (idx - 2) * 3, cy + dyPtr * (idx - 2) * 3)
+    ctx.translate(ringCx, ringCy)
     ctx.rotate(rot)
     ctx.beginPath()
     if (idx === 1 || idx === 4) {
@@ -832,11 +842,8 @@ function drawOrbitalAstrolabe(
       DASH_2[1] = minDim * 0.018
       ctx.setLineDash(DASH_2)
     }
-    ctx.strokeStyle =
-      idx === 3 || idx === 0
-        ? rgba(palette.primaryRgb, isLight ? 0.62 : 0.6)
-        : rgba(palette.secondaryRgb, isLight ? 0.4 : 0.36)
-    ctx.lineWidth = lw * (idx === 3 ? 1.4 : 1.0)
+    ctx.strokeStyle = rgba(palette.secondaryRgb, isLight ? 0.4 : 0.36)
+    ctx.lineWidth = lw
     ctx.arc(0, 0, r, 0, Math.PI * 2)
     ctx.stroke()
 
@@ -848,8 +855,10 @@ function drawOrbitalAstrolabe(
         const a = (k / ticks) * Math.PI * 2
         const major = k % 6 === 0
         const len = major ? minDim * 0.016 : minDim * 0.007
-        ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r)
-        ctx.lineTo(Math.cos(a) * (r + len), Math.sin(a) * (r + len))
+        const cosA = Math.cos(a)
+        const sinA = Math.sin(a)
+        ctx.moveTo(cosA * r, sinA * r)
+        ctx.lineTo(cosA * (r + len), sinA * (r + len))
       }
       ctx.strokeStyle = rgba(palette.secondaryRgb, isLight ? 0.5 : 0.44)
       ctx.lineWidth = lw * 0.85
@@ -914,26 +923,28 @@ function drawOrbitalAstrolabe(
     ctx.stroke()
 
     const satCount = orb.extraSat !== undefined ? 2 : 1
+    const satRingStroke = rgba(palette.secondaryRgb, 0.85)
+    const satRingR = minDim * 0.011
+    const satCoreR = minDim * 0.0052
     for (let sIdx = 0; sIdx < satCount; sIdx++) {
       const ang = t * orb.satSpeed + (sIdx === 0 ? orb.satOffset : (orb.extraSat ?? orb.satOffset))
       const sx = Math.cos(ang) * rx
       const sy = Math.sin(ang) * ry
-      ctx.save()
       ctx.translate(sx, sy)
       ctx.fillStyle = satHalo
       ctx.beginPath()
       ctx.arc(0, 0, satHaloR, 0, Math.PI * 2)
       ctx.fill()
-      ctx.restore()
+      ctx.translate(-sx, -sy)
 
       ctx.beginPath()
-      ctx.arc(sx, sy, minDim * 0.011, 0, Math.PI * 2)
-      ctx.strokeStyle = rgba(palette.secondaryRgb, 0.85)
+      ctx.arc(sx, sy, satRingR, 0, Math.PI * 2)
+      ctx.strokeStyle = satRingStroke
       ctx.lineWidth = lw
       ctx.stroke()
 
       ctx.beginPath()
-      ctx.arc(sx, sy, minDim * 0.0052, 0, Math.PI * 2)
+      ctx.arc(sx, sy, satCoreR, 0, Math.PI * 2)
       ctx.fillStyle = palette.primary
       ctx.fill()
     }
@@ -1046,7 +1057,10 @@ function drawNeuralConstellation(
   const isLight = palette.mode === 'light'
   const lw = preview ? 0.75 : Math.max(0.95, minDim / 780)
   const pullRadius = minDim * 0.32
+  const pullRadiusSq = pullRadius * pullRadius
   const maxLinkDist = diag * (preview ? 0.24 : 0.21)
+  const maxLinkDistSq = maxLinkDist * maxLinkDist
+  const triMaxLinkDistSq = maxLinkDist * 0.92 * (maxLinkDist * 0.92)
 
   for (let i = 0; i < NEURAL_COUNT; i++) {
     const n = NEURAL_NODES[i]
@@ -1059,13 +1073,16 @@ function drawNeuralConstellation(
     }
     let boost = 0
     if (ptr.active > 0.01) {
-      const dist = Math.hypot(px - x, py - y)
-      if (dist < pullRadius) {
+      const dx = px - x
+      const dy = py - y
+      const distSq = dx * dx + dy * dy
+      if (distSq < pullRadiusSq) {
+        const dist = Math.sqrt(distSq)
         const factor = (1 - dist / pullRadius) * ptr.active
         boost = factor
         const strength = n.edgeAnchor ? 0.1 : 0.26
-        x += (px - x) * factor * strength
-        y += (py - y) * factor * strength
+        x += dx * factor * strength
+        y += dy * factor * strength
       }
     }
     NEURAL_PX[i] = x
@@ -1083,8 +1100,11 @@ function drawNeuralConstellation(
     for (let j = i + 1; j < NEURAL_COUNT; j++) {
       const x2 = NEURAL_PX[j] ?? 0
       const y2 = NEURAL_PY[j] ?? 0
-      const d = Math.hypot(x1 - x2, y1 - y2)
-      if (d <= maxLinkDist) {
+      const dx = x1 - x2
+      const dy = y1 - y2
+      const dSq = dx * dx + dy * dy
+      if (dSq <= maxLinkDistSq) {
+        const d = Math.sqrt(dSq)
         NEURAL_ADJ[i * NEURAL_COUNT + j] = 1
         NEURAL_EDGE_A[edgeCount] = i
         NEURAL_EDGE_B[edgeCount] = j
@@ -1109,8 +1129,9 @@ function drawNeuralConstellation(
         if (NEURAL_ADJ[rowOff + k] === 0) continue
         const xk = NEURAL_PX[k] ?? 0
         const yk = NEURAL_PY[k] ?? 0
-        const djk = Math.hypot(xj - xk, yj - yk)
-        if (djk <= maxLinkDist * 0.92) {
+        const dxk = xj - xk
+        const dyk = yj - yk
+        if (dxk * dxk + dyk * dyk <= triMaxLinkDistSq) {
           const boost = Math.max(bi, bj, NEURAL_BOOST[k] ?? 0)
           const pulse = 0.5 + 0.5 * Math.sin(t * 0.45 + i * 0.7 + j * 0.3)
           NEURAL_TRI_IDX[triCount * 3] = i
@@ -1231,8 +1252,11 @@ function drawNeuralConstellation(
     for (let i = 0; i < NEURAL_COUNT; i++) {
       const nx = NEURAL_PX[i] ?? 0
       const ny = NEURAL_PY[i] ?? 0
-      const d = Math.hypot(px - nx, py - ny)
-      if (d < pullRadius) {
+      const dx = px - nx
+      const dy = py - ny
+      const dSq = dx * dx + dy * dy
+      if (dSq < pullRadiusSq) {
+        const d = Math.sqrt(dSq)
         const rayAlpha = (1 - d / pullRadius) * ptr.active * 0.72
         ctx.beginPath()
         ctx.moveTo(px, py)
@@ -1826,19 +1850,30 @@ function drawKineticSilk(
   ctx.save()
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
+  ctx.lineWidth = Math.max(0.75, baseLw * 0.85)
   const counterCount = 7
   const counterStrokeAlpha = isLight ? 0.42 : 0.34
+  const invSamples = 1 / samples
+  const invCursorRadiusSq = 1 / cursorRadiusSq
+  const startX = -w * 0.06
+  const spanX = w * 1.12
+  const checkSilkPtr = ptr.active > 0.01 && !preview
 
   for (let i = 0; i < counterCount; i++) {
     const frac = (i + 0.5) / counterCount
     const baseY = h * (0.14 + frac * 0.72)
     const drift = Math.sin(t * 0.32 + i * 0.95) * h * 0.018
+    const phaseA = -t * 0.38 + i * 0.62
+    const phaseB = t * 0.24 + i * 0.4
+    const ampA = h * 0.022
+    const ampB = h * 0.008
     const counterYAtPtr =
       baseY +
       (ptrU - 0.5) * h * 0.28 +
-      Math.sin(ptrU * 1.75 * Math.PI - t * 0.38 + i * 0.62) * h * 0.022 +
+      Math.sin(ptrU * 1.75 * Math.PI + phaseA) * ampA +
       drift
     const counterSide = counterYAtPtr >= py ? 1 : -1
+    const pushBase = minDim * 0.044 * ptr.active * counterSide
 
     let grad = hot.silkCounterGrads[i]
     if (!grad) {
@@ -1851,22 +1886,22 @@ function drawKineticSilk(
     }
 
     for (let s = 0; s <= samples; s++) {
-      const u = s / samples
-      let x = -w * 0.06 + u * w * 1.12
+      const u = s * invSamples
+      let x = startX + u * spanX
       const diagY = (u - 0.5) * h * 0.28
       const wave =
-        Math.sin(u * 1.75 * Math.PI - t * 0.38 + i * 0.62) * h * 0.022 +
-        Math.cos(u * 3.1 * Math.PI + t * 0.24 + i * 0.4) * h * 0.008
+        Math.sin(u * 1.75 * Math.PI + phaseA) * ampA +
+        Math.cos(u * 3.1 * Math.PI + phaseB) * ampB
       let y = baseY + diagY + wave + drift
 
-      if (ptr.active > 0.01 && !preview) {
+      if (checkSilkPtr) {
         const dx = x - px
         const dy = y - py
         const dSq = dx * dx + dy * dy
         if (dSq < cursorRadiusSq) {
-          const normDistSq = dSq / cursorRadiusSq
-          const falloff = Math.exp(-normDistSq * 3.2) * (1 - normDistSq) * ptr.active
-          const push = minDim * 0.044 * falloff * counterSide
+          const normDistSq = dSq * invCursorRadiusSq
+          const falloff = Math.exp(-normDistSq * 3.2) * (1 - normDistSq)
+          const push = pushBase * falloff
           x += -0.22 * push
           y += push
         }
@@ -1877,7 +1912,6 @@ function drawKineticSilk(
     }
     traceSmoothPolyline(SILK_PTS_X, SILK_PTS_Y, samples + 1)
     ctx.strokeStyle = grad
-    ctx.lineWidth = Math.max(0.75, baseLw * 0.85)
     ctx.stroke()
   }
   ctx.restore()
@@ -1894,7 +1928,9 @@ function drawKineticSilk(
     const bandSpread = h * 0.64
     const baseY = h * 0.54 + centerNorm * bandSpread * 0.5
     const amp = h * (0.032 + centerBell * 0.026)
+    const ampSub = amp * 0.24
     const phaseBase = t * 0.55 + i * 0.21
+    const subPhase = -t * 0.34 + i * 0.37
     const baseAlpha = (isLight ? 0.68 : 0.72) * (0.48 + centerBell * 0.52)
     const usePrimary = i % 3 !== 2
     const rgb = usePrimary ? palette.primaryRgb : palette.secondaryRgb
@@ -1904,8 +1940,9 @@ function drawKineticSilk(
       baseY +
       (ptrU - 0.5) * h * slopeRise +
       Math.sin(ptrU * 2.15 * Math.PI + phaseBase) * amp +
-      Math.sin(ptrU * 4.3 * Math.PI - t * 0.34 + i * 0.37) * (amp * 0.24)
+      Math.sin(ptrU * 4.3 * Math.PI + subPhase) * ampSub
     const strandSide = strandYAtPtr >= py ? 1 : -1
+    const dispBase = minDim * (0.088 + ptrSpeed * 0.028) * ptr.active * strandSide
 
     let grad = hot.silkMainGrads[i]
     if (!grad) {
@@ -1922,22 +1959,22 @@ function drawKineticSilk(
     let crestIdx = 0
 
     for (let s = 0; s <= samples; s++) {
-      const u = s / samples
-      let x = -w * 0.06 + u * w * 1.12
+      const u = s * invSamples
+      let x = startX + u * spanX
       const diagY = (u - 0.5) * h * slopeRise
       const silkWave =
         Math.sin(u * 2.15 * Math.PI + phaseBase) * amp +
-        Math.sin(u * 4.3 * Math.PI - t * 0.34 + i * 0.37) * (amp * 0.24)
+        Math.sin(u * 4.3 * Math.PI + subPhase) * ampSub
       let y = baseY + diagY + silkWave
 
-      if (ptr.active > 0.01 && !preview) {
+      if (checkSilkPtr) {
         const dx = x - px
         const dy = y - py
         const dSq = dx * dx + dy * dy
         if (dSq < cursorRadiusSq) {
-          const normDistSq = dSq / cursorRadiusSq
+          const normDistSq = dSq * invCursorRadiusSq
           const gauss = Math.exp(-normDistSq * 3.1) * (1 - normDistSq)
-          const disp = minDim * (0.088 + ptrSpeed * 0.028) * gauss * ptr.active * strandSide
+          const disp = dispBase * gauss
           x += flowNx * disp * 0.42
           y += flowNy * disp
           const bendMag = Math.abs(disp)

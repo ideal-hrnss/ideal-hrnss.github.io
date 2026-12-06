@@ -707,6 +707,45 @@ export function applyWebglGlassRootState(root: HTMLElement, active: boolean): vo
   root.dataset.webglGlass = active ? 'active' : 'fallback'
 }
 
+export interface StripCaptureMetrics {
+  readonly fullCssW: number
+  readonly fullCssH: number
+  readonly stripCssH: number
+  readonly srcStripPxH: number
+  readonly targetW: number
+  readonly targetStripH: number
+}
+
+export function computeHeaderStripCapture(
+  wpPixelW: number,
+  wpPixelH: number,
+  wpCssW: number,
+  wpCssH: number,
+  headerCanvasCssW: number,
+  headerCanvasCssH: number
+): StripCaptureMetrics {
+  const safeWpPxW = Math.max(2, wpPixelW)
+  const safeWpPxH = Math.max(2, wpPixelH)
+  const fullCssW = Math.max(1, wpCssW || headerCanvasCssW)
+  const fullCssH = Math.max(1, wpCssH || headerCanvasCssH)
+  const stripCssH = Math.min(fullCssH, Math.ceil(Math.max(1, headerCanvasCssH) + 36))
+  const srcStripPxH = Math.max(
+    2,
+    Math.min(safeWpPxH, Math.round((stripCssH / fullCssH) * safeWpPxH))
+  )
+  const capScale = Math.min(1, MAX_CAPTURE_WIDTH / Math.max(1, safeWpPxW))
+  const targetW = Math.max(2, Math.round(safeWpPxW * capScale))
+  const targetStripH = Math.max(2, Math.round(srcStripPxH * capScale))
+  return {
+    fullCssW,
+    fullCssH,
+    stripCssH,
+    srcStripPxH,
+    targetW,
+    targetStripH
+  }
+}
+
 export function createBlurTarget(
   gl: WebGL2RenderingContext,
   width: number,
@@ -865,7 +904,11 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
     let dpr = 1
     let wpTexW = 1
     let wpTexH = 1
+    let uploadedWpCssW = cssW
+    let uploadedWpCssH = Math.ceil(cssH + 36)
     let lastUploadedSeq = -1
+    let lastWpUploadMs = -1000
+    let lastPointerMoveMs = -1000
     let blurHalf: BlurTarget | null = null
     let blurQuarter: BlurTarget | null = null
     let contextLost = false
@@ -900,12 +943,29 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       }
     }
 
+    const hasNonHeaderSurfaces = (): boolean => {
+      for (const s of trackedMap.values()) {
+        if (s.kind !== 'header') return true
+      }
+      return false
+    }
+
+    const isSleepingBelowHeader = (): boolean => {
+      if (hasNonHeaderSurfaces()) return false
+      if (!canvasClearedEmpty) return false
+      const scrolledAway = document.documentElement.dataset.scrolled === '1' && window.scrollY > 12
+      return !finePointer || scrolledAway
+    }
+
     const wakeLayout = (refreshStyles = false): void => {
       rectsDirty = true
       if (refreshStyles) {
         stylesDirtyAll = true
       }
       needsDraw = true
+      if (isSleepingBelowHeader()) {
+        return
+      }
       if (!reducedMotion && !contextLost && !reducedTransparency) {
         readSub.setActive(true)
       }
@@ -1100,31 +1160,58 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       }
     }
 
-    const uploadWallpaperAndBlur = (activeGpu: GlassGpuPipeline): boolean => {
+    const uploadWallpaperAndBlur = (activeGpu: GlassGpuPipeline, nowMs: number): boolean => {
       const wpCanvas = getLiveWallpaperCanvas()
       if (!wpCanvas || wpCanvas.width < 2 || wpCanvas.height < 2) return false
       const seq = getWallpaperFrameSeq()
 
+      const wpSize = getWallpaperCssSize()
+      const fullCssW = Math.max(1, wpSize.width || cssW)
+      const fullCssH = Math.max(1, wpSize.height || cssH)
+      const stripCssH = Math.min(fullCssH, Math.ceil(cssH + 36))
+      const srcStripPxH = Math.max(
+        2,
+        Math.min(wpCanvas.height, Math.round((stripCssH / fullCssH) * wpCanvas.height))
+      )
       const capScale = Math.min(1, MAX_CAPTURE_WIDTH / Math.max(1, wpCanvas.width))
       const targetW = Math.max(2, Math.round(wpCanvas.width * capScale))
-      const targetH = Math.max(2, Math.round(wpCanvas.height * capScale))
+      const targetStripH = Math.max(2, Math.round(srcStripPxH * capScale))
+      const expectedTexW = captureCtx ? targetW : wpCanvas.width
+      const expectedTexH = captureCtx ? targetStripH : wpCanvas.height
 
       if (
         seq === lastUploadedSeq &&
-        wpTexW === targetW &&
-        wpTexH === targetH &&
+        wpTexW === expectedTexW &&
+        wpTexH === expectedTexH &&
         blurHalf !== null &&
         blurQuarter !== null
       ) {
+        uploadedWpCssW = fullCssW
+        uploadedWpCssH = captureCtx ? stripCssH : fullCssH
         return true
       }
 
       let uploadSource: HTMLCanvasElement = wpCanvas
-      if (captureCtx && capScale < 0.96) {
+      if (captureCtx) {
         if (captureCanvas.width !== targetW) captureCanvas.width = targetW
-        if (captureCanvas.height !== targetH) captureCanvas.height = targetH
-        captureCtx.drawImage(wpCanvas, 0, 0, targetW, targetH)
+        if (captureCanvas.height !== targetStripH) captureCanvas.height = targetStripH
+        captureCtx.drawImage(
+          wpCanvas,
+          0,
+          0,
+          wpCanvas.width,
+          srcStripPxH,
+          0,
+          0,
+          targetW,
+          targetStripH
+        )
         uploadSource = captureCanvas
+        uploadedWpCssW = fullCssW
+        uploadedWpCssH = stripCssH
+      } else {
+        uploadedWpCssW = fullCssW
+        uploadedWpCssH = fullCssH
       }
 
       gl.activeTexture(gl.TEXTURE0)
@@ -1132,12 +1219,14 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       if (wpTexW !== uploadSource.width || wpTexH !== uploadSource.height || !blurHalf || !blurQuarter) {
         wpTexW = uploadSource.width
         wpTexH = uploadSource.height
+        canvas.dataset.stripTexSize = `${String(wpTexW)}x${String(wpTexH)}`
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, uploadSource)
         ensureBlurTargets(wpTexW, wpTexH)
       } else {
         gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, uploadSource)
       }
       lastUploadedSeq = seq
+      lastWpUploadMs = nowMs
 
       if (blurHalf && blurQuarter) {
         const kawaseLoc = activeGpu.kawaseLoc
@@ -1170,14 +1259,16 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
     const warmUpBlurTargets = (activeGpu: GlassGpuPipeline | null): void => {
       if (contextLost || reducedTransparency || !activeGpu) return
       if (blurHalf !== null && blurQuarter !== null) return
-      const uploaded = uploadWallpaperAndBlur(activeGpu)
+      const uploaded = uploadWallpaperAndBlur(activeGpu, getNow())
       if (!uploaded && (blurHalf === null || blurQuarter === null)) {
         const wpSize = getWallpaperCssSize()
+        const fullCssH = Math.max(1, wpSize.height || cssH || 180)
+        const stripCssH = Math.min(fullCssH, Math.ceil(cssH + 36))
         const fallbackW = Math.max(
           2,
           Math.min(MAX_CAPTURE_WIDTH, Math.round(wpSize.width || cssW || 320))
         )
-        const fallbackH = Math.max(2, Math.round(wpSize.height || 180))
+        const fallbackH = Math.max(2, Math.round(stripCssH))
         ensureBlurTargets(fallbackW, fallbackH)
       }
     }
@@ -1275,25 +1366,13 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       }
     }
 
-    const renderComposite = (dtSec: number): void => {
+    const renderComposite = (dtSec: number, now = getNow()): void => {
       if (contextLost || reducedTransparency || !gpu) return
 
       const current = propsRef.current
       const seq = getWallpaperFrameSeq()
-
-      if (Math.abs(cursor.targetActive - cursor.active) > 0.001) {
-        const lerpCursor = 1 - Math.exp(-8 * dtSec)
-        cursor.active += (cursor.targetActive - cursor.active) * lerpCursor
-      } else {
-        cursor.active = cursor.targetActive
-      }
-
-      if (!needsDraw && seq === lastUploadedSeq && cursor.active < 0.01) {
-        return
-      }
-      needsDraw = false
-
       const isScrolled = document.documentElement.dataset.scrolled === '1'
+
       activeDrawList.length = 0
       for (let i = 0; i < frameSurfaces.length; i++) {
         const s = frameSurfaces[i]
@@ -1302,7 +1381,7 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
         activeDrawList.push(s)
       }
 
-      // Ранний выход ДО загрузки текстуры обоев и Kawase Blur, если в кадре 0 активных WebGL-плашек
+      // Ранний выход ДО загрузки текстуры обоев и Kawase Blur + полный сон ниже шапки (scrollY > 12 / !finePointer)
       if (activeDrawList.length === 0) {
         if (!canvasClearedEmpty) {
           gl.bindFramebuffer(gl.FRAMEBUFFER, null)
@@ -1311,10 +1390,39 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
           gl.clear(gl.COLOR_BUFFER_BIT)
           canvasClearedEmpty = true
         }
+        needsDraw = false
+        if ((isScrolled || !finePointer) && !hasNonHeaderSurfaces()) {
+          compositeSub.setActive(false)
+          readSub.setActive(false)
+        }
         return
       }
 
-      const hasWp = uploadWallpaperAndBlur(gpu)
+      const cursorInterpolating = Math.abs(cursor.targetActive - cursor.active) > 0.001
+      if (cursorInterpolating) {
+        const lerpCursor = 1 - Math.exp(-8 * dtSec)
+        cursor.active += (cursor.targetActive - cursor.active) * lerpCursor
+      } else {
+        cursor.active = cursor.targetActive
+      }
+
+      const pointerActiveRecently = now - lastPointerMoveMs <= 80 || cursorInterpolating
+      if (!needsDraw && seq === lastUploadedSeq && !pointerActiveRecently) {
+        return
+      }
+      if (
+        !needsDraw &&
+        !pointerActiveRecently &&
+        lastUploadedSeq >= 0 &&
+        blurHalf !== null &&
+        blurQuarter !== null &&
+        now - lastWpUploadMs < 32
+      ) {
+        return
+      }
+      needsDraw = false
+
+      const hasWp = uploadWallpaperAndBlur(gpu, now)
       if (!hasWp) return
 
       const mainLoc = gpu.mainLoc
@@ -1348,11 +1456,10 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
         gl.uniform1i(mainLoc.uBlurQuarter, 2)
       }
 
-      const wpSize = getWallpaperCssSize()
       gl.uniform1f(mainLoc.uHasMipBlur, hasMip ? 1 : 0)
       gl.uniform2f(mainLoc.uResolution, cssW, cssH)
       gl.uniform2f(mainLoc.uBufferSize, canvas.width, canvas.height)
-      gl.uniform2f(mainLoc.uWallpaperSize, wpSize.width, wpSize.height)
+      gl.uniform2f(mainLoc.uWallpaperSize, uploadedWpCssW, uploadedWpCssH)
       gl.uniform1f(mainLoc.uIsLight, isLight ? 1 : 0)
       gl.uniform3f(
         mainLoc.uAccentRgb,
@@ -1415,8 +1522,8 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
 
     const compositeSub = masterFrameScheduler.subscribe(
       'COMPOSITE_FX',
-      ({ dtSec }) => {
-        renderComposite(dtSec)
+      ({ dtSec, now }) => {
+        renderComposite(dtSec, now)
       },
       !reducedMotion
     )
@@ -1454,9 +1561,55 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       }
     }
 
+    const syncHeaderScrollWakeState = (): void => {
+      if (contextLost || reducedTransparency) return
+      const isScrolled = document.documentElement.dataset.scrolled === '1'
+      if (isScrolled || !finePointer) {
+        if (hasNonHeaderSurfaces()) return
+        if (canvasClearedEmpty) {
+          compositeSub.setActive(false)
+          readSub.setActive(false)
+          return
+        }
+        needsDraw = true
+        if (reducedMotion && !document.hidden) {
+          renderComposite(1 / 60, getNow())
+        } else if (!reducedMotion) {
+          compositeSub.setActive(true)
+        }
+        return
+      }
+      if (!reducedMotion) {
+        compositeSub.setActive(true)
+      }
+      paintOnce(false)
+    }
+
+    const rootMo =
+      typeof MutationObserver !== 'undefined'
+        ? new MutationObserver(() => {
+            syncHeaderScrollWakeState()
+          })
+        : null
+    rootMo?.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-scrolled']
+    })
+
     const onScroll = (): void => {
       if (contextLost || reducedTransparency || !finePointer) return
-      scrollUntilMs = getNow() + 260
+      if (window.scrollY <= 20) {
+        scrollUntilMs = getNow() + 220
+        if (!reducedMotion) {
+          compositeSub.setActive(true)
+        }
+        paintOnce(false)
+        return
+      }
+      if (isSleepingBelowHeader()) {
+        return
+      }
+      scrollUntilMs = getNow() + 140
       paintOnce(false)
     }
 
@@ -1510,11 +1663,14 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       cursor.x = e.clientX
       cursor.y = e.clientY
       cursor.targetActive = 1
+      lastPointerMoveMs = getNow()
+      if (isSleepingBelowHeader()) return
       needsDraw = true
     }
 
     const onPointerLeave = (): void => {
       cursor.targetActive = 0
+      if (isSleepingBelowHeader()) return
       needsDraw = true
     }
 
@@ -1597,11 +1753,20 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       finePointer = e.matches
       if (!finePointer) cursor.targetActive = 0
       needsDraw = true
+      if (finePointer && !reducedMotion && !contextLost && !reducedTransparency) {
+        if (document.documentElement.dataset.scrolled !== '1') {
+          compositeSub.setActive(true)
+        }
+      }
       paintOnce(true)
     }
 
     const onVisibilityChange = (): void => {
       if (!document.hidden && !contextLost && !reducedTransparency) {
+        if (isSleepingBelowHeader()) return
+        if (!reducedMotion) {
+          compositeSub.setActive(true)
+        }
         needsDraw = true
         wakeLayout(false)
       }
@@ -1648,6 +1813,7 @@ export const SiteGlassAndHoleCanvas = memo(function SiteGlassAndHoleCanvas({
       ro?.disconnect()
       canvasRo?.disconnect()
       mo?.disconnect()
+      rootMo?.disconnect()
       window.removeEventListener('scroll', onScroll)
       visualViewport?.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)

@@ -73,7 +73,10 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
     let lockedWidth = 0
     let lockedHeight = 0
     let dpr = 1
-    let lastElapsedSec = 0
+    let animTimeSec = 0
+    let pendingDtSec = 0
+    let lastPaintNowMs = -1000
+    let scrollPauseUntilMs = 0
     let bufferResizes = 0
     let resizeDirty = false
     let forceUnlockNext = false
@@ -81,6 +84,11 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
     let pendingStyleMinHeight: string | null = null
     let pendingClearStyleHeight = false
     canvas.dataset.bufferResizes = '0'
+
+    const getNow = (): number =>
+      typeof performance !== 'undefined' && typeof performance.now === 'function'
+        ? performance.now()
+        : Date.now()
 
     const targetPtr = { nx: 0.5, ny: 0.5, active: 0 }
     const smoothPtr: WallpaperPointerState = { nx: 0.5, ny: 0.5, active: 0, vx: 0, vy: 0 }
@@ -168,13 +176,13 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
         lockedHeight = cssH
       }
 
-      const maxDpr = isTouchViewport ? 1.25 : 1.5
+      const maxDpr = isTouchViewport ? 1.15 : 1.35
       const rawDpr = Math.min(window.devicePixelRatio || 1, maxDpr)
       const scaleCap = Math.min(
         1,
-        Math.sqrt((1600 * 900) / Math.max(1, cssW * rawDpr * cssH * rawDpr))
+        Math.sqrt((1366 * 768) / Math.max(1, cssW * rawDpr * cssH * rawDpr))
       )
-      const nextDpr = Math.max(1, rawDpr * scaleCap)
+      const nextDpr = Math.max(0.5, rawDpr * scaleCap)
       const bw = Math.max(1, Math.round(cssW * nextDpr))
       const bh = Math.max(1, Math.round(cssH * nextDpr))
 
@@ -244,24 +252,48 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
 
     const drawSub = masterFrameScheduler.subscribe(
       'DRAW_BACKDROP',
-      ({ dtSec, elapsedSec }) => {
+      ({ now, dtSec }) => {
         if (!shouldAnimate()) {
           if (needsStaticPaint) {
             needsStaticPaint = false
-            paint(reducedMotion ? 0 : lastElapsedSec, finePointer ? smoothPtr : RESTING_POINTER)
+            lastPaintNowMs = now
+            paint(reducedMotion ? 0 : animTimeSec, finePointer ? smoothPtr : RESTING_POINTER)
           }
           drawSub.setActive(false)
           return
         }
-        needsStaticPaint = false
+        if (now < scrollPauseUntilMs && !needsStaticPaint) {
+          pendingDtSec = 0
+          return
+        }
+        pendingDtSec += dtSec
+
+        let ptrSettled = true
         if (finePointer) {
-          const prevNx = smoothPtr.nx
-          const prevNy = smoothPtr.ny
           const dx = targetPtr.nx - smoothPtr.nx
           const dy = targetPtr.ny - smoothPtr.ny
           const da = targetPtr.active - smoothPtr.active
           if (Math.abs(dx) > 0.0002 || Math.abs(dy) > 0.0002 || Math.abs(da) > 0.0005) {
-            const lerp = 1 - Math.exp(-5.5 * dtSec)
+            ptrSettled = false
+          }
+        }
+
+        if (ptrSettled && !needsStaticPaint && lastPaintNowMs > 0 && now - lastPaintNowMs < 22) {
+          return
+        }
+
+        const stepDt = Math.min(pendingDtSec > 0 ? pendingDtSec : dtSec, 0.05)
+        pendingDtSec = 0
+        needsStaticPaint = false
+
+        if (finePointer) {
+          if (!ptrSettled) {
+            const prevNx = smoothPtr.nx
+            const prevNy = smoothPtr.ny
+            const dx = targetPtr.nx - smoothPtr.nx
+            const dy = targetPtr.ny - smoothPtr.ny
+            const da = targetPtr.active - smoothPtr.active
+            const lerp = 1 - Math.exp(-5.5 * stepDt)
             smoothPtr.nx += dx * lerp
             smoothPtr.ny += dy * lerp
             smoothPtr.active += da * lerp
@@ -275,8 +307,10 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
             smoothPtr.vy = 0
           }
         }
-        lastElapsedSec = elapsedSec
-        paint(elapsedSec, finePointer ? smoothPtr : RESTING_POINTER)
+
+        animTimeSec += stepDt
+        lastPaintNowMs = now
+        paint(animTimeSec, finePointer ? smoothPtr : RESTING_POINTER)
       },
       false
     )
@@ -295,7 +329,7 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
       drawSub.setActive(active)
       canvas.dataset.animated = active ? '1' : '0'
       if (!active && (typeof document === 'undefined' || !document.hidden)) {
-        paint(reducedMotion ? 0 : lastElapsedSec, RESTING_POINTER)
+        paint(reducedMotion ? 0 : animTimeSec, RESTING_POINTER)
       }
     }
 
@@ -304,8 +338,10 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
         return
       }
       if (!shouldAnimate()) {
-        paint(reducedMotion ? 0 : lastElapsedSec, RESTING_POINTER)
+        paint(reducedMotion ? 0 : animTimeSec, RESTING_POINTER)
+        return
       }
+      needsStaticPaint = true
     }
 
     const onPointerMove = (e: PointerEvent): void => {
@@ -336,6 +372,10 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
 
     const onResize = (): void => {
       scheduleResize(false)
+    }
+
+    const onScroll = (): void => {
+      scrollPauseUntilMs = getNow() + 110
     }
 
     const onOrientationChange = (): void => {
@@ -389,6 +429,7 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
     const visualViewport = window.visualViewport
     window.addEventListener('pointermove', onPointerMove, { passive: true })
     window.addEventListener('pointerleave', onPointerLeave, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onResize, { passive: true })
     visualViewport?.addEventListener('resize', onResize, { passive: true })
     window.addEventListener('orientationchange', onOrientationChange, { passive: true })
@@ -405,6 +446,7 @@ export const SiteWallpaperCanvas = memo(function SiteWallpaperCanvas({
       resizeObserver?.disconnect()
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('pointerleave', onPointerLeave)
+      window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)
       visualViewport?.removeEventListener('resize', onResize)
       window.removeEventListener('orientationchange', onOrientationChange)

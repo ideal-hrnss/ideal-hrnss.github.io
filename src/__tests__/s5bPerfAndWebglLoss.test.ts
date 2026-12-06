@@ -4,6 +4,7 @@ import zlib from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import {
   applyWebglGlassRootState,
+  computeHeaderStripCapture,
   createBlurTarget,
   createGlassGpuPipeline,
   destroyGlassGpuPipeline
@@ -368,5 +369,54 @@ describe('S5-B: MasterFrameScheduler hot-path caches, WebGL2 context loss/restor
       const distIndexHtml = fs.readFileSync(path.resolve(process.cwd(), 'dist/index.html'), 'utf8')
       expect(distIndexHtml).not.toContain('LegalDocumentModal-')
     }
+  })
+
+  it('enforces #P02 6-7x top-strip WebGL2 capture, zero-draw sleep below header, and scroll-priority wallpaper budget', () => {
+    const metrics1080 = computeHeaderStripCapture(1920, 1080, 1920, 1080, 1920, 116)
+    expect(metrics1080.stripCssH).toBe(152)
+    expect(metrics1080.srcStripPxH).toBe(152)
+    expect(metrics1080.targetW).toBe(960)
+    expect(metrics1080.targetStripH).toBe(76)
+
+    const fullPixels960x540 = 960 * 540
+    const stripPixels = metrics1080.targetW * metrics1080.targetStripH
+    expect(fullPixels960x540 / stripPixels).toBeGreaterThan(6.5)
+
+    // Точное 0.000px совпадение UV-проекции в полосе шапки 0..116px
+    for (const cssY of [0, 14, 43, 72, 116]) {
+      const fullUvY = cssY / metrics1080.fullCssH
+      const stripUvY = cssY / metrics1080.stripCssH
+      const fullSampledRow = fullUvY * 1080
+      const stripSampledRow = stripUvY * metrics1080.srcStripPxH
+      expect(Math.abs(stripSampledRow - fullSampledRow)).toBeLessThan(1e-9)
+    }
+
+    const webglSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/SiteGlassAndHoleCanvas.tsx'),
+      'utf8'
+    )
+    const wpCanvasSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/SiteWallpaperCanvas.tsx'),
+      'utf8'
+    )
+    const wallpapersSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/utils/wallpapers.ts'),
+      'utf8'
+    )
+
+    expect(webglSrc).toContain('srcStripPxH')
+    expect(webglSrc).toContain('targetStripH')
+    expect(webglSrc).toContain("attributeFilter: ['data-scrolled']")
+    expect(webglSrc).toContain('compositeSub.setActive(false)')
+    expect(webglSrc).toContain('readSub.setActive(false)')
+    expect(webglSrc).toContain('now - lastWpUploadMs < 32')
+
+    expect(wpCanvasSrc).toContain('scrollPauseUntilMs')
+    expect(wpCanvasSrc).toContain('animTimeSec')
+    expect(wpCanvasSrc).toContain('now - lastPaintNowMs < 22')
+    expect(wpCanvasSrc).toContain('1366 * 768')
+    expect(wpCanvasSrc).toContain('isTouchViewport ? 1.15 : 1.35')
+
+    expect(wallpapersSrc).toContain('ctx.translate(-sx, -sy)')
   })
 })
